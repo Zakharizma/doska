@@ -1372,6 +1372,50 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #dgpanel .dgCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#swpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#swpanel.show{display:block}
+#swclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#swclose:hover{color:var(--tx)}
+#swpanel .swrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#swpanel .swrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#swpanel .swrow input,#swpanel .swrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#swpanel .swrow input:focus,#swpanel .swrow select:focus{border-color:var(--acc)}
+#swpanel .swrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:38px}
+#swpanel .go{display:flex;gap:6px;margin-top:10px}
+#swpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#swpanel .go button:hover{border-color:var(--acc)}
+#swpanel .swChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#swpanel .swChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#swpanel .swChip b{color:var(--tx);font-weight:700}
+#swpanel .swKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#swpanel .swKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#swpanel .swKv b.swBig{font-size:14px;color:#9fd0ff}
+#swpanel .swKv b.ok{color:#7fe0a3}
+#swpanel .swKv b.warn{color:#e0a35c}
+#swpanel .swSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#swpanel .swV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#swpanel .swV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#swpanel .swV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#swpanel .swNote{font-size:11px;line-height:1.55;color:var(--tx3);
+  background:#0f1620;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#swpanel .swNote b{color:var(--tx2)}
+#swpanel .swCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#swpanel .swCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1482,7 +1526,139 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
     <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
     <div class="tmi" data-tool="delay"><span class="tmi-ic">⏱</span>Отставание от графика</div>
+    <div class="tmi" data-tool="welding"><span class="tmi-ic">🔧</span>Сварка и контроль швов</div>
   </div>
+</div>
+
+<!-- сварка и контроль швов -->
+<div id="swpanel">
+  <div class="chead"><span>СВАРКА И КОНТРОЛЬ ШВОВ</span><span id="swclose">✕</span></div>
+
+  <div class="sect">ОБЪЁМ РАБОТ</div>
+  <div class="swrow">
+    <label>Общая длина швов</label>
+    <input id="swLen" type="number" step="0.1" min="0" placeholder="например 500"><span class="u">м</span>
+  </div>
+  <div class="swrow">
+    <label>Процент контроля</label>
+    <input id="swPct" type="number" step="0.1" min="0" placeholder="пусто = 0,5"><span class="u">%</span>
+  </div>
+  <div class="swrow">
+    <label>Длина участка</label>
+    <input id="swSite" type="number" step="10" min="0" value="100"><span class="u">мм</span>
+  </div>
+
+  <div class="sect">МЕХАНИЧЕСКИЕ ИСПЫТАНИЯ</div>
+  <div class="swrow">
+    <label>Требуются по чертежам КМ</label>
+    <select id="swMech">
+      <option value="no" selected>нет</option>
+      <option value="yes">да — 11 образцов минимум</option>
+    </select>
+  </div>
+
+  <div class="sect">СТОИМОСТЬ И ДЕФЕКТЫ</div>
+  <div class="swrow">
+    <label>Цена контроля</label>
+    <input id="swPrice" type="number" step="100" min="0" placeholder="рыночная"><span class="u">₽/м</span>
+  </div>
+  <div class="swrow">
+    <label>Участков с дефектами</label>
+    <input id="swDefects" type="number" step="1" min="0" value="0"><span class="u">шт.</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="swGo">Рассчитать</button>
+    <button type="button" id="swClear">Очистить</button>
+  </div>
+
+  <div id="swOut"></div>
+
+  <details class="bhelp swhelp">
+    <summary>Формулы, норматив и что проверять</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      СП 70.13330.2012 «Несущие и ограждающие
+      конструкции», ред. от 06.02.2025
+      (Изменение № 7, приказ Минстроя № 66/пр
+      от 06.02.2025, введено 04.03.2025),
+      в перечне по 384-ФЗ (приказ Росстандарта
+      № 687 от 02.04.2020).
+
+      <i>ГЛАВНОЕ: ЦИФРА 5 % НЕВЕРНА</i>
+      Таблица 10.6 п. 2 (в ред. Изм. № 1):
+      «Неразрушающий ультразвуковой контроль —
+      все типы швов конструкций в объёме
+      НЕ МЕНЕЕ 0,5 % ДЛИНЫ ШВОВ и более
+      по указаниям в проекте».
+      База нормирования — ПРОЦЕНТ ДЛИНЫ ШВОВ,
+      а не процент стыков. Минимум — 0,5 %.
+      Цифра 5 %, которая ходит по стройкам,
+      к действующей редакции не относится.
+      Если проект требует больше — работает
+      проект.
+
+      <i>ТАБЛИЦА 10.6 ЦЕЛИКОМ</i>
+      1. Внешний осмотр и измерения —
+         ВСЕ типы швов, 100 %.
+      2. УЗК — не менее 0,5 % длины швов.
+      3. Радиографический, магнитопорошковый
+         и др. — то же.
+      4. Испытания на непроницаемость
+         и герметичность — то же.
+      5. Механические испытания контрольных
+         образцов — для швов, где чертежи КМ
+         задают требования к свойствам.
+      6. Металлографические исследования
+         макрошлифов — то же.
+
+      <i>ЧИСЛО УЧАСТКОВ</i>
+      n = ⌈(L · p / 100) / ℓ⌉
+      где L — длина швов, p — процент,
+      ℓ — длина участка, не менее 100 мм
+      (п. 10.4.7).
+
+      <i>МЕХАНИЧЕСКИЕ ИСПЫТАНИЯ · п. 10.4.16</i>
+      растяжение стыкового — 2 образца;
+      растяжение металла шва стыкового,
+      углового, таврового — по 3;
+      статический изгиб стыкового — 2;
+      ударный изгиб металла шва и ЗТВ — 3;
+      твёрдость металла и ЗТВ
+      низколегированной стали — 1 образец,
+      не менее 4 точек.
+      Итого минимум 11 образцов.
+
+      <i>ЧТО ПРОВЕРИТЬ В АКТЕ</i>
+      1. Трещины всех видов и размеров
+         НЕ ДОПУСКАЮТСЯ (п. 10.4.5).
+      2. Контроль — ДО антикоррозионной
+         и огнезащиты (п. 10.4.2).
+      3. Неразрушающий контроль — только
+         на швах, принятых внешним осмотром
+         (п. 10.4.7).
+      4. Контролировать следует преимущественно
+         места с признаками дефектов и участки
+         ПЕРЕСЕЧЕНИЯ швов (п. 10.4.7).
+      5. После исправления участок контролируют
+         ЗАНОВО (п. 10.4.18) — отдельный объём.
+      6. Отклонения размеров шва — ГОСТ 14771,
+         23518, 8713, 11533, 16037, 5264
+         (п. 10.4.6).
+
+      <i>МЕТОДЫ КОНТРОЛЯ · п. 10.4.1</i>
+      ГОСТ 3242 — качество соединений;
+      ГОСТ 6996 — механические свойства;
+      ГОСТ Р 55724 — ультразвук;
+      ГОСТ 7512 — радиография;
+      ГОСТ 18442 — капиллярный контроль.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Цены контроля — рыночная величина,
+      норматива нет. Считается объём в метрах
+      и участках, цену подставляете сами.
+    </div>
+  </details>
 </div>
 
 <!-- отставание от графика -->
@@ -4272,7 +4448,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:52';
+const BOARD_VER='2026-11-29 13:57';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -17381,6 +17557,409 @@ if(el('dgClear')) el('dgClear').addEventListener('click',()=>{
     set('dgElapsed',d.elapsed); set('dgNfact',d.nfact);
     set('dgCostDay',d.costday); set('dgPenDay',d.penday);
     set('dgCostMan',d.costman);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ СВАРОЧНЫЕ РАБОТЫ И КОНТРОЛЬ ШВОВ ============
+
+   НОРМАТИВ (проверено 29.11.2026):
+   СП 70.13330.2012 «Несущие и ограждающие конструкции», ред. от 06.02.2025
+   (Изменение № 7, приказ Минстроя № 66/пр от 06.02.2025, введено 04.03.2025),
+   в перечне по 384-ФЗ (приказ Росстандарта № 687 от 02.04.2020).
+
+   ГЛАВНОЕ, ЧТО НАДО ЗНАТЬ — ЦИФРА В 5 % НЕВЕРНА.
+     Таблица 10.6 (в ред. Изм. № 1) пункт 2:
+       «Неразрушающий ультразвуковой контроль — все типы швов конструкций
+        в объёме НЕ МЕНЕЕ 0,5 % ДЛИНЫ ШВОВ и более по указаниям в проекте».
+     То есть база нормирования — не «процент стыков», а ПРОЦЕНТ ДЛИНЫ швов,
+     и минимум — 0,5 %. Цифра 5 %, которая ходит по стройкам, относится
+     к старым нормам и к отдельным видам конструкций по указанию проекта.
+     Если проект требует больше — работает проект.
+
+   ОСТАЛЬНОЕ ИЗ ТАБЛИЦЫ 10.6:
+     п. 1 — внешний осмотр и измерения: ВСЕ типы швов, 100 %;
+     п. 2 — УЗК: не менее 0,5 % длины швов;
+     п. 3 — радиографический, магнитопорошковый и др.: то же;
+     п. 4 — испытания на непроницаемость и герметичность: то же;
+     п. 5 — механические испытания контрольных образцов: для швов, где
+            чертежи КМ задают требования к механическим свойствам;
+     п. 6 — металлографические исследования макрошлифов: то же.
+
+   П. 10.4.7 — длина контрольного участка НЕ МЕНЕЕ 100 мм.
+   П. 10.4.7 — контролю подлежат преимущественно места с признаками
+   дефектов и участки пересечения швов.
+   П. 10.4.5 — трещины всех видов и размеров НЕ ДОПУСКАЮТСЯ.
+   П. 10.4.2 — контроль проводят до нанесения антикоррозионной
+   и огнезащиты.
+   П. 10.4.18 — недопустимые дефекты устраняют и участок контролируют заново.
+
+   П. 10.4.16 — число контрольных образцов при механических испытаниях:
+     статическое растяжение стыкового соединения — не менее 2;
+     растяжение металла шва стыкового, углового, таврового — по 3;
+     статический изгиб стыкового — 2;
+     ударный изгиб металла шва и ЗТВ — 3;
+     твёрдость металла и ЗТВ низколегированной стали — 1 образец,
+       не менее чем в 4 точках.
+
+   ССЫЛКИ НА МЕТОДЫ КОНТРОЛЯ (п. 10.4.1):
+     ГОСТ 3242 — качество сварных соединений, контроль;
+     ГОСТ 6996 — методы определения механических свойств;
+     ГОСТ Р 55724 — ультразвуковой контроль сварных соединений;
+     ГОСТ 7512 — радиографический контроль;
+     ГОСТ 18442 — капиллярный контроль;
+     ГОСТ 14771, 23518, 11533, 11534 — типы и размеры швов.
+
+   ЧЕГО ЗДЕСЬ НЕТ:
+     Стоимость контроля — рыночная величина, норматива нет. Калькулятор
+     считает ОБЪЁМ контроля в метрах и участках, а цену вы подставляете сами.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('swpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.welding={panel:pan, name:'Сварочные работы и контроль'};
+
+const KEY='board.welding.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+const ceil=v=>Math.ceil(v-1e-9);
+function money(v){
+  if(v==null||!isFinite(v)) return '—';
+  const neg=v<0;
+  const a=Math.abs(v);
+  const s=(a>=1000?Math.round(a).toString():a.toFixed(2));
+  const parts=s.split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return (neg?'−':'')+parts.join(',');
+}
+
+const MIN_UT=0.5;   /* таблица 10.6 п. 2: не менее 0,5 % длины швов */
+const MIN_LEN=100;  /* п. 10.4.7: контрольный участок не менее 100 мм */
+
+function calc(){
+  const out=el('swOut');
+  LAST=null;
+
+  const L=num(el('swLen').value);          /* общая длина швов, м */
+  const pctRaw=el('swPct').value;
+  const pct=(pctRaw===''||pctRaw==null)?MIN_UT:num(pctRaw);
+  const lenSite=num(el('swSite').value)||MIN_LEN;
+  const price=num(el('swPrice').value);    /* цена за метр контроля, ₽ */
+  const defects=num(el('swDefects').value);/* сколько швов переваривали */
+
+  const warns=[];
+  const steps=[];
+
+  if(!(L>0)){
+    out.innerHTML='<div class="swV bad">Укажите общую длину сварных швов.</div>';
+    return;
+  }
+  if(pct<0){ out.innerHTML='<div class="swV bad">Процент контроля не может быть отрицательным.</div>'; return; }
+  if(lenSite<=0){ out.innerHTML='<div class="swV bad">Длина контрольного участка должна быть больше нуля.</div>'; return; }
+  if(price<0||defects<0){
+    out.innerHTML='<div class="swV bad">Цена и число дефектов не могут быть отрицательными.</div>';
+    return;
+  }
+
+  const Lmm=L*1000;                        /* длина швов, мм */
+  const needMm=Lmm*pct/100;                /* требуемая длина контроля, мм */
+  const sites=ceil(needMm/lenSite);        /* число участков */
+  const realMm=sites*lenSite;              /* фактически проконтролируем, мм */
+  const realPct=realMm/Lmm*100;
+
+  steps.push('Общая длина сварных швов: '+fmtr(L,2)+' м = '+fmtr(Lmm,0)+' мм.');
+  steps.push('Процент контроля: '+fmtr(pct,2)+' % от длины швов '+
+    '(таблица 10.6 п. 2 СП 70.13330.2012 — не менее 0,5 %).');
+  steps.push('Требуемая длина контроля: '+fmtr(Lmm,0)+' · '+fmtr(pct,2)+
+    ' / 100 = '+fmtr(needMm,0)+' мм = '+fmtr(needMm/1000,2)+' м.');
+  steps.push('Длина контрольного участка: '+fmtr(lenSite,0)+' мм '+
+    '(п. 10.4.7 — не менее 100 мм).');
+  steps.push('Число участков: '+fmtr(needMm,0)+' / '+fmtr(lenSite,0)+' = '+
+    fmtr(needMm/lenSite,2)+' → '+sites+' участков.');
+  steps.push('Фактически проконтролируем: '+sites+' · '+fmtr(lenSite,0)+' = '+
+    fmtr(realMm,0)+' мм = '+fmtr(realPct,3)+' % длины швов.');
+
+  if(pct<MIN_UT-1e-9){
+    warns.push('Заданный процент контроля '+fmtr(pct,2)+' % МЕНЬШЕ минимума '+
+      'по таблице 10.6 п. 2 (0,5 % длины швов). Такой объём не соответствует '+
+      'СП 70.13330.2012.');
+  }
+  if(lenSite<MIN_LEN-1e-9){
+    warns.push('Длина контрольного участка '+fmtr(lenSite,0)+' мм МЕНЬШЕ '+
+      '100 мм — п. 10.4.7 СП 70.13330.2012 требует не менее 100 мм.');
+  }
+
+  /* внешний осмотр — 100 % */
+  steps.push('Внешний осмотр и измерения — 100 % длины швов, все типы швов '+
+    '(таблица 10.6 п. 1): '+fmtr(L,2)+' м.');
+
+  /* механические испытания */
+  const mech=el('swMech').value;
+  let mechList=[];
+  if(mech==='yes'){
+    mechList=[
+      'статическое растяжение стыкового соединения — 2 образца',
+      'растяжение металла шва стыкового, углового, таврового — по 3 образца',
+      'статический изгиб стыкового соединения — 2 образца',
+      'ударный изгиб металла шва и ЗТВ — 3 образца',
+      'твёрдость металла и ЗТВ низколегированной стали — 1 образец, не менее 4 точек'
+    ];
+    steps.push('Механические испытания (п. 10.4.16): '+
+      '2 + 3 + 2 + 3 + 1 = 11 образцов минимум.');
+  }else{
+    steps.push('Механические испытания не требуются: чертежи КМ не задают '+
+      'требований к механическим свойствам (таблица 10.6 п. 5).');
+  }
+
+  /* цена */
+  const cost=price>0 ? (realMm/1000)*price : null;
+  if(cost!=null){
+    steps.push('Стоимость контроля: '+fmtr(realMm/1000,2)+' м · '+
+      money(price)+' ₽/м = '+money(cost)+' ₽.');
+  }else{
+    warns.push('Цена контроля не задана — объём посчитан, стоимость нет. '+
+      'Норматива цены не существует, это рыночная величина.');
+  }
+
+  /* переварка */
+  let reworkCost=null;
+  if(defects>0&&price>0){
+    reworkCost=defects*lenSite/1000*price;
+    steps.push('Повторный контроль после исправления: '+defects+' участк(ов) · '+
+      fmtr(lenSite/1000,3)+' м · '+money(price)+' = '+money(reworkCost)+' ₽.');
+    steps.push('По п. 10.4.18 участки с недопустимыми дефектами заваривают '+
+      'заново и контролируют повторно — это оплачивается отдельно.');
+  }
+
+  /* вывод */
+  let h='';
+  h+='<div class="swChips">';
+  h+='<span class="swChip">Швов <b>'+fmtr(L,1)+' м</b></span>';
+  h+='<span class="swChip">Контроль <b>'+fmtr(realMm/1000,2)+' м</b></span>';
+  h+='<span class="swChip">Участков <b>'+sites+'</b></span>';
+  if(cost!=null) h+='<span class="swChip">Стоимость <b>'+money(cost)+' ₽</b></span>';
+  h+='</div>';
+
+  h+='<div class="swSect">ОБЪЁМ КОНТРОЛЯ · таблица 10.6</div>';
+  h+='<div class="swKv"><span>Внешний осмотр (п. 1)</span><b>100 % = '+
+     fmtr(L,2)+' м</b></div>';
+  h+='<div class="swKv"><span>УЗК, процент длины швов (п. 2)</span><b>'+
+     fmtr(pct,2)+' %</b></div>';
+  h+='<div class="swKv"><span>Требуемая длина контроля</span><b>'+fmtr(needMm/1000,2)+' м</b></div>';
+  h+='<div class="swKv"><span>Длина участка (п. 10.4.7)</span><b>'+
+     fmtr(lenSite,0)+' мм</b></div>';
+  h+='<div class="swKv"><span>Число участков</span><b class="swBig">'+sites+'</b></div>';
+  h+='<div class="swKv"><span>Фактический процент</span><b>'+fmtr(realPct,3)+' %</b></div>';
+
+  if(mech==='yes'){
+    h+='<div class="swSect">МЕХАНИЧЕСКИЕ ИСПЫТАНИЯ · п. 10.4.16</div>';
+    mechList.forEach(m=>{ h+='<div class="swKv"><span>'+m+'</span><b class="ok">да</b></div>'; });
+    h+='<div class="swKv"><span>Всего образцов минимум</span><b class="swBig">11</b></div>';
+  }
+
+  h+='<div class="swSect">СТОИМОСТЬ</div>';
+  if(cost!=null){
+    h+='<div class="swKv"><span>Цена за метр</span><b>'+money(price)+' ₽</b></div>';
+    h+='<div class="swKv"><span>Контроль</span><b class="swBig">'+money(cost)+' ₽</b></div>';
+    if(reworkCost!=null)
+      h+='<div class="swKv"><span>Повторный контроль</span><b class="warn">'+
+         money(reworkCost)+' ₽</b></div>';
+    if(reworkCost!=null)
+      h+='<div class="swKv"><span>Итого</span><b class="swBig">'+
+         money(cost+reworkCost)+' ₽</b></div>';
+  }else{
+    h+='<div class="swKv"><span>Цена не задана</span><b class="warn">не считаем</b></div>';
+  }
+
+  h+='<div class="swSect">ЧТО ПРОВЕРИТЬ В АКТЕ</div>';
+  h+='<div class="swNote">'+
+     '<b>1.</b> Трещины всех видов и размеров НЕ ДОПУСКАЮТСЯ (п. 10.4.5). '+
+     'Одна трещина — шов не принят.<br>'+
+     '<b>2.</b> Контроль проводят ДО нанесения антикоррозионной и огнезащиты '+
+     '(п. 10.4.2). Если покрасили до контроля — объём контроля не выполнен.<br>'+
+     '<b>3.</b> Неразрушающий контроль — только на швах, принятых внешним '+
+     'осмотром (п. 10.4.7). Сначала осмотр, потом УЗК.<br>'+
+     '<b>4.</b> Контролировать следует преимущественно места с признаками '+
+     'дефектов и участки ПЕРЕСЕЧЕНИЯ швов (п. 10.4.7).<br>'+
+     '<b>5.</b> После исправления дефектов участок контролируют ЗАНОВО '+
+     '(п. 10.4.18) — это отдельный объём, его надо оплачивать.<br>'+
+     '<b>6.</b> Предельные отклонения размеров шва — по ГОСТ 14771, 23518, '+
+     '8713, 11533, 16037, 5264 (п. 10.4.6).'+
+     '</div>';
+
+  if(warns.length){
+    h+='<div class="swSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="swV bad">'+w+'</div>'; });
+  }
+
+  h+='<div class="swV ok">Объём контроля — норматив (таблица 10.6). '+
+     'Стоимость — рыночная величина, норматива нет.</div>';
+
+  h+='<button class="swCopy" id="swCopy">Скопировать расчёт в акт</button>';
+  out.innerHTML=h;
+  LAST={L:L, pct:pct, lenSite:lenSite, price:price, defects:defects, mech:mech,
+        Lmm:Lmm, needMm:needMm, sites:sites, realMm:realMm, realPct:realPct,
+        mechList:mechList, cost:cost, reworkCost:reworkCost,
+        steps:steps, warns:warns};
+  const cp=document.getElementById('swCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ОБЪЁМА КОНТРОЛЯ СВАРНЫХ ШВОВ');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СП 70.13330.2012 «Несущие и ограждающие конструкции»,');
+  P.push('  ред. от 06.02.2025 (Изменение № 7, приказ Минстроя № 66/пр');
+  P.push('  от 06.02.2025, введено 04.03.2025), в перечне по 384-ФЗ');
+  P.push('  (приказ Росстандарта № 687 от 02.04.2020).');
+  P.push('');
+  P.push('  ВАЖНО: объём УЗК по таблице 10.6 п. 2 — НЕ МЕНЕЕ 0,5 % ДЛИНЫ');
+  P.push('  ШВОВ (в ред. Изм. № 1), а не 5 % от числа стыков. Цифра 5 %,');
+  P.push('  которая ходит по стройкам, к действующей редакции не относится.');
+  P.push('  Если проект требует больше — действует проект.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Общая длина сварных швов: '+f(L.L,2)+' м');
+  P.push('  Процент контроля: '+f(L.pct,2)+' %');
+  P.push('  Длина контрольного участка: '+f(L.lenSite,0)+' мм');
+  if(L.price>0) P.push('  Цена контроля: '+money(L.price)+' ₽/м');
+  if(L.defects>0) P.push('  Участков с дефектами: '+L.defects);
+  P.push('  Механические испытания: '+(L.mech==='yes'?'требуются':'не требуются'));
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Внешний осмотр: 100 % = '+f(L.L,2)+' м.');
+  P.push('  Неразрушающий контроль: '+f(L.realMm/1000,2)+' м '+
+         '('+L.sites+' участк(ов) по '+f(L.lenSite,0)+' мм).');
+  P.push('  Фактический процент длины швов: '+f(L.realPct,3)+' %.');
+  if(L.mech==='yes') P.push('  Механические испытания: 11 образцов минимум.');
+  if(L.cost!=null) P.push('  Стоимость контроля: '+money(L.cost)+' ₽.');
+  if(L.reworkCost!=null) P.push('  Повторный контроль: '+money(L.reworkCost)+' ₽.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ЧТО ПРОВЕРИТЬ В АКТЕ');
+  P.push('  1. Трещины всех видов и размеров не допускаются (п. 10.4.5).');
+  P.push('  2. Контроль — до антикоррозионной и огнезащиты (п. 10.4.2).');
+  P.push('  3. Неразрушающий контроль — на швах, принятых внешним осмотром');
+  P.push('     (п. 10.4.7).');
+  P.push('  4. Преимущественно места с признаками дефектов и пересечения швов.');
+  P.push('  5. После исправления — повторный контроль (п. 10.4.18).');
+  P.push('  6. Отклонения размеров шва — ГОСТ 14771, 23518, 8713, 11533,');
+  P.push('     16037, 5264 (п. 10.4.6).');
+  P.push('');
+  P.push('МЕТОДЫ КОНТРОЛЯ · п. 10.4.1');
+  P.push('  ГОСТ 3242 — качество сварных соединений, контроль;');
+  P.push('  ГОСТ 6996 — механические свойства;');
+  P.push('  ГОСТ Р 55724 — ультразвуковой контроль;');
+  P.push('  ГОСТ 7512 — радиографический контроль;');
+  P.push('  ГОСТ 18442 — капиллярный контроль;');
+  P.push('  ГОСТ 14771, 23518, 11533, 11534 — типы и размеры швов.');
+  P.push('');
+  P.push('ВЫВОД: при длине швов '+f(L.L,2)+' м требуется проконтролировать '+
+         'не менее '+f(L.realMm/1000,2)+' м ('+L.sites+
+         ' участк(ов) по '+f(L.lenSite,0)+' мм) неразрушающим методом '+
+         'плюс 100 % внешним осмотром.');
+  P.push('');
+  P.push('Норматив проверен 29.11.2026. Стоимость — рыночная величина,');
+  P.push('норматива цены не существует.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('swCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      len:el('swLen').value, pct:el('swPct').value,
+      site:el('swSite').value, price:el('swPrice').value,
+      defects:el('swDefects').value, mech:el('swMech').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.welding.open=openPan;
+window.TOOLS.welding.close=closePan;
+
+if(el('swclose')) el('swclose').addEventListener('click',closePan);
+if(el('swGo')) el('swGo').addEventListener('click',calc);
+if(el('swClear')) el('swClear').addEventListener('click',()=>{
+  ['swLen','swPct','swSite','swPrice','swDefects'].forEach(id=>{
+    if(el(id)) el(id).value='';
+  });
+  if(el('swOut')) el('swOut').innerHTML='';
+  save();
+});
+if(el('swMech')) el('swMech').addEventListener('change',()=>{ save(); calc(); });
+['swLen','swPct','swSite','swPrice','swDefects'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('swLen',d.len); set('swPct',d.pct); set('swSite',d.site);
+    set('swPrice',d.price); set('swDefects',d.defects); set('swMech',d.mech);
   }catch(e){}
 })();
 
