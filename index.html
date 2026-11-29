@@ -1162,6 +1162,45 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #hrpanel .hrCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#enpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#enpanel.show{display:block}
+#enclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#enclose:hover{color:var(--tx)}
+#enpanel .enrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#enpanel .enrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#enpanel .enrow input{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#enpanel .enrow input:focus{border-color:var(--acc)}
+#enpanel .enrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:38px}
+#enpanel .go{display:flex;gap:6px;margin-top:10px}
+#enpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#enpanel .go button:hover{border-color:var(--acc)}
+#enpanel .enChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#enpanel .enChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#enpanel .enChip b{color:var(--tx);font-weight:700}
+#enpanel .enKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#enpanel .enKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#enpanel .enKv b.enBig{font-size:14px;color:#9fd0ff}
+#enpanel .enSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#enpanel .enV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#enpanel .enV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#enpanel .enV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#enpanel .enCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#enpanel .enCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1267,7 +1306,121 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="rebar"><span class="tmi-ic">🔗</span>Проверка армирования</div>
     <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
     <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
+    <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
   </div>
+</div>
+
+<!-- электроэнергия, вода и сжатый воздух -->
+<div id="enpanel">
+  <div class="chead"><span>ЭЛЕКТРОЭНЕРГИЯ И ВОДА</span><span id="enclose">✕</span></div>
+
+  <div class="sect">ЭЛЕКТРОПОТРЕБИТЕЛИ · кВт</div>
+  <div class="enrow">
+    <label>Электромоторы, сумма</label>
+    <input id="enPm" type="number" step="0.1" min="0" placeholder="вибраторы, бетоноломы"><span class="u">кВт</span>
+  </div>
+  <div class="enrow">
+    <label>Внутреннее освещение</label>
+    <input id="enPov" type="number" step="0.1" min="0" placeholder="бытовки, склады"><span class="u">кВт</span>
+  </div>
+  <div class="enrow">
+    <label>Наружное освещение</label>
+    <input id="enPon" type="number" step="0.1" min="0" placeholder="площадка, проезды"><span class="u">кВт</span>
+  </div>
+  <div class="enrow">
+    <label>Сварочные трансформаторы</label>
+    <input id="enPsv" type="number" step="0.1" min="0" placeholder="сумма мощностей"><span class="u">кВт</span>
+  </div>
+
+  <div class="sect">ВОДОПОТРЕБИТЕЛИ</div>
+  <div class="enrow">
+    <label>Производственных потребителей</label>
+    <input id="enPp" type="number" step="1" min="0" value="0" placeholder="бетономешалки, мойка"><span class="u">шт.</span>
+  </div>
+  <div class="enrow">
+    <label>Работающих в смену</label>
+    <input id="enPr" type="number" step="1" min="0" value="0"><span class="u">чел.</span>
+  </div>
+  <div class="enrow">
+    <label>Пользующихся душем</label>
+    <input id="enPd" type="number" step="1" min="0" placeholder="пусто = 80 %"><span class="u">чел.</span>
+  </div>
+  <div class="enrow">
+    <label>Скорость воды в трубе</label>
+    <input id="enV" type="number" step="0.1" min="0" value="1.5"><span class="u">м/с</span>
+  </div>
+
+  <div class="sect">СЖАТЫЙ ВОЗДУХ</div>
+  <div class="enrow">
+    <label>Пневмоинструмент, сумма</label>
+    <input id="enAir" type="number" step="0.01" min="0" value="0" placeholder="0 если нет"><span class="u">м³/мин</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="enGo">Рассчитать</button>
+    <button type="button" id="enClear">Очистить</button>
+  </div>
+
+  <div id="enOut"></div>
+
+  <details class="bhelp enhelp">
+    <summary>Формулы и норматив</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      МДС 12-46.2008 «Методические рекомендации
+      по разработке и оформлению проекта
+      организации строительства, проекта
+      организации работ по сносу (демонтажу),
+      проекта производства работ», п. 4.14.3.
+      Статус: НЕ нормативный правовой акт,
+      РЕКОМЕНДАТЕЛЬНЫЙ характер, применяется
+      в части, не противоречащей законодательству
+      о градостроительной деятельности (письмо
+      Минстроя России от 26.11.2025 № 33301-ог/08).
+
+      <i>ЭЛЕКТРОЭНЕРГИЯ, кВ·А</i>
+      P = 1,05·(K1·ΣPм/cos φ +
+               K3·Pов + K4·Pон + K5·Pсв)
+      Lx = 1,05 — потери мощности в сети
+      cos φ = 0,7 — силовые потребители
+      K1 = 0,5 — одновременность электромоторов
+      K3 = 0,8 — внутреннее освещение
+      K4 = 0,9 — наружное освещение
+      K5 = 0,6 — сварочные трансформаторы
+
+      Все коэффициенты даны самим МДС и здесь
+      не редактируются — так меньше поводов
+      ошибиться.
+
+      <i>ВОДА, л/с</i>
+      Qтр = Qпр + Qхоз
+      Qпр = qп·Пп·Кч·Кн / (t·3600)
+        qп = 500 л на производственного
+        потребителя; Кч = 1,5; Кн = 1,2; t = 8 ч
+      Qхоз = qх·Пр·Кч / (t·3600) +
+             qд·Пд / (t1·60)
+        qх = 15 л; Кч = 2; qд = 30 л;
+        t1 = 45 мин; Пд — до 80 % Пр
+      Qпож = 5 л/с
+
+      <i>СЖАТЫЙ ВОЗДУХ, м³/мин</i>
+      Q = ΣQпневмо · Кo, Кo = 0,9
+
+      <i>ДИАМЕТР ВОДОПРОВОДА — ЭТО РАСЧЁТ,
+         А НЕ НОРМА</i>
+      D = √(4Q/(π·v))
+      Скорость v МДС НЕ задаёт. По умолчанию
+      1,5 м/с — принято по практике. В отчёте
+      это отмечено отдельно, чтобы расчётное
+      допущение не выдавалось за норматив.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Выбора источника питания, категорийности
+      электроприёмников по ПУЭ, расчёта кабелей
+      по потере напряжения, молниезащиты —
+      это отдельные расчёты.
+    </div>
+  </details>
 </div>
 
 <!-- численность работающих и бытовые помещения -->
@@ -3476,7 +3629,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:09';
+const BOARD_VER='2026-11-29 13:36';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -14665,6 +14818,366 @@ if(el('hrClear')) el('hrClear').addEventListener('click',()=>{
     set('hrWorkers',d.workers); set('hrShifts',d.shifts);
     set('hrKind',d.kind); set('hrGroup',d.group);
     set('hrBlock',d.block); set('hrFemale',d.female); set('hrDush',d.dush);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ ЭЛЕКТРОЭНЕРГИЯ, ВОДА И СЖАТЫЙ ВОЗДУХ НА ПЛОЩАДКЕ ============
+
+   НОРМАТИВ: МДС 12-46.2008 «Методические рекомендации по разработке
+   и оформлению проекта организации строительства, проекта организации
+   работ по сносу (демонтажу), проекта производства работ», п. 4.14.3.
+
+   СТАТУС (проверено 29.11.2026): НЕ является нормативным правовым актом,
+   носит РЕКОМЕНДАТЕЛЬНЫЙ характер и может применяться в части,
+   не противоречащей законодательству о градостроительной деятельности —
+   письмо Минстроя России от 26.11.2025 № 33301-ог/08.
+
+   ФОРМУЛЫ ИЗ МДС (коэффициенты даны самим документом):
+     Электроэнергия, кВ·А:
+       P = 1,05 · (K1·ΣPм / cos φ + K3·Pов + K4·Pон + K5·Pсв)
+       Lx = 1,05 — потери мощности в сети
+       cos φ = 0,7 — для силовых потребителей
+       K1 = 0,5 — одновременность электромоторов
+       K3 = 0,8 — внутреннее освещение
+       K4 = 0,9 — наружное освещение
+       K5 = 0,6 — сварочные трансформаторы
+
+     Вода, л/с:
+       Qтр = Qпр + Qхоз
+       Qпр = qп·Пп·Кч·Кн / (t·3600), qп = 500 л, Кч = 1,5, Кн = 1,2, t = 8 ч
+       Qхоз = qх·Пр·Кч / (t·3600) + qд·Пд / (t1·60),
+              qх = 15 л, Кч = 2, qд = 30 л, t1 = 45 мин
+       Qпож = 5 л/с
+
+     Сжатый воздух, м³/мин:
+       Q = ΣQпневмо · Кo, Кo = 0,9
+
+   ЧЕГО НЕТ В МДС И ЧТО ЯВЛЯЕТСЯ РАСЧЁТОМ, А НЕ НОРМОЙ:
+     диаметр временного водопровода D = √(4Q/(π·v)).
+     Скорость v МДС не задаёт — принимается по практике, по умолчанию
+     1,5 м/с. В отчёте это отмечено как расчётное допущение.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('enpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.energy={panel:pan, name:'Электроэнергия и вода'};
+
+const KEY='board.energy.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+
+/* Коэффициенты МДС 12-46.2008, п. 4.14.3 */
+const LX=1.05;
+const COSPHI=0.7;
+const K1=0.5, K3=0.8, K4=0.9, K5=0.6;
+const QP=500, KCH_PROD=1.5, KN=1.2, T_H=8;
+const QX=15, KCH_HOZ=2, QD=30, T1_MIN=45;
+const QFIRE=5;
+const KO_AIR=0.9;
+
+function calc(){
+  const out=el('enOut');
+  LAST=null;
+
+  const Pm=num(el('enPm').value);
+  const Pov=num(el('enPov').value);
+  const Pon=num(el('enPon').value);
+  const Psv=num(el('enPsv').value);
+
+  const Pp=num(el('enPp').value);
+  const Pr=num(el('enPr').value);
+  const PdRaw=el('enPd').value;
+  const Pd=(PdRaw===''||PdRaw==null)?Pr*0.8:num(PdRaw);
+  const vPipe=(()=>{
+    const raw=el('enV').value;
+    return (raw===''||raw==null)?1.5:num(raw);
+  })();
+
+  const Qair=num(el('enAir').value);
+
+  const warns=[];
+  const steps=[];
+
+  if(Pm<0||Pov<0||Pon<0||Psv<0||Pp<0||Pr<0||Pd<0||Qair<0){
+    out.innerHTML='<div class="enV bad">Мощности и расходы не могут быть отрицательными.</div>';
+    return;
+  }
+  if(Pm+Pov+Pon+Psv<=0 && Qair<=0 && Pp+Pr<=0){
+    out.innerHTML='<div class="enV bad">Заполните хотя бы один потребитель: мощность, воду или воздух.</div>';
+    return;
+  }
+  if(vPipe<=0){
+    out.innerHTML='<div class="enV bad">Скорость воды в трубе должна быть больше нуля.</div>';
+    return;
+  }
+
+  /* ---------- 1. Электроэнергия ---------- */
+  const P1=K1*Pm/COSPHI;
+  const P3=K3*Pov;
+  const P4=K4*Pon;
+  const P5=K5*Psv;
+  const Psum=P1+P3+P4+P5;
+  const P=LX*Psum;
+
+  steps.push('Электроэнергия, п. 4.14.3 МДС:');
+  steps.push('  P = 1,05·(K1·ΣPм/cos φ + K3·Pов + K4·Pон + K5·Pсв)');
+  steps.push('  силовые: '+fmtr(K1,1)+'·'+fmtr(Pm,2)+' / '+fmtr(COSPHI,1)+
+    ' = '+fmtr(P1,3)+' кВ·А');
+  steps.push('  внутреннее освещение: '+fmtr(K3,1)+'·'+fmtr(Pov,2)+' = '+
+    fmtr(P3,3)+' кВ·А');
+  steps.push('  наружное освещение: '+fmtr(K4,1)+'·'+fmtr(Pon,2)+' = '+
+    fmtr(P4,3)+' кВ·А');
+  steps.push('  сварка: '+fmtr(K5,1)+'·'+fmtr(Psv,2)+' = '+fmtr(P5,3)+' кВ·А');
+  steps.push('  сумма до потерь: '+fmtr(Psum,3)+' кВ·А');
+  steps.push('  с потерями в сети: '+fmtr(Psum,3)+' · 1,05 = '+fmtr(P,3)+' кВ·А');
+
+  /* ---------- 2. Вода ---------- */
+  const Qpr=QP*Pp*KCH_PROD*KN/(T_H*3600);
+  const QhozPit=QX*Pr*KCH_HOZ/(T_H*3600);
+  const QhozDush=QD*Pd/(T1_MIN*60);
+  const Qhoz=QhozPit+QhozDush;
+  const Qtr=Qpr+Qhoz;
+  const Qtotal=Qtr+QFIRE;
+
+  steps.push('Вода, п. 4.14.3 МДС:');
+  steps.push('  Qпр = '+QP+'·'+Pp+'·'+fmtr(KCH_PROD,1)+'·'+fmtr(KN,1)+
+    ' / ('+T_H+'·3600) = '+fmtr(Qpr,4)+' л/с');
+  steps.push('  Qхоз питьевая = '+QX+'·'+Pr+'·'+fmtr(KCH_HOZ,1)+
+    ' / ('+T_H+'·3600) = '+fmtr(QhozPit,4)+' л/с');
+  steps.push('  Qхоз душ = '+QD+'·'+fmtr(Pd,0)+' / ('+T1_MIN+'·60) = '+
+    fmtr(QhozDush,4)+' л/с');
+  steps.push('  Qтр = '+fmtr(Qpr,4)+' + '+fmtr(Qhoz,4)+' = '+fmtr(Qtr,4)+' л/с');
+  steps.push('  с пожаротушением: '+fmtr(Qtr,4)+' + '+QFIRE+' = '+
+    fmtr(Qtotal,4)+' л/с');
+
+  /* ---------- 3. Диаметр ---------- */
+  const Dcalc=Math.sqrt(4*(Qtotal/1000)/(Math.PI*vPipe))*1000; /* мм */
+  const Dstd=[15,20,25,32,40,50,65,80,100,125,150,200,250,300];
+  const Dtake=Dstd.find(x=>x>=Dcalc)||Math.ceil(Dcalc/50)*50;
+
+  steps.push('Диаметр временного водопровода (РАСЧЁТ, не норма):');
+  steps.push('  D = √(4Q/(π·v)) = √(4·'+fmtr(Qtotal/1000,6)+'/(π·'+
+    fmtr(vPipe,2)+')) = '+fmtr(Dcalc,1)+' мм → труба '+Dtake+' мм');
+
+  if(Pd>Pr){
+    warns.push('Пользующихся душем ('+fmtr(Pd,0)+') больше, чем работающих '+
+      'в смену ('+Pr+'). Проверьте данные.');
+  }
+  if(vPipe<1.0||vPipe>2.5){
+    warns.push('Скорость воды '+fmtr(vPipe,2)+' м/с вне обычного диапазона '+
+      '1,0…2,5 м/с для временного водопровода. МДС скорость не нормирует — '+
+      'это принятое проектное решение.');
+  }
+  if(Qtr<=0.0001&&Pr>0){
+    warns.push('Расход на хозяйственно-бытовые нужды близок к нулю — '+
+      'проверьте численность работающих.');
+  }
+
+  /* ---------- 4. Сжатый воздух ---------- */
+  const QairTotal=Qair*KO_AIR;
+  if(Qair>0){
+    steps.push('Сжатый воздух, п. 4.14.3 МДС:');
+    steps.push('  Q = '+fmtr(Qair,3)+' · '+fmtr(KO_AIR,1)+' = '+
+      fmtr(QairTotal,3)+' м³/мин');
+  }
+
+  /* ---------- вывод ---------- */
+  let h='';
+  h+='<div class="enChips">';
+  h+='<span class="enChip">Электро <b>'+fmtr(P,1)+' кВ·А</b></span>';
+  h+='<span class="enChip">Вода <b>'+fmtr(Qtotal,2)+' л/с</b></span>';
+  if(Qair>0) h+='<span class="enChip">Воздух <b>'+fmtr(QairTotal,2)+' м³/мин</b></span>';
+  h+='</div>';
+
+  h+='<div class="enSect">ЭЛЕКТРОЭНЕРГИЯ · кВ·А</div>';
+  h+='<div class="enKv"><span>Силовые потребители (с cos φ)</span><b>'+fmtr(P1,3)+'</b></div>';
+  h+='<div class="enKv"><span>Внутреннее освещение</span><b>'+fmtr(P3,3)+'</b></div>';
+  h+='<div class="enKv"><span>Наружное освещение</span><b>'+fmtr(P4,3)+'</b></div>';
+  h+='<div class="enKv"><span>Сварочные трансформаторы</span><b>'+fmtr(P5,3)+'</b></div>';
+  h+='<div class="enKv"><span>Сумма до потерь</span><b>'+fmtr(Psum,3)+'</b></div>';
+  h+='<div class="enKv"><span>Расчётная мощность с потерями 5 %</span><b class="enBig">'+
+     fmtr(P,2)+' кВ·А</b></div>';
+
+  h+='<div class="enSect">ВОДА · л/с</div>';
+  h+='<div class="enKv"><span>Производственные нужды Qпр</span><b>'+fmtr(Qpr,4)+'</b></div>';
+  h+='<div class="enKv"><span>Хозяйственно-питьевые</span><b>'+fmtr(QhozPit,4)+'</b></div>';
+  h+='<div class="enKv"><span>Душевые</span><b>'+fmtr(QhozDush,4)+'</b></div>';
+  h+='<div class="enKv"><span>Хозяйственно-бытовые Qхоз</span><b>'+fmtr(Qhoz,4)+'</b></div>';
+  h+='<div class="enKv"><span>Итого Qтр</span><b>'+fmtr(Qtr,4)+'</b></div>';
+  h+='<div class="enKv"><span>Пожаротушение Qпож</span><b>'+fmtr(QFIRE,1)+'</b></div>';
+  h+='<div class="enKv"><span>Всего с пожаром</span><b class="enBig">'+fmtr(Qtotal,3)+' л/с</b></div>';
+  h+='<div class="enKv"><span>Диаметр водопровода</span><b>'+fmtr(Dcalc,1)+
+     ' мм → <b>'+Dtake+' мм</b></b></div>';
+
+  if(Qair>0){
+    h+='<div class="enSect">СЖАТЫЙ ВОЗДУХ · м³/мин</div>';
+    h+='<div class="enKv"><span>С учётом Kо = 0,9</span><b class="enBig">'+
+       fmtr(QairTotal,3)+'</b></div>';
+  }
+
+  if(warns.length){
+    h+='<div class="enSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="enV bad">'+w+'</div>'; });
+  }
+
+  h+='<div class="enV ok">Расчёт по п. 4.14.3 МДС 12-46.2008. '+
+     'Диаметр водопровода — расчётное решение, МДС скорость воды не задаёт.</div>';
+
+  h+='<button class="enCopy" id="enCopy">Скопировать расчёт в ПОС</button>';
+  out.innerHTML=h;
+  LAST={Pm:Pm, Pov:Pov, Pon:Pon, Psv:Psv, Pp:Pp, Pr:Pr, Pd:Pd, vPipe:vPipe,
+        Qair:Qair, P1:P1, P3:P3, P4:P4, P5:P5, Psum:Psum, P:P,
+        Qpr:Qpr, QhozPit:QhozPit, QhozDush:QhozDush, Qhoz:Qhoz,
+        Qtr:Qtr, Qtotal:Qtotal, Dcalc:Dcalc, Dtake:Dtake,
+        QairTotal:QairTotal, steps:steps, warns:warns};
+  const cp=document.getElementById('enCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ПОТРЕБНОСТИ В ЭЛЕКТРОЭНЕРГИИ, ВОДЕ И СЖАТОМ ВОЗДУХЕ');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  МДС 12-46.2008 «Методические рекомендации по разработке');
+  P.push('  и оформлению проекта организации строительства, проекта');
+  P.push('  организации работ по сносу (демонтажу), проекта');
+  P.push('  производства работ», п. 4.14.3.');
+  P.push('  Статус: НЕ является нормативным правовым актом, носит');
+  P.push('  РЕКОМЕНДАТЕЛЬНЫЙ характер и может применяться в части,');
+  P.push('  не противоречащей законодательству о градостроительной');
+  P.push('  деятельности (письмо Минстроя России от 26.11.2025');
+  P.push('  № 33301-ог/08).');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Электромоторы (ΣPм): '+f(L.Pm,2)+' кВт');
+  P.push('  Внутреннее освещение (Pов): '+f(L.Pov,2)+' кВт');
+  P.push('  Наружное освещение (Pон): '+f(L.Pon,2)+' кВт');
+  P.push('  Сварочные трансформаторы (Pсв): '+f(L.Psv,2)+' кВт');
+  P.push('  Производственных потребителей воды (Пп): '+L.Pp);
+  P.push('  Работающих в смену (Пр): '+L.Pr+' чел.');
+  P.push('  Пользующихся душем (Пд): '+f(L.Pd,0)+' чел.');
+  P.push('  Скорость воды в трубе: '+f(L.vPipe,2)+' м/с');
+  if(L.Qair>0) P.push('  Потребность в воздухе пневмоинструмента: '+f(L.Qair,3)+' м³/мин');
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Расчётная мощность: '+f(L.P,2)+' кВ·А.');
+  P.push('  Расход воды Qтр: '+f(L.Qtr,4)+' л/с;');
+  P.push('    с пожаротушением: '+f(L.Qtotal,3)+' л/с.');
+  P.push('  Диаметр временного водопровода: '+f(L.Dcalc,1)+' мм,');
+  P.push('    принята труба '+L.Dtake+' мм.');
+  if(L.Qair>0) P.push('  Сжатый воздух: '+f(L.QairTotal,3)+' м³/мин.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: для площадки требуется '+f(L.P,2)+' кВ·А, '+
+         f(L.Qtotal,3)+' л/с воды (с пожаром), труба '+L.Dtake+' мм.');
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Коэффициенты приняты по п. 4.14.3 МДС: Lx = 1,05; cos φ = 0,7;');
+  P.push('  K1 = 0,5; K3 = 0,8; K4 = 0,9; K5 = 0,6; qп = 500 л;');
+  P.push('  Кч = 1,5 (производственные) и 2 (хозяйственные); Кн = 1,2;');
+  P.push('  qх = 15 л; qд = 30 л; t1 = 45 мин; Qпож = 5 л/с; Kо = 0,9.');
+  P.push('  Диаметр водопровода D = √(4Q/(π·v)) — РАСЧЁТ, а не норма:');
+  P.push('  МДС скорость воды не задаёт, она принята по практике.');
+  P.push('  Норматив проверен 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('enCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      pm:el('enPm').value, pov:el('enPov').value, pon:el('enPon').value,
+      psv:el('enPsv').value, pp:el('enPp').value, pr:el('enPr').value,
+      pd:el('enPd').value, v:el('enV').value, air:el('enAir').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.energy.open=openPan;
+window.TOOLS.energy.close=closePan;
+
+if(el('enclose')) el('enclose').addEventListener('click',closePan);
+if(el('enGo')) el('enGo').addEventListener('click',calc);
+if(el('enClear')) el('enClear').addEventListener('click',()=>{
+  ['enPm','enPov','enPon','enPsv','enPp','enPr','enPd','enAir'].forEach(id=>{
+    if(el(id)) el(id).value='';
+  });
+  if(el('enOut')) el('enOut').innerHTML='';
+  save();
+});
+['enPm','enPov','enPon','enPsv','enPp','enPr','enPd','enV','enAir'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('enPm',d.pm); set('enPov',d.pov); set('enPon',d.pon);
+    set('enPsv',d.psv); set('enPp',d.pp); set('enPr',d.pr);
+    set('enPd',d.pd); set('enV',d.v); set('enAir',d.air);
   }catch(e){}
 })();
 
