@@ -437,13 +437,15 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   color:var(--tx2);margin-top:5px;white-space:pre-wrap;word-break:break-word}
 #bpanel .bform i{color:var(--tx3);font-style:normal}
 #bpanel .bform b{color:var(--tx);font-weight:600}
-#bpanel #fopanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+#fopanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
   background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #fopanel.show{display:block}
+#foclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#foclose:hover{color:var(--tx)}
 #fopanel .frow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 #fopanel .frow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:132px;line-height:1.3}
 #fopanel .frow input,#fopanel .frow select{flex:1;min-width:0;background:#0f1620;
@@ -480,6 +482,8 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #arpanel.show{display:block}
+#arclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#arclose:hover{color:var(--tx)}
 #arpanel .frow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 #arpanel .frow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:132px;line-height:1.3}
 #arpanel .frow input,#arpanel .frow select{flex:1;min-width:0;background:#0f1620;
@@ -3018,7 +3022,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 10:36';
+const BOARD_VER='2026-11-29 10:50';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8743,8 +8747,33 @@ document.addEventListener('pointerdown',ev=>{
   }
 },true);
 
+/* ── клик по доске закрывает открытую панель калькулятора ──
+   Раньше панель закрывалась только крестиком, и на телефоне это
+   неудобно: крестик мелкий, а панель занимает пол-экрана.
+   Клик внутри панели, по кнопке меню и по самому списку панель НЕ закрывает. */
+document.addEventListener('pointerdown',ev=>{
+  /* клик по кнопке КАЛЬКУЛЯТОРЫ и по самому списку панель не закрывает */
+  if(btn && (ev.target===btn || btn.contains(ev.target))) return;
+  if(menu.contains(ev.target)) return;
+
+  const T=window.TOOLS||{};
+  let closed=false;
+  Object.keys(T).forEach(k=>{
+    const it=T[k];
+    if(!it || !it.panel) return;
+    if(!it.panel.classList.contains('show')) return;
+    if(it.panel.contains(ev.target)) return;   /* клик внутри этой панели */
+    try{ if(it.close) it.close(); }catch(e){}
+    closed=true;
+  });
+  if(closed){
+    current=null;
+    items.forEach(el=>el.classList.remove('on'));
+  }
+},true);
+
 window.addEventListener('keydown',ev=>{
-  if(ev.key==='Escape'){ closeMenu(); }
+  if(ev.key==='Escape'){ closeMenu(); hideAll(); }
 });
 
 })();
