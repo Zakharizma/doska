@@ -473,6 +473,55 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
   font-family:inherit}
 #fopanel .foCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+#arpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#arpanel.show{display:block}
+#arpanel .frow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#arpanel .frow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:132px;line-height:1.3}
+#arpanel .frow input,#arpanel .frow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#arpanel .frow input:focus,#arpanel .frow select:focus{border-color:var(--acc)}
+#arpanel .frow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:34px}
+#arpanel .go{display:flex;gap:6px;margin-top:10px}
+#arpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#arpanel .go button:hover{border-color:var(--acc)}
+#arpanel .arChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#arpanel .arChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#arpanel .arChip b{color:var(--tx);font-weight:700}
+#arpanel .arSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#arpanel .archart{display:block;width:100%;height:auto;margin:6px 0 2px;
+  background:#0d131b;border:1px solid var(--line);border-radius:9px}
+#arpanel .arCap{font-size:10px;color:var(--tx3);line-height:1.45;margin:0 2px 6px}
+#arpanel .arRow{border-radius:8px;padding:6px 8px;margin-bottom:5px;
+  border:1px solid var(--line);background:#0f1620}
+#arpanel .arRow.ok{border-color:#2f9e57;background:#101d15}
+#arpanel .arRow.bad{border-color:#a13b3f;background:#1d1214}
+#arpanel .arRow.warn{border-color:#7a4a12;background:#1a1509}
+#arpanel .arRowH{font-size:11.5px;color:var(--tx);font-weight:600;line-height:1.4;
+  display:flex;gap:6px;align-items:flex-start}
+#arpanel .arMark{flex:0 0 auto;font-weight:700}
+#arpanel .arRow.ok .arMark{color:#7fe0a3}
+#arpanel .arRow.bad .arMark{color:#ff9a9d}
+#arpanel .arRow.warn .arMark{color:#e0a35c}
+#arpanel .arRowB{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;
+  color:var(--tx3);margin-top:3px;line-height:1.4;flex-wrap:wrap}
+#arpanel .arRowB b{color:var(--tx2);font-weight:600}
+#arpanel .arRef{font-size:9.5px;color:#6b7b8d;margin-top:2px;line-height:1.4}
+#arpanel .arV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#arpanel .arV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#arpanel .arV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#arpanel .arCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#arpanel .arCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 .fhelp{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}
 .fhelp summary{cursor:pointer;font-size:11px;color:var(--tx3);font-weight:700;
   letter-spacing:.04em;padding:4px 2px;list-style:none}
@@ -1122,6 +1171,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="winter"><span class="tmi-ic">❄️</span>Зимнее бетонирование</div>
     <div class="tmi" data-tool="strength"><span class="tmi-ic">📈</span>Набор прочности</div>
     <div class="tmi" data-tool="formwork"><span class="tmi-ic">🧱</span>Опалубка и цикл этажа</div>
+    <div class="tmi" data-tool="rebar"><span class="tmi-ic">🔗</span>Проверка армирования</div>
   </div>
 </div>
 
@@ -1284,6 +1334,246 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     прочности (отдельный калькулятор) либо по ППР.
 
     Нормативы проверены 28.11.2026.
+    </div>
+  </details>
+</div>
+
+
+<!-- проверка армирования по факту против проекта -->
+<div id="arpanel">
+  <div class="chead"><span>ПРОВЕРКА АРМИРОВАНИЯ</span><span id="arclose">✕</span></div>
+
+  <div class="sect">КОНСТРУКЦИЯ</div>
+  <div class="frow">
+    <label>Характер работы</label>
+    <select id="arKind">
+      <option value="bend" selected>Изгибаемый элемент</option>
+      <option value="comp">Внецентренно сжатый</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Условия эксплуатации</label>
+    <select id="arCond">
+      <option value="norm" selected>Закрытое, нормальная влажность</option>
+      <option value="wet">Закрытое, повышенная влажность</option>
+      <option value="open">Открытый воздух</option>
+      <option value="soil">В грунте / фундамент с подготовкой</option>
+      <option value="soilnp">Фундамент без подготовки</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Положение стержней</label>
+    <select id="arPos">
+      <option value="bottom" selected>Нижняя арматура</option>
+      <option value="top">Верхняя арматура</option>
+      <option value="vert">Вертикальное</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Ширина сечения b</label>
+    <input id="arB" type="number" step="10" min="0" value="400"><span class="u">мм</span>
+  </div>
+  <div class="frow">
+    <label>Высота сечения h</label>
+    <input id="arH" type="number" step="10" min="0" value="600"><span class="u">мм</span>
+  </div>
+  <div class="frow">
+    <label>Расчётная длина l₀</label>
+    <input id="arL0" type="number" step="100" min="0" value="3000"><span class="u">мм</span>
+  </div>
+
+  <div class="sect">ПРОДОЛЬНАЯ АРМАТУРА · ПРОЕКТ</div>
+  <div class="frow">
+    <label>Диаметр</label>
+    <select id="arDp">
+      <option value="6">ø6</option>
+      <option value="8">ø8</option>
+      <option value="10">ø10</option>
+      <option value="12">ø12</option>
+      <option value="14">ø14</option>
+      <option value="16">ø16</option>
+      <option value="18">ø18</option>
+      <option value="20" selected>ø20</option>
+      <option value="22">ø22</option>
+      <option value="25">ø25</option>
+      <option value="28">ø28</option>
+      <option value="32">ø32</option>
+      <option value="36">ø36</option>
+      <option value="40">ø40</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Количество</label>
+    <input id="arNp" type="number" step="1" min="1" value="4"><span class="u">шт</span>
+  </div>
+  <div class="frow">
+    <label>Шаг</label>
+    <input id="arSp" type="number" step="10" min="0" value="100"><span class="u">мм</span>
+  </div>
+  <div class="frow">
+    <label>Защитный слой</label>
+    <input id="arZp" type="number" step="1" min="0" value="25"><span class="u">мм</span>
+  </div>
+
+  <div class="sect">ПРОДОЛЬНАЯ АРМАТУРА · ФАКТ</div>
+  <div class="frow">
+    <label>Диаметр</label>
+    <select id="arDf">
+      <option value="6">ø6</option>
+      <option value="8">ø8</option>
+      <option value="10">ø10</option>
+      <option value="12">ø12</option>
+      <option value="14">ø14</option>
+      <option value="16">ø16</option>
+      <option value="18">ø18</option>
+      <option value="20" selected>ø20</option>
+      <option value="22">ø22</option>
+      <option value="25">ø25</option>
+      <option value="28">ø28</option>
+      <option value="32">ø32</option>
+      <option value="36">ø36</option>
+      <option value="40">ø40</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Количество</label>
+    <input id="arNf" type="number" step="1" min="1" value="4"><span class="u">шт</span>
+  </div>
+  <div class="frow">
+    <label>Шаг</label>
+    <input id="arSf" type="number" step="10" min="0" value="105"><span class="u">мм</span>
+  </div>
+  <div class="frow">
+    <label>Защитный слой</label>
+    <input id="arZf" type="number" step="1" min="0" value="27"><span class="u">мм</span>
+  </div>
+
+  <div class="sect">ПОПЕРЕЧНАЯ АРМАТУРА (ХОМУТЫ)</div>
+  <div class="frow">
+    <label>Шаг по проекту</label>
+    <input id="arTp" type="number" step="10" min="0" value="200"><span class="u">мм</span>
+  </div>
+  <div class="frow">
+    <label>Шаг по факту</label>
+    <input id="arTf" type="number" step="10" min="0" value="220"><span class="u">мм</span>
+  </div>
+
+  <div class="go">
+    <button id="arGo">Проверить</button>
+    <button id="arClear">Очистить</button>
+  </div>
+
+  <div id="arOut"></div>
+
+  <details class="fhelp">
+    <summary>Допуски, нормативы и оговорки</summary>
+    <div class="fhelp-body">
+
+    <i>НОРМАТИВЫ</i>
+    <b>СП 63.13330.2018</b> «Бетонные и железобетонные конструкции.
+    Основные положения», утв. приказом Минстроя России от 19.12.2018
+    № 832/пр, введён 20.06.2019, действует (с Изменениями).
+    Табл. 10.1 — защитный слой; п. 10.3.2 — поправки к нему;
+    п. 10.3.5 — расстояния в свету; п. 10.3.6 — процент армирования.
+
+    <b>СП 70.13330.2012</b> «Несущие и ограждающие конструкции»,
+    ред. от 06.02.2025 (Изменение № 7 — приказ Минстроя от 06.02.2025
+    № 66/пр, введено с 04.03.2025). Таблица 5.10 — допуски при
+    армировании; п. 5.16.12 — фиксация защитного слоя.
+
+    <b>ГОСТ 34028-2016</b> «Прокат арматурный для железобетонных
+    конструкций», введён 01.01.2018 приказом Росстандарта от 31.03.2017
+    № 232-ст. Номинальные диаметры и площади.
+    <b>ГОСТ 5781-82 отменён</b> — на него не ссылаться.
+
+    <b>ГОСТ Р 57997-2017</b> «Арматурные и закладные изделия сварные,
+    соединения сварные арматуры и закладных изделий железобетонных
+    конструкций. Общие технические условия», действует. По нему —
+    допуски для сварных каркасов и сеток (СП 70, табл. 5.10, п. 2).
+
+    <i>ДОПУСКИ — СП 70.13330.2012, ТАБЛИЦА 5.10</i>
+    Пункт 1. Расстояние между стержнями в вязаных каркасах и сетках:
+    продольная арматура — ±S/4, но не более 50 мм;
+    поперечная (хомуты, шпильки) — ±h/25, но не более 25 мм.
+    Общее количество стержней на 1 п.м конструкции — по проекту.
+
+    Пункт 3. Длина нахлёстки / анкеровки: −0,05·L;
+    положительные отклонения не нормируются.
+
+    Пункт 4. Расстояние между рядами арматуры:
+    плиты и балки толщиной до 1 м — ±10 мм; более 1 м — ±20 мм.
+
+    Пункт 5. Начало отгибов продольной арматуры — ±20 мм.
+
+    Пункт 6. Наименьшее расстояние в свету:
+    25 мм — нижняя арматура в один или два ряда;
+    30 мм — верхняя арматура;
+    50 мм — нижняя арматура более чем в два ряда (кроме двух нижних)
+    и при вертикальном положении стержней.
+    Во всех случаях — не менее наибольшего диаметра стержня.
+
+    Пункт 7. Отклонение толщины защитного слоя от проекта:
+
+    при слое до 15 мм:  сечение до 100 мм → +4;
+                        101…200 мм → +5;
+                        свыше 200 мм → не нормировано.
+
+    при слое 16…20 мм:  до 100 → +4; −3
+                        101…200 → +8; −3
+                        201…300 → +10; −3
+                        свыше 300 → +15; −5
+
+    при слое свыше 20 мм: до 100 → +4; −5
+                        101…200 → +8; −5
+                        201…300 → +10; −5
+                        свыше 300 → +15; −5
+
+    <i>ЗАЩИТНЫЙ СЛОЙ — СП 63.13330.2018, ТАБЛИЦА 10.1</i>
+    Минимальная толщина слоя бетона рабочей арматуры:
+    20 мм — закрытые помещения при нормальной и пониженной влажности;
+    25 мм — закрытые помещения при повышенной влажности;
+    30 мм — на открытом воздухе;
+    40 мм — в грунте; монолитные фундаменты при наличии бетонной подготовки;
+    70 мм — монолитные фундаменты без подготовки (только нижняя
+            рабочая арматура).
+
+    Пункт 10.3.2: для сборных элементов значения уменьшают на 5 мм;
+    для конструктивной арматуры — на 5 мм меньше, чем для рабочей.
+    <b>Во всех случаях защитный слой не менее диаметра стержня
+    и не менее 10 мм.</b>
+
+    <i>ПРОЦЕНТ АРМИРОВАНИЯ — СП 63.13330.2018, П. 10.3.6</i>
+    Площадь продольной растянутой арматуры в % от площади сечения
+    бетона (b · h₀), не менее:
+    <b>0,1 %</b> — изгибаемые, внецентренно растянутые и внецентренно
+    сжатые при гибкости до 17 (для прямоугольных сечений l₀/h до 5);
+    <b>0,25 %</b> — внецентренно сжатые при гибкости от 87
+    (для прямоугольных сечений l₀/h от 25);
+    между этими значениями — по интерполяции.
+
+    Элементы, не удовлетворяющие минимальному проценту армирования,
+    по п. 10.3.6 относят к <b>бетонным</b> — то есть арматура в расчёте
+    не учитывается вообще.
+
+    <i>ЧТО ПРОВЕРЯЕТСЯ, А ЧТО НЕТ</i>
+    Проверяются геометрические допуски и минимальные конструктивные
+    требования. <b>Прочность нормального и наклонного сечения,
+    а также прочность сварных соединений этим расчётом НЕ
+    проверяются</b> — они подтверждаются проектом и испытаниями.
+    Прочность сварных соединений — по ГОСТ Р 57997-2017, отдельным
+    контролем (СП 70, п. 5.16.8).
+
+    <b>Диаметр и количество стержней допусков не имеют.</b>
+    Они должны соответствовать проекту. Любая замена — только
+    по письменному согласованию проектировщика.
+
+    <i>ПРОБЕЛ В ТАБЛИЦЕ 5.10</i>
+    Для защитного слоя до 15 мм таблица задаёт допуск только при
+    размере сечения до 200 мм. Для сечения свыше 200 мм допуск
+    не установлен — калькулятор это показывает явно и не подставляет
+    значение от себя.
+
+    Нормативы проверены 29.11.2026.
     </div>
   </details>
 </div>
@@ -2728,7 +3018,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-28 18:08';
+const BOARD_VER='2026-11-29 10:36';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -12042,6 +12332,618 @@ el('foClear').addEventListener('click',()=>{
     if(d.cycle && el('foCycle')) el('foCycle').value=d.cycle;
     if(d.term && el('foTerm')) el('foTerm').value=d.term;
     if(d.strip && el('foStrip')) el('foStrip').value=d.strip;
+  }catch(e){}
+})();
+
+})();
+</script>
+<script>
+/* ============ ПРОВЕРКА АРМИРОВАНИЯ ПО ФАКТУ ПРОТИВ ПРОЕКТА ============
+   Нормативы (проверены 29.11.2026):
+
+   1) СП 63.13330.2018 «Бетонные и железобетонные конструкции.
+      Основные положения», утв. приказом Минстроя России от 19.12.2018
+      № 832/пр, введён 20.06.2019, действует (с Изменениями).
+        табл. 10.1 — минимальная толщина защитного слоя бетона;
+        п. 10.3.2  — поправки: для сборных −5 мм, для конструктивной
+                     арматуры −5 мм; во всех случаях не менее диаметра
+                     стержня и не менее 10 мм;
+        п. 10.3.5  — минимальные расстояния в свету между стержнями;
+        п. 10.3.6  — минимальный процент продольного армирования.
+
+   2) СП 70.13330.2012 «Несущие и ограждающие конструкции»,
+      ред. от 06.02.2025 (Изменение № 7 — приказ Минстроя от 06.02.2025
+      № 66/пр, введено с 04.03.2025).
+        табл. 5.10 — допуски при армировании: шаг стержней, длина
+                     нахлёстки, расстояние между рядами, защитный слой;
+        п. 5.16.12 — монтаж с обеспечением фиксации защитного слоя.
+
+   3) ГОСТ 34028-2016 «Прокат арматурный для железобетонных
+      конструкций», введён 01.01.2018 приказом Росстандарта
+      от 31.03.2017 № 232-ст. Номинальные диаметры и площади.
+      НЕ ссылаться на ГОСТ 5781-82 — отменён.
+
+   4) ГОСТ Р 57997-2017 «Арматурные и закладные изделия сварные,
+      соединения сварные арматуры и закладных изделий железобетонных
+      конструкций. Общие технические условия», действует.
+      По нему — допуски для СВАРНЫХ каркасов и сеток
+      (СП 70.13330.2012, табл. 5.10, п. 2).
+
+   ЧТО ЗДЕСЬ НОРМА, А ЧТО ПРОВЕРКА:
+     допуски на положение арматуры — НОРМА (СП 70, табл. 5.10);
+     минимальный защитный слой — НОРМА (СП 63, табл. 10.1);
+     минимальное расстояние в свету — НОРМА (СП 63, п. 10.3.5);
+     минимальный процент армирования — НОРМА (СП 63, п. 10.3.6);
+     фактическая площадь по проекту — сверка, брак при недоборе.
+   --------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('arpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.rebar={panel:pan, name:'Проверка армирования'};
+
+const KEY='board.rebar.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+
+/* ГОСТ 34028-2016: номинальные диаметры стержневой арматуры */
+const DIAMS=[6,8,10,12,14,16,18,20,22,25,28,32,36,40];
+/* номинальная площадь поперечного сечения, мм²: A = π·d²/4 */
+function area(d){ return Math.PI*d*d/4; }
+
+/* СП 63.13330.2018, таблица 10.1 — минимальная толщина защитного слоя */
+const ZMIN={
+  norm:  {v:20, name:'закрытое помещение, нормальная и пониженная влажность'},
+  wet:   {v:25, name:'закрытое помещение, повышенная влажность'},
+  open:  {v:30, name:'открытый воздух'},
+  soil:  {v:40, name:'в грунте; монолитный фундамент при бетонной подготовке'},
+  soilnp:{v:70, name:'монолитный фундамент без подготовки (нижняя рабочая)'}
+};
+
+/* СП 70.13330.2012, таблица 5.10, пункт 7 — допуск на защитный слой.
+   sec — линейный размер поперечного сечения, мм.
+   Возвращает {plus, minus} или null, если таблица этот случай не задаёт. */
+function zTol(zProj, sec){
+  if(zProj<16){
+    if(sec<=100) return {plus:4,  minus:null};
+    if(sec<=200) return {plus:5,  minus:null};
+    return null;                      /* таблица не задаёт */
+  }
+  if(zProj<=20){
+    if(sec<=100) return {plus:4,  minus:-3};
+    if(sec<=200) return {plus:8,  minus:-3};
+    if(sec<=300) return {plus:10, minus:-3};
+    return            {plus:15, minus:-5};
+  }
+  if(sec<=100) return {plus:4,  minus:-5};
+  if(sec<=200) return {plus:8,  minus:-5};
+  if(sec<=300) return {plus:10, minus:-5};
+  return            {plus:15, minus:-5};
+}
+
+/* СП 63.13330.2018, п. 10.3.5 и СП 70.13330.2012, табл. 5.10, п. 6 —
+   наименьшее расстояние в свету. Не менее наибольшего диаметра. */
+function minClear(pos, d){
+  const base = (pos==='bottom')?25:(pos==='top')?30:50;
+  return Math.max(base, d);
+}
+
+/* СП 63.13330.2018, п. 10.3.6 — минимальный процент продольного армирования */
+function muMin(kind, l0, h){
+  if(kind!=='comp') return 0.1;          /* изгибаемые и внецентренно растянутые */
+  const lam=(h>0)?l0/h:0;
+  if(!isFinite(lam)||lam<=5) return 0.1;
+  if(lam>=25) return 0.25;
+  return 0.1+(0.25-0.1)*(lam-5)/20;
+}
+
+/* ---------- ГРАФИКА: СЕЧЕНИЕ С АРМАТУРОЙ ---------- */
+function buildSection(b, h, n, d, z, S, fits){
+  const VW=360, VH=214;
+  const maxW=196, maxH=126;
+  const s=Math.min(maxW/b, maxH/h);
+  const w=b*s, hh=h*s;
+  const x0=(VW-w)/2, y0=26;
+  const f=(v,dd)=>(v==null||!isFinite(v)?'—':v.toFixed(dd==null?0:dd)).replace('.',',');
+
+  const r=Math.max(1.6, d*s/2);
+  const yBar=y0+hh-z*s-r;
+
+  let out='';
+  out+='<svg class="archart" viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="xMidYMid meet">';
+
+  /* бетон */
+  out+='<rect x="'+x0.toFixed(1)+'" y="'+y0+'" width="'+w.toFixed(1)+'" height="'+
+       hh.toFixed(1)+'" fill="#1b2534" stroke="#8fa0b3" stroke-width="1.4"/>';
+
+  /* защитный слой — штриховка снизу */
+  out+='<rect x="'+x0.toFixed(1)+'" y="'+(y0+hh-z*s).toFixed(1)+'" width="'+w.toFixed(1)+
+       '" height="'+(z*s).toFixed(1)+'" fill="#7fe0a3" opacity="0.16"/>';
+
+  /* стержни */
+  const span=(n-1)*S*s;
+  const xFirst=x0+w/2-span/2;
+  for(let i=0;i<n;i++){
+    const cx=xFirst+i*S*s;
+    out+='<circle cx="'+cx.toFixed(1)+'" cy="'+yBar.toFixed(1)+'" r="'+r.toFixed(1)+
+         '" fill="'+(fits?'#5aa9e6':'#ff5a5a')+'"/>';
+  }
+  if(!fits){
+    out+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(y0-8)+'" text-anchor="middle" '+
+         'font-size="8" fill="#ff9a9d" font-weight="700">не размещается в сечении</text>';
+  }
+
+  /* размер b снизу */
+  const yDim=y0+hh+22;
+  out+='<line x1="'+x0.toFixed(1)+'" y1="'+yDim+'" x2="'+(x0+w).toFixed(1)+'" y2="'+yDim+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<line x1="'+x0.toFixed(1)+'" y1="'+(yDim-3)+'" x2="'+x0.toFixed(1)+'" y2="'+(yDim+3)+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<line x1="'+(x0+w).toFixed(1)+'" y1="'+(yDim-3)+'" x2="'+(x0+w).toFixed(1)+'" y2="'+(yDim+3)+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(yDim+11)+'" text-anchor="middle" '+
+       'font-size="8" fill="#c8d4e0">b = '+f(b)+' мм</text>';
+
+  /* размер h справа */
+  const xDim=x0+w+16;
+  out+='<line x1="'+xDim+'" y1="'+y0+'" x2="'+xDim+'" y2="'+(y0+hh)+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<line x1="'+(xDim-3)+'" y1="'+y0+'" x2="'+(xDim+3)+'" y2="'+y0+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<line x1="'+(xDim-3)+'" y1="'+(y0+hh)+'" x2="'+(xDim+3)+'" y2="'+(y0+hh)+
+       '" stroke="#8fa0b3" stroke-width="0.8"/>';
+  out+='<text x="'+(xDim+4)+'" y="'+(y0+hh/2).toFixed(1)+'" font-size="8" fill="#c8d4e0">h = '+
+       f(h)+'</text>';
+
+  /* выноска защитного слоя */
+  const xz=x0+w*0.72;
+  out+='<line x1="'+xz.toFixed(1)+'" y1="'+(y0+hh).toFixed(1)+'" x2="'+(xz+26).toFixed(1)+
+       '" y2="'+(y0+hh+14).toFixed(1)+'" stroke="#7fe0a3" stroke-width="0.9"/>';
+  out+='<text x="'+(xz+28).toFixed(1)+'" y="'+(y0+hh+17).toFixed(1)+'" font-size="7.6" '+
+       'fill="#7fe0a3">z = '+f(z,1)+'</text>';
+
+  /* шаг */
+  if(n>1){
+    const xa=xFirst, xb=xFirst+S*s;
+    const yS=y0+hh-z*s/2;
+    out+='<line x1="'+xa.toFixed(1)+'" y1="'+yS.toFixed(1)+'" x2="'+xb.toFixed(1)+'" y2="'+yS.toFixed(1)+
+         '" stroke="#e0a35c" stroke-width="0.9"/>';
+    out+='<text x="'+((xa+xb)/2).toFixed(1)+'" y="'+(yS-4).toFixed(1)+'" text-anchor="middle" '+
+         'font-size="7.4" fill="#e0a35c">S '+f(S)+'</text>';
+  }
+
+  out+='</svg>';
+  return out;
+}
+
+function calc(){
+  const out=el('arOut');
+  LAST=null;
+
+  const kind=el('arKind').value;         /* bend | comp */
+  const cond=el('arCond').value;         /* norm | wet | open | soil | soilnp */
+  const pos=el('arPos').value;           /* bottom | top | vert */
+  const b=num(el('arB').value);
+  const h=num(el('arH').value);
+  const l0=num(el('arL0').value);
+
+  const dP=num(el('arDp').value);
+  const nP=num(el('arNp').value);
+  const sP=num(el('arSp').value);
+
+  const dF=num(el('arDf').value);
+  const nF=num(el('arNf').value);
+  const sF=num(el('arSf').value);
+
+  const tP=num(el('arTp').value);        /* шаг поперечной по проекту */
+  const tF=num(el('arTf').value);
+
+  const zP=num(el('arZp').value);
+  const zF=num(el('arZf').value);
+
+  if(!b||b<=0||!h||h<=0){
+    out.innerHTML='<div class="arV bad">Укажите размеры сечения b и h, мм.</div>';
+    return;
+  }
+  if(!dP||dP<=0){
+    out.innerHTML='<div class="arV bad">Укажите проектный диаметр продольной арматуры.</div>';
+    return;
+  }
+  if(!nP||nP<1){
+    out.innerHTML='<div class="arV bad">Укажите проектное количество стержней.</div>';
+    return;
+  }
+
+  const sec=Math.min(b,h);               /* линейный размер сечения для табл. 5.10 */
+  const rows=[];                         /* проверки */
+  const warns=[];
+
+  /* ---- 1. диаметр ---- */
+  if(dF>0){
+    if(Math.abs(dF-dP)<1e-9){
+      rows.push({name:'Диаметр продольной арматуры', ok:true,
+        fact:'ø'+fmtr(dF,0)+' мм', norm:'ø'+fmtr(dP,0)+' мм по проекту',
+        ref:'проект'});
+    }else if(dF<dP){
+      rows.push({name:'Диаметр продольной арматуры', ok:false,
+        fact:'ø'+fmtr(dF,0)+' мм', norm:'ø'+fmtr(dP,0)+' мм по проекту',
+        ref:'замена на меньший не допускается'});
+      warns.push('Диаметр меньше проектного: ø'+fmtr(dF,0)+' вместо ø'+
+        fmtr(dP,0)+' мм. Замена на меньший диаметр не допускается — это '+
+        'недобор площади и несущей способности. Нужен пересчёт и '+
+        'письменное согласование проектировщика.');
+    }else{
+      rows.push({name:'Диаметр продольной арматуры', ok:false,
+        fact:'ø'+fmtr(dF,0)+' мм', norm:'ø'+fmtr(dP,0)+' мм по проекту',
+        ref:'отступление от проекта, нужно согласование'});
+      warns.push('Диаметр больше проектного. По прочности это не брак, но это '+
+        'отступление от проекта: меняются защитный слой, расстояние в свету '+
+        'и расход. Нужно письменное согласование проектировщика.');
+    }
+  }
+
+  /* ---- 2. количество стержней ---- */
+  let asP=0, asF=0;
+  if(nF>0){
+    asP=area(dP)*nP;
+    asF=area(dF>0?dF:dP)*nF;
+    const okN = nF>=nP;
+    rows.push({name:'Количество стержней', ok:okN,
+      fact:fmtr(nF,0)+' шт', norm:'не менее '+fmtr(nP,0)+' шт',
+      ref:'СП 70.13330.2012, табл. 5.10, п. 1'});
+    if(!okN){
+      warns.push('Стержней меньше, чем по проекту: недобор '+
+        fmtr(nP-nF,0)+' шт. Это прямой недобор несущей способности.');
+    }
+    const dev=(asP>0)?(asF-asP)/asP*100:0;
+    rows.push({name:'Площадь продольной арматуры', ok:dev>=-1e-9,
+      fact:fmtr(asF,0)+' мм²', norm:fmtr(asP,0)+' мм² по проекту',
+      ref:'отклонение '+(dev>=0?'+':'')+fmtr(dev,1)+' %'});
+    if(dev<-1e-9){
+      warns.push('Площадь арматуры меньше проектной на '+fmtr(-dev,1)+
+        ' %. Недобор сечения растянутой арматуры.');
+    }
+  }
+
+  /* ---- 3. шаг продольной ---- */
+  if(sP>0&&sF>0){
+    const tol=Math.min(sP/4, 50);
+    const dev=Math.abs(sF-sP);
+    const ok=dev<=tol+1e-9;
+    rows.push({name:'Шаг продольных стержней', ok:ok,
+      fact:fmtr(sF,0)+' мм', norm:'±'+fmtr(tol,1)+' мм (S/4, но не более 50)',
+      ref:'СП 70.13330.2012, табл. 5.10, п. 1; отклонение '+fmtr(dev,0)+' мм'});
+    if(!ok){
+      warns.push('Шаг продольных стержней отклоняется на '+fmtr(dev,0)+
+        ' мм при допуске ±'+fmtr(tol,1)+' мм.');
+    }
+  }
+
+  /* ---- 4. шаг поперечной ---- */
+  if(tP>0&&tF>0){
+    const tol=Math.min(h/25, 25);
+    const dev=Math.abs(tF-tP);
+    const ok=dev<=tol+1e-9;
+    rows.push({name:'Шаг поперечной арматуры (хомутов)', ok:ok,
+      fact:fmtr(tF,0)+' мм', norm:'±'+fmtr(tol,1)+' мм (h/25, но не более 25)',
+      ref:'СП 70.13330.2012, табл. 5.10, п. 1; отклонение '+fmtr(dev,0)+' мм'});
+    if(!ok){
+      warns.push('Шаг хомутов отклоняется на '+fmtr(dev,0)+' мм при допуске ±'+
+        fmtr(tol,1)+' мм.');
+    }
+  }
+
+  /* ---- 5. защитный слой: допуск по проекту ---- */
+  const zMin=ZMIN[cond]?ZMIN[cond].v:20;
+  const zMinReal=Math.max(zMin, dP, 10);   /* п. 10.3.2: не менее d и не менее 10 мм */
+  if(zP>0&&zF>0){
+    const tol=zTol(zP, sec);
+    if(tol){
+      const dev=zF-zP;
+      let ok=true;
+      if(tol.plus!=null && dev>tol.plus+1e-9) ok=false;
+      if(tol.minus!=null && dev<tol.minus-1e-9) ok=false;
+      let normTxt='+'+fmtr(tol.plus,0);
+      if(tol.minus!=null) normTxt+='; '+fmtr(tol.minus,0);
+      rows.push({name:'Защитный слой: допуск от проекта', ok:ok,
+        fact:fmtr(zF,1)+' мм (отклонение '+(dev>=0?'+':'')+fmtr(dev,1)+' мм)',
+        norm:fmtr(zP,1)+' мм, допуск '+normTxt+' мм',
+        ref:'СП 70.13330.2012, табл. 5.10, п. 7'});
+      if(!ok){
+        warns.push('Защитный слой вышел за допуск: отклонение '+
+          (dev>=0?'+':'')+fmtr(dev,1)+' мм при допуске '+normTxt+' мм.');
+      }
+    }else{
+      rows.push({name:'Защитный слой: допуск от проекта', ok:null,
+        fact:fmtr(zF,1)+' мм', norm:'таблица не задаёт',
+        ref:'СП 70.13330.2012, табл. 5.10, п. 7: для слоя до 15 мм при сечении '+
+            'свыше 200 мм допуск не установлен'});
+      warns.push('СП 70.13330.2012, табл. 5.10 п. 7 задаёт допуск для защитного '+
+        'слоя до 15 мм только при размере сечения до 200 мм. Для сечения '+
+        fmtr(sec,0)+' мм допуск таблицей не установлен — согласовать в ППР.');
+    }
+  }
+
+  /* ---- 6. защитный слой: не менее минимального ---- */
+  if(zF>0){
+    const ok=zF>=zMinReal-1e-9;
+    rows.push({name:'Защитный слой: не менее минимального', ok:ok,
+      fact:fmtr(zF,1)+' мм',
+      norm:'не менее '+fmtr(zMinReal,0)+' мм',
+      ref:'СП 63.13330.2018, табл. 10.1 и п. 10.3.2'});
+    if(!ok){
+      warns.push('Защитный слой '+fmtr(zF,1)+' мм меньше минимального '+
+        fmtr(zMinReal,0)+' мм ('+ZMIN[cond].name+'). СП 63.13330.2018, '+
+        'табл. 10.1; п. 10.3.2 требует не менее диаметра стержня и не менее 10 мм.');
+    }
+  }
+
+  /* ---- 7. расстояние в свету ---- */
+  let clear=null, clearMin=null;
+  if(sF>0&&(dF>0||dP>0)){
+    const dd=dF>0?dF:dP;
+    clear=sF-dd;
+    clearMin=minClear(pos, dd);
+    const ok=clear>=clearMin-1e-9;
+    rows.push({name:'Расстояние в свету между стержнями', ok:ok,
+      fact:fmtr(clear,1)+' мм', norm:'не менее '+fmtr(clearMin,0)+' мм',
+      ref:'СП 63.13330.2018, п. 10.3.5'});
+    if(!ok){
+      warns.push('Расстояние в свету '+fmtr(clear,1)+' мм меньше допустимого '+
+        fmtr(clearMin,0)+' мм — бетонная смесь не уплотнится, сцепление '+
+        'не обеспечено (СП 63.13330.2018, п. 10.3.5).');
+    }
+  }
+
+  /* ---- 8. процент армирования ---- */
+  let mu=null, muN=null;
+  const zUse=(zF>0)?zF:zP;
+  const h0=h-zUse;
+  if(asP>0&&h0>0){
+    const A=asF>0?asF:asP;
+    mu=A/(b*h0)*100;
+    muN=muMin(kind, l0>0?l0:h*10, h);
+    const ok=mu>=muN-1e-9;
+    rows.push({name:'Процент продольного армирования', ok:ok,
+      fact:fmtr(mu,2)+' %', norm:'не менее '+fmtr(muN,2)+' %',
+      ref:'СП 63.13330.2018, п. 10.3.6'});
+    if(!ok){
+      warns.push('Процент армирования '+fmtr(mu,2)+' % меньше минимального '+
+        fmtr(muN,2)+' %. По п. 10.3.6 такой элемент относят к бетонным — '+
+        'то есть армирование не учитывается в расчёте вообще.');
+    }
+  }
+
+  /* ---- геометрия для рисунка ---- */
+  const fits = (sF>0&&nF>1) ? ((nF-1)*sF+2*zF+dF <= b+1e-9) : true;
+  if(!fits){
+    warns.push('При фактическом шаге '+fmtr(sF,0)+' мм и защитном слое '+
+      fmtr(zF,1)+' мм стержни не размещаются в сечении шириной '+fmtr(b,0)+
+      ' мм. Данные замера противоречат друг другу — перепроверить.');
+  }
+
+  const hardFail=rows.some(r=>r.ok===false);
+
+  /* ---- вывод ---- */
+  let html='';
+  html+='<div class="arChips">';
+  html+='<span class="arChip">Проверок <b>'+rows.length+'</b></span>';
+  html+='<span class="arChip">Не прошло <b>'+rows.filter(r=>r.ok===false).length+'</b></span>';
+  if(mu!=null) html+='<span class="arChip">μ <b>'+fmtr(mu,2)+' %</b></span>';
+  html+='</div>';
+
+  html+='<div class="arSect">СЕЧЕНИЕ</div>';
+  html+=buildSection(b, h, (nF>0?nF:nP), (dF>0?dF:dP), (zF>0?zF:zP),
+                     (sF>0?sF:Math.max(50,(b-2*zP)/(Math.max(nP,2)-1))), fits);
+  html+='<div class="arCap">Схематично, по фактическим данным. Зелёная полоса — '+
+        'защитный слой, оранжевая размерная линия — шаг стержней. Красные '+
+        'стержни означают, что при таких шаге и защитном слое они не '+
+        'размещаются в сечении.</div>';
+
+  html+='<div class="arSect">ПРОВЕРКИ</div>';
+  rows.forEach(r=>{
+    const cls=(r.ok===null)?'warn':(r.ok?'ok':'bad');
+    const mark=(r.ok===null)?'?':(r.ok?'✓':'✗');
+    html+='<div class="arRow '+cls+'">';
+    html+='<div class="arRowH"><span class="arMark">'+mark+'</span>'+r.name+'</div>';
+    html+='<div class="arRowB"><span>факт: <b>'+r.fact+'</b></span>'+
+          '<span>норма: '+r.norm+'</span></div>';
+    html+='<div class="arRef">'+r.ref+'</div>';
+    html+='</div>';
+  });
+
+  if(warns.length){
+    html+='<div class="arSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ html+='<div class="arV bad">'+w+'</div>'; });
+  }
+
+  html+='<div class="arV '+(hardFail?'bad':'ok')+'">'+
+        (hardFail
+          ? 'АРМИРОВАНИЕ НЕ ПРИНИМАЕТСЯ — есть отклонения сверх допусков'
+          : 'АРМИРОВАНИЕ СООТВЕТСТВУЕТ ПРОЕКТУ в пределах проверенных допусков')+
+        '</div>';
+
+  html+='<button class="arCopy" id="arCopy">Скопировать в акт освидетельствования</button>';
+
+  out.innerHTML=html;
+
+  LAST={
+    kind:kind, cond:cond, condName:ZMIN[cond]?ZMIN[cond].name:'',
+    pos:pos, b:b, h:h, l0:l0, sec:sec,
+    dP:dP, nP:nP, sP:sP, dF:dF, nF:nF, sF:sF, tP:tP, tF:tF,
+    zP:zP, zF:zF, zMin:zMin, zMinReal:zMinReal,
+    asP:asP, asF:asF, mu:mu, muN:muN, clear:clear, clearMin:clearMin,
+    rows:rows, warns:warns, hardFail:hardFail, fits:fits
+  };
+  const cp=document.getElementById('arCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('ПРОВЕРКА АРМИРОВАНИЯ ПО ФАКТУ ПРОТИВ ПРОЕКТА');
+  P.push('');
+  P.push('НОРМАТИВЫ');
+  P.push('  СП 63.13330.2018 «Бетонные и железобетонные конструкции.');
+  P.push('  Основные положения», утв. приказом Минстроя России от 19.12.2018');
+  P.push('  № 832/пр, введён 20.06.2019, действует.');
+  P.push('  Табл. 10.1 — защитный слой; п. 10.3.2 — поправки к нему;');
+  P.push('  п. 10.3.5 — расстояния в свету; п. 10.3.6 — процент армирования.');
+  P.push('  СП 70.13330.2012, ред. от 06.02.2025 (Изменение № 7 — приказ');
+  P.push('  Минстроя от 06.02.2025 № 66/пр). Табл. 5.10 — допуски');
+  P.push('  при армировании; п. 5.16.12 — фиксация защитного слоя.');
+  P.push('  ГОСТ 34028-2016 — номинальные диаметры и площади стержней.');
+  P.push('  ГОСТ Р 57997-2017 — допуски для сварных каркасов и сеток.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Сечение: b = '+f(L.b,0)+' мм, h = '+f(L.h,0)+' мм');
+  P.push('  Условия эксплуатации: '+L.condName);
+  P.push('  Положение стержней: '+
+         (L.pos==='bottom'?'нижняя арматура':L.pos==='top'?'верхняя арматура'
+          :'вертикальное'));
+  P.push('');
+  P.push('  ПРОЕКТ');
+  P.push('    Продольная: ø'+f(L.dP,0)+' мм, '+f(L.nP,0)+' шт'+
+         (L.sP>0?', шаг '+f(L.sP,0)+' мм':''));
+  if(L.tP>0) P.push('    Поперечная: шаг '+f(L.tP,0)+' мм');
+  if(L.zP>0) P.push('    Защитный слой: '+f(L.zP,1)+' мм');
+  P.push('  ФАКТ');
+  P.push('    Продольная: ø'+f(L.dF,0)+' мм, '+f(L.nF,0)+' шт'+
+         (L.sF>0?', шаг '+f(L.sF,0)+' мм':''));
+  if(L.tF>0) P.push('    Поперечная: шаг '+f(L.tF,0)+' мм');
+  if(L.zF>0) P.push('    Защитный слой: '+f(L.zF,1)+' мм');
+  P.push('');
+  P.push('РАСЧЁТНЫЕ ВЕЛИЧИНЫ');
+  P.push('  A_1 = π·d²/4; A_s = A_1 · n');
+  P.push('  Проект: A_s = '+f(L.asP,0)+' мм²');
+  if(L.asF>0) P.push('  Факт:   A_s = '+f(L.asF,0)+' мм²');
+  if(L.mu!=null){
+    P.push('  μ = A_s / (b · h₀) · 100 = '+f(L.mu,2)+' %');
+    P.push('  где h₀ = h − z = '+f(L.h-L.zF,0)+' мм');
+  }
+  P.push('');
+  P.push('ПРОВЕРКИ');
+  L.rows.forEach((r,i)=>{
+    const st=(r.ok===null)?'НЕ НОРМИРОВАНО':(r.ok?'соответствует':'НЕ СООТВЕТСТВУЕТ');
+    P.push('  '+(i+1)+'. '+r.name);
+    P.push('     факт: '+r.fact+'; норма: '+r.norm);
+    P.push('     '+r.ref);
+    P.push('     → '+st);
+  });
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: '+(L.hardFail
+    ? 'армирование не принимается — есть отклонения сверх допусков.'
+    : 'армирование соответствует проекту в пределах проверенных допусков.'));
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Проверены только геометрические допуски и минимальные');
+  P.push('  конструктивные требования. Прочность нормального и наклонного');
+  P.push('  сечения, а также прочность сварных соединений этим расчётом');
+  P.push('  НЕ проверяются — они подтверждаются проектом и испытаниями.');
+  P.push('  Прочность сварных соединений — по ГОСТ Р 57997-2017,');
+  P.push('  отдельным контролем (СП 70.13330.2012, п. 5.16.8).');
+  P.push('  Диаметр и количество стержней допусков не имеют: они должны');
+  P.push('  соответствовать проекту. Любая замена — по согласованию.');
+  P.push('  Нормативы проверены 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('arCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      kind:el('arKind').value, cond:el('arCond').value, pos:el('arPos').value,
+      b:el('arB').value, h:el('arH').value, l0:el('arL0').value,
+      dp:el('arDp').value, np:el('arNp').value, sp:el('arSp').value,
+      df:el('arDf').value, nf:el('arNf').value, sf:el('arSf').value,
+      tp:el('arTp').value, tf:el('arTf').value,
+      zp:el('arZp').value, zf:el('arZf').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.rebar.open=openPan;
+window.TOOLS.rebar.close=closePan;
+
+if(el('arclose')) el('arclose').addEventListener('click',closePan);
+if(el('arGo')) el('arGo').addEventListener('click',calc);
+if(el('arClear')) el('arClear').addEventListener('click',()=>{
+  ['arB','arH','arL0','arDp','arNp','arSp','arDf','arNf','arSf','arTp','arTf',
+   'arZp','arZf'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('arOut')) el('arOut').innerHTML='';
+  save();
+});
+['arKind','arCond','arPos'].forEach(id=>{
+  if(el(id)) el(id).addEventListener('change',()=>{ save(); calc(); });
+});
+['arB','arH','arL0','arDp','arNp','arSp','arDf','arNf','arSf','arTp','arTf',
+ 'arZp','arZf'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('arKind',d.kind); set('arCond',d.cond); set('arPos',d.pos);
+    set('arB',d.b); set('arH',d.h); set('arL0',d.l0);
+    set('arDp',d.dp); set('arNp',d.np); set('arSp',d.sp);
+    set('arDf',d.df); set('arNf',d.nf); set('arSf',d.sf);
+    set('arTp',d.tp); set('arTf',d.tf);
+    set('arZp',d.zp); set('arZf',d.zf);
   }catch(e){}
 })();
 
