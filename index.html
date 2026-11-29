@@ -1242,6 +1242,47 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #crpanel .crCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#mlpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#mlpanel.show{display:block}
+#mlclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#mlclose:hover{color:var(--tx)}
+#mlpanel .mlrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#mlpanel .mlrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#mlpanel .mlrow input,#mlpanel .mlrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#mlpanel .mlrow input:focus,#mlpanel .mlrow select:focus{border-color:var(--acc)}
+#mlpanel .mlrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:34px}
+#mlpanel .go{display:flex;gap:6px;margin-top:10px}
+#mlpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#mlpanel .go button:hover{border-color:var(--acc)}
+#mlpanel .mlChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#mlpanel .mlChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#mlpanel .mlChip b{color:var(--tx);font-weight:700}
+#mlpanel .mlKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#mlpanel .mlKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#mlpanel .mlKv b.mlBig{font-size:14px;color:#9fd0ff}
+#mlpanel .mlKv b.ok{color:#7fe0a3}
+#mlpanel .mlKv b.bad{color:#ff9a9d}
+#mlpanel .mlSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#mlpanel .mlV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#mlpanel .mlV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#mlpanel .mlV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#mlpanel .mlCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#mlpanel .mlCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1349,7 +1390,115 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
     <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
     <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
+    <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
   </div>
+</div>
+
+<!-- молниезащита площадки -->
+<div id="mlpanel">
+  <div class="chead"><span>МОЛНИЕЗАЩИТА ПЛОЩАДКИ</span><span id="mlclose">✕</span></div>
+
+  <div class="sect">ЗАДАЧА</div>
+  <div class="mlrow">
+    <label>Что считаем</label>
+    <select id="mlMode">
+      <option value="check" selected>Проверить заданную высоту молниеотвода</option>
+      <option value="select">Подобрать высоту под объект</option>
+    </select>
+  </div>
+  <div class="mlrow">
+    <label>Надёжность защиты</label>
+    <select id="mlP">
+      <option value="0.9" selected>0,9 — обычные объекты</option>
+      <option value="0.99">0,99 — повышенные требования</option>
+      <option value="0.999">0,999 — взрывоопасные</option>
+    </select>
+  </div>
+  <div class="mlrow">
+    <label>Высота молниеотвода</label>
+    <input id="mlH" type="number" step="0.1" min="0" placeholder="например 20"><span class="u">м</span>
+  </div>
+
+  <div class="sect">ЗАЩИЩАЕМЫЙ ОБЪЕКТ</div>
+  <div class="mlrow">
+    <label>Высота верха объекта</label>
+    <input id="mlHobj" type="number" step="0.1" min="0" value="0"><span class="u">м</span>
+  </div>
+  <div class="mlrow">
+    <label>Радиус от оси молниеотвода</label>
+    <input id="mlRobj" type="number" step="0.1" min="0" value="0" placeholder="до дальней точки"><span class="u">м</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="mlGo">Рассчитать</button>
+    <button type="button" id="mlClear">Очистить</button>
+  </div>
+
+  <div id="mlOut"></div>
+
+  <details class="bhelp mlhelp">
+    <summary>Формулы и норматив</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      СО 153-34.21.122-2003 «Инструкция
+      по устройству молниезащиты зданий,
+      сооружений и промышленных коммуникаций».
+      Введена приказом Минэнерго России
+      от 30.06.2003 № 280. Действует.
+
+      <i>ЗОНА ЗАЩИТЫ · табл. 3.4</i>
+      Одиночный стержневой молниеотвод.
+      Зона — круговой конус с вершиной h₀
+      и радиусом r₀ у земли.
+
+      P_з = 0,9:
+        h до 100:   h₀ = 0,85h;  r₀ = 1,2h
+        h 100…150:  h₀ = 0,85h;
+                    r₀ = [1,2 − 10⁻³(h−100)]h
+
+      P_з = 0,99:
+        h до 30:    h₀ = 0,8h;   r₀ = 0,8h
+        h 30…100:   h₀ = 0,8h;
+                    r₀ = [0,8 − 1,43·10⁻³(h−30)]h
+        h 100…150:  h₀ = [0,8 − 10⁻³(h−100)]h;
+                    r₀ = 0,7h
+
+      P_з = 0,999:
+        h до 30:    h₀ = 0,7h;   r₀ = 0,6h
+        h 30…100:   h₀ = [0,7 − 7,14·10⁻⁴(h−30)]h;
+                    r₀ = [0,6 − 1,43·10⁻³(h−30)]h
+        h 100…150:  h₀ = [0,65 − 10⁻³(h−100)]h;
+                    r₀ = [0,5 − 2·10⁻³(h−100)]h
+
+      <i>РАДИУС НА ВЫСОТЕ h_x · формула (3.1)</i>
+      r_x = r₀·(h₀ − h_x)/h₀   при h_x &lt; h₀
+      r_x = 0                  при h_x ≥ h₀
+
+      ВНИМАНИЕ: формула (3.1) в источнике
+      приведена ИЗОБРАЖЕНИЕМ и текстом
+      не извлекается. Здесь реализована
+      геометрия конуса — единственная
+      линейная интерполяция, дающая конус.
+      Формулу сверьте с рис. 3.1 источника.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Ожидаемое число поражений молнией
+      (формула 2.1) — в источнике тоже
+      изображение, не реализовано.
+      Зоны тросовых, двойных стержневых
+      и замкнутых тросовых молниеотводов
+      (пп. 3.3.2.2–3.3.2.5) — не реализованы.
+      Категории молниезащиты по табл. 3.1–3.3
+      не реализованы: уровень надёжности
+      задаётся напрямую.
+
+      <i>ВАЖНО ПО СУЩЕСТВУ</i>
+      Надёжность 0,9 означает, что примерно
+      каждый десятый удар прорывается в зону.
+      Для взрывоопасных объектов принимают
+      0,99 или 0,999.
+    </div>
+  </details>
 </div>
 
 <!-- кран и опасные зоны -->
@@ -3824,7 +3973,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:40';
+const BOARD_VER='2026-11-29 13:46';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -15818,6 +15967,384 @@ if(el('crVolt')) el('crVolt').addEventListener('change',()=>{ save(); calc(); })
     set('crHmax',d.hmax); set('crLgab',d.lgab);
     set('crHfall',d.hfall); set('crHbuild',d.hbuild);
     set('crVolt',d.volt);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ МОЛНИЕЗАЩИТА ПЛОЩАДКИ ============
+
+   НОРМАТИВ: СО 153-34.21.122-2003 «Инструкция по устройству молниезащиты
+   зданий, сооружений и промышленных коммуникаций».
+   Введена в действие приказом Минэнерго России от 30.06.2003 № 280.
+   Действует. Проверено 29.11.2026.
+
+   ЧТО ВЗЯТО ИЗ НОРМАТИВА ДОСЛОВНО:
+     Таблица 3.4 — расчёт зоны защиты одиночного стержневого молниеотвода.
+     Значения h_0 и r_0 для трёх уровней надёжности и трёх диапазонов
+     высоты. Таблица выверена по тексту документа.
+
+   ЧТО ВОССТАНОВЛЕНО, А НЕ ВЗЯТО ДОСЛОВНО:
+     Формула (3.1) для радиуса горизонтального сечения r_x на высоте h_x
+     в источнике приведена ИЗОБРАЖЕНИЕМ, текстом не извлекается.
+     Реализована геометрия зоны: это круговой конус с вершиной на высоте
+     h_0 и радиусом r_0 у земли, поэтому
+         r_x = r_0 · (h_0 − h_x) / h_0   при h_x < h_0,
+         r_x = 0                        при h_x ≥ h_0.
+     Это единственная линейная интерполяция, дающая конус. НО: формулу
+     следует сверить с рис. 3.1 источника глазами.
+
+   ЧЕГО ЗДЕСЬ НЕТ:
+     Ожидаемое число поражений молнией в год (формула 2.1) — в источнике
+     тоже изображение, не реализовано.
+     Зоны защиты тросовых, двойных стержневых и замкнутых тросовых
+     молниеотводов (п. 3.3.2.2–3.3.2.5) — только одиночный стержневой.
+     Категории молниезащиты по табл. 3.1–3.3 — не реализованы, уровень
+     надёжности задаётся напрямую.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('mlpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.lightning={panel:pan, name:'Молниезащита площадки'};
+
+const KEY='board.lightning.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+
+/* ---- таблица 3.4 СО 153-34.21.122-2003 ----
+   Возвращает {h0, r0} для высоты h и надёжности P. */
+function zoneParams(h, P){
+  if(!(h>0)) return null;
+  let h0=0, r0=0;
+  if(P===0.9){
+    if(h<=100){ h0=0.85*h; r0=1.2*h; }
+    else if(h<=150){ h0=0.85*h; r0=(1.2-1e-3*(h-100))*h; }
+    else return null;
+  }else if(P===0.99){
+    if(h<=30){ h0=0.8*h; r0=0.8*h; }
+    else if(h<=100){ h0=0.8*h; r0=(0.8-1.43e-3*(h-30))*h; }
+    else if(h<=150){ h0=(0.8-1e-3*(h-100))*h; r0=0.7*h; }
+    else return null;
+  }else if(P===0.999){
+    if(h<=30){ h0=0.7*h; r0=0.6*h; }
+    else if(h<=100){ h0=(0.7-7.14e-4*(h-30))*h; r0=(0.6-1.43e-3*(h-30))*h; }
+    else if(h<=150){ h0=(0.65-1e-3*(h-100))*h; r0=(0.5-2e-3*(h-100))*h; }
+    else return null;
+  }else return null;
+  return {h0:h0, r0:r0};
+}
+
+/* радиус горизонтального сечения на высоте hx (геометрия конуса) */
+function radiusAt(h, P, hx){
+  const z=zoneParams(h,P);
+  if(!z) return null;
+  if(hx>=z.h0) return 0;
+  if(hx<0) hx=0;
+  return z.r0*(z.h0-hx)/z.h0;
+}
+
+/* минимальная высота молниеотвода, при которой r_x >= needR */
+function minHeight(needR, P, hx){
+  if(!(needR>0)) return null;
+  /* Перебор ЦЕЛОЧИСЛЕННЫЙ: h = i/10. С шагом h+=0.1 накапливается
+     ошибка плавающей точки (0,1 не представимо точно), и подбор
+     возвращает 28,44 вместо 28,5. */
+  for(let i=10; i<=1500; i++){
+    const hh=i/10;
+    const r=radiusAt(hh,P,hx);
+    if(r!=null && r>=needR) return hh;
+  }
+  return null;
+}
+
+function calc(){
+  const out=el('mlOut');
+  LAST=null;
+
+  const mode=el('mlMode').value;              /* check | select */
+  const P=num(el('mlP').value)||0.9;
+  const Hrod=num(el('mlH').value);            /* высота молниеотвода */
+  const Hobj=num(el('mlHobj').value);         /* высота защищаемого объекта */
+  const Robj=num(el('mlRobj').value);         /* радиус объекта от оси, м */
+
+  const warns=[];
+  const steps=[];
+
+  if(!(P===0.9||P===0.99||P===0.999)){
+    out.innerHTML='<div class="mlV bad">Надёжность защиты должна быть 0,9; 0,99 или 0,999.</div>';
+    return;
+  }
+
+  let hUse=Hrod, rNeed=Robj, hNeedRod=null;
+
+  if(mode==='select'){
+    if(!(Robj>0)||!(Hobj>=0)){
+      out.innerHTML='<div class="mlV bad">Укажите радиус объекта и высоту его верха.</div>';
+      return;
+    }
+    hNeedRod=minHeight(Robj,P,Hobj);
+    if(hNeedRod==null){
+      out.innerHTML='<div class="mlV bad">Подобрать одиночный стержневой молниеотвод не удалось: '+
+        'радиус '+fmtr(Robj,1)+' м на высоте '+fmtr(Hobj,1)+' м требует высоты более 150 м. '+
+        'По таблице 3.4 высота одиночного стержневого молниеотвода ограничена 150 м — '+
+        'нужен другой тип (двойной стержневой, тросовый, сетка).</div>';
+      return;
+    }
+    hUse=hNeedRod;
+  }else{
+    if(!(Hrod>0)){
+      out.innerHTML='<div class="mlV bad">Укажите высоту молниеотвода.</div>';
+      return;
+    }
+    const z=zoneParams(Hrod,P);
+    if(!z){
+      out.innerHTML='<div class="mlV bad">Высота '+fmtr(Hrod,1)+' м вне области таблицы 3.4 '+
+        '(для этой надёжности допустимо до 150 м).</div>';
+      return;
+    }
+  }
+
+  const z=zoneParams(hUse,P);
+  const rx=radiusAt(hUse,P,Hobj);
+  const okZone=(rx!=null && Robj>0) ? (rx>=Robj-1e-9) : null;
+
+  steps.push('Зона защиты одиночного стержневого молниеотвода, табл. 3.4 СО 153-34.21.122-2003:');
+  steps.push('  надёжность защиты P_з = '+fmtr(P,3)+'; высота молниеотвода h = '+
+    fmtr(hUse,2)+' м.');
+  steps.push('  высота конуса h_0 = '+fmtr(z.h0,3)+' м;');
+  steps.push('  радиус конуса на уровне земли r_0 = '+fmtr(z.r0,3)+' м.');
+  if(Hobj>0||Robj>0){
+    steps.push('  радиус горизонтального сечения на высоте h_x = '+fmtr(Hobj,2)+
+      ' м: r_x = r_0·(h_0 − h_x)/h_0 = '+fmtr(z.r0,3)+'·('+fmtr(z.h0,3)+' − '+
+      fmtr(Hobj,2)+')/'+fmtr(z.h0,3)+' = '+fmtr(rx,3)+' м.');
+  }
+
+  if(mode==='select'){
+    steps.push('  подбор: минимальная высота, при которой r_x ≥ '+fmtr(Robj,2)+
+      ' м на высоте '+fmtr(Hobj,2)+' м — '+fmtr(hNeedRod,2)+' м '+
+      '(шаг подбора 0,1 м).');
+  }
+
+  if(okZone===false){
+    warns.push('Объект НЕ входит в зону защиты: радиус зоны на высоте '+
+      fmtr(Hobj,2)+' м составляет '+fmtr(rx,2)+' м, а объект отстоит от оси '+
+      'молниеотвода на '+fmtr(Robj,2)+' м. Не хватает '+fmtr(Robj-rx,2)+' м.');
+    const need=minHeight(Robj,P,Hobj);
+    if(need!=null){
+      warns.push('Для защиты этого объекта одиночным стержневым молниеотводом '+
+        'его высота должна быть не менее '+fmtr(need,2)+' м.');
+    }
+  }
+
+  if(Hobj>=z.h0){
+    warns.push('Верх объекта ('+fmtr(Hobj,2)+' м) выше вершины конуса зоны защиты ('+
+      fmtr(z.h0,2)+' м) — на этой высоте радиус зоны равен нулю. '+
+      'Молниеотвод должен быть выше объекта.');
+  }
+
+  warns.push('Зона защиты с надёжностью '+fmtr(P,3)+' — это не абсолютная гарантия: '+
+    'при P_з = 0,9 из 100 ударов молнии в среднем 10 прорываются в зону. '+
+    'Для взрывоопасных объектов надёжность принимается 0,99 или 0,999.');
+
+  /* ---- вывод ---- */
+  let h='';
+  h+='<div class="mlChips">';
+  h+='<span class="mlChip">h молниеотвода <b>'+fmtr(hUse,1)+' м</b></span>';
+  h+='<span class="mlChip">h₀ конуса <b>'+fmtr(z.h0,1)+' м</b></span>';
+  h+='<span class="mlChip">r₀ у земли <b>'+fmtr(z.r0,1)+' м</b></span>';
+  h+='</div>';
+
+  h+='<div class="mlSect">ПАРАМЕТРЫ ЗОНЫ · табл. 3.4</div>';
+  h+='<div class="mlKv"><span>Надёжность защиты P_з</span><b>'+fmtr(P,3)+'</b></div>';
+  h+='<div class="mlKv"><span>Высота молниеотвода h</span><b class="mlBig">'+
+     fmtr(hUse,2)+' м</b></div>';
+  h+='<div class="mlKv"><span>Высота конуса h₀</span><b>'+fmtr(z.h0,2)+' м</b></div>';
+  h+='<div class="mlKv"><span>Радиус конуса r₀ у земли</span><b>'+fmtr(z.r0,2)+' м</b></div>';
+
+  h+='<div class="mlSect">ЗАЩИТА ОБЪЕКТА</div>';
+  h+='<div class="mlKv"><span>Высота верха объекта h_x</span><b>'+fmtr(Hobj,2)+' м</b></div>';
+  h+='<div class="mlKv"><span>Радиус зоны r_x на этой высоте</span><b class="mlBig">'+
+     fmtr(rx,2)+' м</b></div>';
+  if(Robj>0){
+    h+='<div class="mlKv"><span>Требуется защитить радиус</span><b>'+fmtr(Robj,2)+' м</b></div>';
+    const cls=okZone?'ok':'bad';
+    h+='<div class="mlKv"><span>Объект в зоне защиты</span><b class="'+cls+'">'+
+       (okZone?'ДА, запас '+fmtr(rx-Robj,2)+' м':'НЕТ, не хватает '+fmtr(Robj-rx,2)+' м')+
+       '</b></div>';
+  }
+  if(hNeedRod!=null){
+    h+='<div class="mlKv"><span>Подобранная минимальная высота</span><b class="mlBig">'+
+       fmtr(hNeedRod,2)+' м</b></div>';
+  }
+
+  if(warns.length){
+    h+='<div class="mlSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="mlV bad">'+w+'</div>'; });
+  }
+
+  const hard=(okZone===false);
+  h+='<div class="mlV '+(hard?'bad':'ok')+'">'+
+     (hard?'ОБЪЕКТ НЕ ЗАЩИЩЁН — см. замечания'
+         :'Объект в зоне защиты одиночного стержневого молниеотвода')+'</div>';
+
+  h+='<button class="mlCopy" id="mlCopy">Скопировать расчёт в ПОС</button>';
+  out.innerHTML=h;
+  LAST={mode:mode, P:P, hUse:hUse, Hobj:Hobj, Robj:Robj, z:z, rx:rx,
+        okZone:okZone, hNeedRod:hNeedRod, steps:steps, warns:warns, hard:hard};
+  const cp=document.getElementById('mlCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ МОЛНИЕЗАЩИТЫ СТРОИТЕЛЬНОЙ ПЛОЩАДКИ');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СО 153-34.21.122-2003 «Инструкция по устройству молниезащиты');
+  P.push('  зданий, сооружений и промышленных коммуникаций».');
+  P.push('  Введена приказом Минэнерго России от 30.06.2003 № 280.');
+  P.push('  Действует. Проверено 29.11.2026.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Надёжность защиты P_з: '+f(L.P,3));
+  if(L.mode==='select'){
+    P.push('  Требуемый радиус защиты: '+f(L.Robj,2)+' м');
+    P.push('  Высота верха объекта: '+f(L.Hobj,2)+' м');
+  }else{
+    P.push('  Высота молниеотвода h: '+f(L.hUse,2)+' м');
+    P.push('  Высота верха объекта: '+f(L.Hobj,2)+' м');
+    if(L.Robj>0) P.push('  Радиус объекта от оси: '+f(L.Robj,2)+' м');
+  }
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Высота конуса h_0 = '+f(L.z.h0,2)+' м;');
+  P.push('  радиус конуса у земли r_0 = '+f(L.z.r0,2)+' м;');
+  P.push('  радиус зоны на высоте '+f(L.Hobj,2)+' м: r_x = '+f(L.rx,2)+' м.');
+  if(L.Robj>0) P.push('  Объект в зоне защиты: '+
+    (L.okZone?'ДА':'НЕТ'));
+  if(L.hNeedRod!=null) P.push('  Минимальная высота молниеотвода: '+
+    f(L.hNeedRod,2)+' м.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: '+(L.hard
+    ? 'объект НЕ входит в зону защиты — требуется увеличить высоту '+
+      'молниеотвода или применить другой тип.'
+    : 'объект входит в зону защиты одиночного стержневого молниеотвода '+
+      'высотой '+f(L.hUse,2)+' м при надёжности '+f(L.P,3)+'.'));
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Значения h_0 и r_0 приняты по таблице 3.4 СО 153-34.21.122-2003.');
+  P.push('  Формула (3.1) для r_x в источнике приведена изображением;');
+  P.push('  реализована геометрия зоны — круговой конус с вершиной h_0');
+  P.push('  и радиусом r_0 у земли: r_x = r_0·(h_0 − h_x)/h_0.');
+  P.push('  Формулу следует сверить с рис. 3.1 источника.');
+  P.push('  Ожидаемое число поражений молнией (формула 2.1) НЕ считалось:');
+  P.push('  в источнике она также приведена изображением.');
+  P.push('  Зоны защиты тросовых, двойных стержневых и замкнутых тросовых');
+  P.push('  молниеотводов не реализованы — только одиночный стержневой.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('mlCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function syncMode(){
+  const m=el('mlMode').value;
+  const showH=(m==='check');
+  const r=el('mlH');
+  if(r&&r.parentNode) r.parentNode.style.display=showH?'':'none';
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      mode:el('mlMode').value, p:el('mlP').value, h:el('mlH').value,
+      hobj:el('mlHobj').value, robj:el('mlRobj').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); syncMode(); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.lightning.open=openPan;
+window.TOOLS.lightning.close=closePan;
+
+if(el('mlclose')) el('mlclose').addEventListener('click',closePan);
+if(el('mlGo')) el('mlGo').addEventListener('click',calc);
+if(el('mlClear')) el('mlClear').addEventListener('click',()=>{
+  ['mlH','mlHobj','mlRobj'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('mlOut')) el('mlOut').innerHTML='';
+  save();
+});
+['mlMode','mlP'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('change',()=>{ save(); if(id==='mlMode') syncMode(); calc(); });
+});
+['mlH','mlHobj','mlRobj'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('mlMode',d.mode); set('mlP',d.p); set('mlH',d.h);
+    set('mlHobj',d.hobj); set('mlRobj',d.robj);
   }catch(e){}
 })();
 
