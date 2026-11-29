@@ -823,6 +823,11 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #tpanel .lay .ins.on{background:#1f4d33;border-color:#2f9e57;color:#7fe0a3}
 #tpanel .lay .del{flex:0 0 auto;color:#e5484d;cursor:pointer;font-size:13px;
   padding:0 3px;line-height:1}
+#tpanel .lay .mv{flex:0 0 auto;display:flex;flex-direction:column;gap:1px}
+#tpanel .lay .mv span{font-size:8px;line-height:1;color:var(--tx3);cursor:pointer;
+  padding:1px 3px;border-radius:4px;user-select:none;-webkit-user-select:none}
+#tpanel .lay .mv span:hover{color:var(--tx);background:#1a2434}
+#tpanel .lay .mv span.off{opacity:.22;cursor:default;pointer-events:none}
 #tpanel .lgo{display:flex;gap:6px;margin-top:7px}
 #tpanel .lgo button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx2);
   border-radius:8px;padding:6px;font-size:11.5px;cursor:pointer;font-family:inherit}
@@ -1687,7 +1692,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <input id="hMr" type="number" step="0.01" value="1"><span class="u"></span>
   </div>
 
-  <div class="sect">СЛОИ КОНСТРУКЦИИ — от внутренней поверхности к наружной</div>
+  <div class="sect">СЛОИ КОНСТРУКЦИИ — от внутренней к наружной · ▲▼ меняют порядок</div>
   <div id="hLays"></div>
   <div class="lgo">
     <button type="button" id="hAdd">+ слой</button>
@@ -3051,7 +3056,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 11:30';
+const BOARD_VER='2026-11-29 11:59';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -9207,6 +9212,20 @@ function dewPoint(t,phi){
   return (b*g)/(a-g);
 }
 
+/* Перемещение слоя на одну позицию: -1 вверх (к внутренней поверхности),
+   +1 вниз (к наружной). Порядок слоёв физически важен — от него зависит
+   распределение температуры и влажностный режим. */
+function moveLay(i,dir){
+  const j=i+dir;
+  if(j<0||j>=lays.length) return;
+  const tmp=lays[i]; lays[i]=lays[j]; lays[j]=tmp;
+  renderLays();
+  save();
+  /* если расчёт уже показан — пересчитать, иначе числа разойдутся с порядком */
+  const o=document.getElementById('hOut');
+  if(o && o.innerHTML.trim()) calc();
+}
+
 function renderLays(){
   elLays.innerHTML='';
   if(!lays.length){
@@ -9255,13 +9274,28 @@ function renderLays(){
       save();
     });
 
+    const mv=document.createElement('span');
+    mv.className='mv';
+    const up=document.createElement('span');
+    up.textContent='▲';
+    up.title='Поднять слой — ближе к внутренней поверхности';
+    if(i===0){ up.className='off'; }
+    else{ up.addEventListener('click',()=>moveLay(i,-1)); }
+    const dn=document.createElement('span');
+    dn.textContent='▼';
+    dn.title='Опустить слой — ближе к наружной поверхности';
+    if(i===lays.length-1){ dn.className='off'; }
+    else{ dn.addEventListener('click',()=>moveLay(i,1)); }
+    mv.appendChild(up); mv.appendChild(dn);
+
     const del=document.createElement('span');
     del.className='del';
     del.textContent='✕';
     del.title='Удалить слой';
     del.addEventListener('click',()=>{ lays.splice(i,1); renderLays(); save(); });
 
-    row.appendChild(sel); row.appendChild(inp); row.appendChild(ins); row.appendChild(del);
+    row.appendChild(sel); row.appendChild(inp); row.appendChild(ins);
+    row.appendChild(mv); row.appendChild(del);
     elLays.appendChild(row);
   });
 }
