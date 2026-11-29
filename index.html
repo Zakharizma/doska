@@ -1416,6 +1416,47 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #swpanel .swCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#pppanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#pppanel.show{display:block}
+#ppclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#ppclose:hover{color:var(--tx)}
+#pppanel .pprow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#pppanel .pprow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#pppanel .pprow input,#pppanel .pprow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#pppanel .pprow input:focus,#pppanel .pprow select:focus{border-color:var(--acc)}
+#pppanel .pprow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:44px}
+#pppanel .go{display:flex;gap:6px;margin-top:10px}
+#pppanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#pppanel .go button:hover{border-color:var(--acc)}
+#pppanel .ppChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#pppanel .ppChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#pppanel .ppChip b{color:var(--tx);font-weight:700}
+#pppanel .ppKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#pppanel .ppKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#pppanel .ppKv b.ppBig{font-size:14px;color:#9fd0ff}
+#pppanel .ppKv b.ok{color:#7fe0a3}
+#pppanel .ppKv b.bad{color:#ff9a9d}
+#pppanel .ppSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#pppanel .ppV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#pppanel .ppV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#pppanel .ppV.bad{background:#2a1416;border:1px solid #7a1f24;color:#ff9a9d}
+#pppanel .ppCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#pppanel .ppCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1527,7 +1568,162 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
     <div class="tmi" data-tool="delay"><span class="tmi-ic">⏱</span>Отставание от графика</div>
     <div class="tmi" data-tool="welding"><span class="tmi-ic">🔧</span>Сварка и контроль швов</div>
+    <div class="tmi" data-tool="formpressure"><span class="tmi-ic">🧱</span>Давление смеси на опалубку</div>
   </div>
+</div>
+
+<!-- давление бетонной смеси на опалубку -->
+<div id="pppanel">
+  <div class="chead"><span>ДАВЛЕНИЕ СМЕСИ НА ОПАЛУБКУ</span><span id="ppclose">✕</span></div>
+
+  <div class="sect">БЕТОНИРОВАНИЕ</div>
+  <div class="pprow">
+    <label>Высота бетонирования</label>
+    <input id="ppH" type="number" step="0.1" min="0" placeholder="например 3"><span class="u">м</span>
+  </div>
+  <div class="pprow">
+    <label>Скорость бетонирования</label>
+    <input id="ppV" type="number" step="0.1" min="0" placeholder="например 2"><span class="u">м/ч</span>
+  </div>
+  <div class="pprow">
+    <label>Объёмная масса смеси</label>
+    <input id="ppG" type="number" step="50" min="0" value="2500"><span class="u">кг/м³</span>
+  </div>
+
+  <div class="sect">СМЕСЬ · таблицы 7.3 и 7.4</div>
+  <div class="pprow">
+    <label>Подвижность (ОК)</label>
+    <select id="ppK1">
+      <option value="0">0–2 см → K₁ = 0,8</option>
+      <option value="1" selected>2–7 см → K₁ = 1,0</option>
+      <option value="2">8 см и более → K₁ = 1,2</option>
+    </select>
+  </div>
+  <div class="pprow">
+    <label>Температура смеси</label>
+    <select id="ppK2">
+      <option value="0">5–10 °C → K₂ = 1,15</option>
+      <option value="1" selected>10–25 °C → K₂ = 1,0</option>
+      <option value="2">свыше 25 °C → K₂ = 0,85</option>
+    </select>
+  </div>
+
+  <div class="sect">УПЛОТНЕНИЕ И ПОДАЧА</div>
+  <div class="pprow">
+    <label>Способ уплотнения</label>
+    <select id="ppWay">
+      <option value="inner" selected>внутренние вибраторы → формула (7.3)</option>
+      <option value="outer">наружные вибраторы → формула (7.1)</option>
+    </select>
+  </div>
+  <div class="pprow">
+    <label>Подача смеси</label>
+    <select id="ppDyn">
+      <option value="lotok">лотки, хоботы → 400 кгс/м²</option>
+      <option value="skip08">бадья до 0,8 м³ → 400 кгс/м²</option>
+      <option value="skip" selected>бадья более 0,8 м³ → 600 кгс/м²</option>
+      <option value="pump">бетононасос → 800 кгс/м²</option>
+    </select>
+  </div>
+  <div class="pprow">
+    <label>Бетонирование колонн</label>
+    <select id="ppCol">
+      <option value="no" selected>нет → коэф. 1,3</option>
+      <option value="yes">да → коэф. 1,5</option>
+    </select>
+  </div>
+
+  <div class="sect">ПРОВЕРКА ЩИТА</div>
+  <div class="pprow">
+    <label>Ширина захватки</label>
+    <input id="ppB" type="number" step="0.1" min="0" placeholder="например 1,2"><span class="u">м</span>
+  </div>
+  <div class="pprow">
+    <label>Паспортное давление</label>
+    <input id="ppRated" type="number" step="100" min="0" placeholder="из паспорта щита"><span class="u">кгс/м²</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="ppGo">Рассчитать</button>
+    <button type="button" id="ppClear">Очистить</button>
+  </div>
+
+  <div id="ppOut"></div>
+
+  <details class="bhelp pphelp">
+    <summary>Формулы, таблицы и что здесь не считается</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      СП 371.1325800.2017 «Опалубка. Правила
+      проектирования». Утверждён приказом
+      Минстроя России от 11.12.2017 № 1640/пр,
+      введён в действие 12.06.2018. Действует.
+      Область применения: проектирование
+      съёмных опалубок всех типов.
+      Не распространяется на пневматическую
+      и туннельную опалубку.
+
+      <i>ГИДРОСТАТИЧЕСКОЕ · формула (7.1)</i>
+      P_max = γ·h
+      При уплотнении наружными вибраторами,
+      а также внутренними при радиусе действия
+      вибратора R ≥ h.
+      γ = 2500 кг/м³ для тяжёлого бетона
+      (п. 7.2.2), для других — по факту.
+      Результирующее давление — площадь эпюры
+      (7.2), для треугольника ½·γ·h².
+
+      <i>ПОСЛОЙНОЕ С ВНУТРЕННИМИ · (7.3)</i>
+      P_max = γ·(0,27·V + 0,78)·K₁·K₂
+      V — скорость заполнения опалубки
+      по высоте, м/ч.
+      h_max = P_max / γ   — формула (7.4).
+
+      <i>K₁ · таблица 7.3</i>
+      ОК 0–2 см      → 0,8
+      ОК 2–7 см      → 1,0
+      ОК 8 см и более → 1,2
+
+      <i>K₂ · таблица 7.4</i>
+      5–10 °C     → 1,15
+      10–25 °C    → 1,0
+      свыше 25 °C → 0,85
+
+      <i>ЭПЮРА</i>
+      Если h ≤ h_max — треугольник на всю
+      высоту, площадь ½·P_max·h.
+      Если h &gt; h_max — треугольник до h_max,
+      выше постоянное давление, площадь
+      ½·P_max·h_max + P_max·(h − h_max).
+
+      <i>ДИНАМИКА · таблица 7.1</i>
+      лотки, хоботы        → 400 кгс/м²
+      бадья до 0,8 м³      → 400 кгс/м²
+      бадья более 0,8 м³   → 600 кгс/м²
+      бетононасос          → 800 кгс/м²
+
+      <i>КОЭФФИЦИЕНТЫ · таблица 7.5</i>
+      вибрирование         → 1,3
+      боковое давление     → 1,3
+      то же для колонн     → 1,5
+      динамические         → 1,3
+
+      П. 7.3.3: при расчёте на прочность
+      нагрузки при вибрировании — 400 кгс/м².
+
+      <i>ЗАЧЕМ ЗАКАЗЧИКУ</i>
+      Самодельные щиты из б/у фанеры паспорта
+      не имеют. Считаем фактическое давление
+      и сравниваем с тем, что щит держит.
+      Если P_max больше — видно ДО бетонирования.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Расчёта элементов опалубки (щита, рёбер,
+      схваток, тяжей, стоек) на прочность
+      и прогиб — отдельный расчёт по СП 371
+      и СП 20.13330. Ветровых нагрузок нет.
+    </div>
+  </details>
 </div>
 
 <!-- сварка и контроль швов -->
@@ -4448,7 +4644,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:57';
+const BOARD_VER='2026-11-29 14:01';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -17960,6 +18156,468 @@ if(el('swMech')) el('swMech').addEventListener('change',()=>{ save(); calc(); })
     const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
     set('swLen',d.len); set('swPct',d.pct); set('swSite',d.site);
     set('swPrice',d.price); set('swDefects',d.defects); set('swMech',d.mech);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ ДАВЛЕНИЕ БЕТОННОЙ СМЕСИ НА ОПАЛУБКУ ============
+
+   НОРМАТИВ (проверено 29.11.2026):
+   СП 371.1325800.2017 «Опалубка. Правила проектирования».
+   Утверждён приказом Минстроя России от 11.12.2017 № 1640/пр,
+   введён в действие 12.06.2018. Действует.
+   Область применения: проектирование съёмных опалубок всех типов.
+   НЕ распространяется на пневматическую и туннельную опалубку.
+
+   ЧТО ВЗЯТО ДОСЛОВНО (раздел 7.3 «Горизонтальные нагрузки»):
+     (7.1) P_max = γ·h — гидростатическое давление при уплотнении
+           наружными вибраторами, а также внутренними при радиусе
+           действия вибратора R ≥ h.
+     (7.2) результирующее давление = площадь эпюры.
+     (7.3) P_max = γ·(0,27·V + 0,78)·K1·K2 — при послойном бетонировании
+           с уплотнением каждого слоя внутренними вибраторами.
+     (7.4) h_max = P_max / γ — высота, на которой достигается
+           максимальное (гидростатическое) давление.
+     Таблица 7.3 — K1 по подвижности (ОК, см):
+           0–2 → 0,8;   2–7 → 1,0;   8 и более → 1,2.
+     Таблица 7.4 — K2 по температуре смеси, °C:
+           5–10 → 1,15;   10–25 → 1,0;   свыше 25 → 0,85.
+     Таблица 7.1 — динамические нагрузки при выгрузке, кгс/м²:
+           спуск по лоткам, хоботам → 400;
+           бадья до 0,8 м³ → 400;  более 0,8 м³ → 600;
+           укладка бетононасосами → 800.
+     П. 7.3.3 — при расчёте на прочность нагрузки при вибрировании
+           принимают 400 кгс/м².
+     Таблица 7.5 — коэффициенты надёжности по давлению:
+           вибрирование 1,3; боковое давление 1,3;
+           то же при бетонировании колонн 1,5;
+           динамические при выгрузке 1,3.
+     П. 7.2.2 — масса бетонной смеси 2500 кг/м³ для тяжёлого бетона.
+     П. 7.2.4 — люди и транспорт 250 кгс/м².
+
+   ЗАЧЕМ ЭТО НУЖНО ЗАКАЗЧИКУ:
+     Подрядчик ставит самодельные щиты из б/у фанеры и «чего нашлось».
+     У таких щитов нет паспортного допускаемого давления. Считать надо
+     от фактического давления смеси и сравнивать с тем, что щит держит
+     по расчёту. Если P_max больше — щит выдержит не всё, и это видно
+     до бетонирования, а не после.
+
+   ЧЕГО ЗДЕСЬ НЕТ:
+     Расчёта самих элементов опалубки (щита, рёбер, схваток, тяжей,
+     стоек) на прочность и прогиб — это отдельный расчёт по СП 371
+     и СП 20.13330, здесь его нет.
+     Ветровых нагрузок — по СП 20.13330.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('pppanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.formpressure={panel:pan, name:'Давление смеси на опалубку'};
+
+const KEY='board.formpressure.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+function money(v){
+  if(v==null||!isFinite(v)) return '—';
+  const a=Math.abs(v);
+  const s=(a>=1000?Math.round(a).toString():a.toFixed(2));
+  const parts=s.split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return (v<0?'−':'')+parts.join(',');
+}
+
+/* таблица 7.3 */
+const K1={'0':0.8,'1':1.0,'2':1.2};
+const K1TXT={'0':'ОК 0–2 см','1':'ОК 2–7 см','2':'ОК 8 см и более'};
+/* таблица 7.4 */
+const K2={'0':1.15,'1':1.0,'2':0.85};
+const K2TXT={'0':'5–10 °C','1':'10–25 °C','2':'свыше 25 °C'};
+/* таблица 7.1, кгс/м² */
+const DYN={'lotok':400,'skip08':400,'skip':600,'pump':800};
+const DYNTXT={'lotok':'спуск по лоткам, хоботам','skip08':'бадья до 0,8 м³',
+              'skip':'бадья более 0,8 м³','pump':'укладка бетононасосом'};
+
+function calc(){
+  const out=el('ppOut');
+  LAST=null;
+
+  const h=num(el('ppH').value);              /* высота бетонирования, м */
+  const V=num(el('ppV').value);              /* скорость, м/ч */
+  const g=num(el('ppG').value)||2500;        /* γ, кг/м³ */
+  const k1=K1[el('ppK1').value];
+  const k2=K2[el('ppK2').value];
+  const way=el('ppWay').value;               /* inner | outer */
+  const dynKey=el('ppDyn').value;
+  const b=num(el('ppB').value);              /* ширина захватки, м */
+  const rated=num(el('ppRated').value);      /* паспортное давление, кгс/м² */
+  const isCol=el('ppCol').value==='yes';
+
+  const warns=[];
+  const steps=[];
+
+  if(!(h>0)){ out.innerHTML='<div class="ppV bad">Укажите высоту бетонирования.</div>'; return; }
+  if(!(g>0)){ out.innerHTML='<div class="ppV bad">Объёмная масса смеси должна быть больше нуля.</div>'; return; }
+  if(V<0){ out.innerHTML='<div class="ppV bad">Скорость бетонирования не может быть отрицательной.</div>'; return; }
+  if(k1==null||k2==null){ out.innerHTML='<div class="ppV bad">Выберите подвижность и температуру смеси.</div>'; return; }
+  if(b<0||rated<0){
+    out.innerHTML='<div class="ppV bad">Ширина захватки и паспортное давление не могут быть отрицательными.</div>';
+    return;
+  }
+
+  const Pgid=g*h;                            /* (7.1) */
+
+  /* (7.3) — только при внутренних вибраторах и V > 0 */
+  let Play=null, hmax=null;
+  if(way==='inner'&&V>0){
+    Play=g*(0.27*V+0.78)*k1*k2;
+    hmax=Play/g;                             /* (7.4) */
+    steps.push('Внутренние вибраторы, послойное бетонирование — формула (7.3):');
+    steps.push('  P_max = γ·(0,27·V + 0,78)·K1·K2 = '+fmtr(g,0)+'·(0,27·'+
+      fmtr(V,3)+' + 0,78)·'+fmtr(k1,2)+'·'+fmtr(k2,2)+' = '+fmtr(Play,1)+' кгс/м².');
+    steps.push('  h_max = P_max/γ = '+fmtr(Play,1)+' / '+fmtr(g,0)+' = '+
+      fmtr(hmax,3)+' м — формула (7.4).');
+  }else{
+    steps.push('Наружные вибраторы либо скорость не задана — давление '+
+      'принимается гидростатическим по формуле (7.1).');
+  }
+
+  /* какое давление расчётное: (7.3) не может превысить гидростатическое */
+  let Pmax, governed;
+  if(Play!=null&&Play<Pgid){
+    Pmax=Play; governed='layered';
+  }else{
+    Pmax=Pgid; governed='hydro';
+    if(Play!=null&&Play>=Pgid-1e-9){
+      steps.push('  P_max по (7.3) = '+fmtr(Play,1)+' кгс/м² не меньше '+
+        'гидростатического '+fmtr(Pgid,1)+' — расчёт ведётся по (7.1).');
+    }
+  }
+
+  steps.push('Гидростатическое давление по (7.1): γ·h = '+fmtr(g,0)+'·'+
+    fmtr(h,3)+' = '+fmtr(Pgid,1)+' кгс/м².');
+  steps.push('Расчётное максимальное давление: '+fmtr(Pmax,1)+' кгс/м² '+
+    (governed==='layered'?'(по 7.3)':'(по 7.1)')+'.');
+
+  /* эпюра и равнодействующая на 1 м ширины */
+  let area, hEq;
+  if(governed==='layered'&&hmax!=null&&hmax<h){
+    area=0.5*Pmax*hmax + Pmax*(h-hmax);
+    hEq=hmax;
+    steps.push('Эпюра: треугольник до h_max = '+fmtr(hmax,3)+' м, далее '+
+      'прямоугольник до h = '+fmtr(h,3)+' м.');
+    steps.push('  площадь = ½·'+fmtr(Pmax,1)+'·'+fmtr(hmax,3)+' + '+
+      fmtr(Pmax,1)+'·('+fmtr(h,3)+'−'+fmtr(hmax,3)+') = '+
+      fmtr(0.5*Pmax*hmax,1)+' + '+fmtr(Pmax*(h-hmax),1)+' = '+
+      fmtr(area,1)+' кгс/м.');
+  }else{
+    area=0.5*Pmax*h;
+    hEq=h;
+    steps.push('Эпюра треугольная на всю высоту h = '+fmtr(h,3)+' м.');
+    steps.push('  площадь = ½·'+fmtr(Pmax,1)+'·'+fmtr(h,3)+' = '+
+      fmtr(area,1)+' кгс/м.');
+  }
+
+  /* усилие на щит шириной b */
+  let F=null;
+  if(b>0){
+    F=area*b;
+    steps.push('Усилие на щит шириной '+fmtr(b,2)+' м: '+fmtr(area,1)+' · '+
+      fmtr(b,2)+' = '+fmtr(F,1)+' кгс = '+fmtr(F*9.80665/1000,2)+' кН.');
+  }
+
+  /* коэффициенты надёжности, таблица 7.5 */
+  const gfVib=1.3;
+  const gfP=(isCol?1.5:1.3);
+  const dyn=DYN[dynKey]||0;
+  const Pdesign=Pmax*gfP;
+  steps.push('Коэффициент надёжности по боковому давлению: '+fmtr(gfP,2)+
+    (isCol?' (колонны, табл. 7.5)':' (табл. 7.5)')+'.');
+  steps.push('Расчётное давление: '+fmtr(Pmax,1)+' · '+fmtr(gfP,2)+' = '+
+    fmtr(Pdesign,1)+' кгс/м².');
+  steps.push('Динамическая нагрузка при выгрузке ('+DYNTXT[dynKey]+'): '+
+    fmtr(dyn,0)+' кгс/м² (табл. 7.1), с коэффициентом 1,3 → '+
+    fmtr(dyn*1.3,0)+' кгс/м².');
+  steps.push('Нагрузка при вибрировании для расчёта на прочность: '+
+    fmtr(400,0)+' кгс/м² (п. 7.3.3), с коэффициентом 1,3 → 520 кгс/м².');
+
+  /* проверка паспортного давления */
+  let okRated=null, ratio=null;
+  if(rated>0){
+    ratio=Pdesign/rated;
+    okRated=(ratio<=1+1e-9);
+    steps.push('Проверка по паспортному давлению: '+fmtr(Pdesign,1)+' / '+
+      fmtr(rated,1)+' = '+fmtr(ratio,3)+' → '+
+      (okRated?'проходит':'НЕ проходит')+'.');
+    if(!okRated){
+      warns.push('Расчётное давление '+fmtr(Pdesign,1)+' кгс/м² БОЛЬШЕ '+
+        'паспортного '+fmtr(rated,1)+' кгс/м² в '+fmtr(ratio,2)+' раза. '+
+        'Опалубка на такое давление не рассчитана.');
+      warns.push('Что делать: либо снизить скорость бетонирования до '+
+        fmtr(maxVFor(rated,gfP,g,k1,k2,h),3)+' м/ч, либо раскрепить щит '+
+        '(добавить схватки и тяжи), либо применить опалубку с бо́льшим '+
+        'паспортным давлением.');
+    }
+  }else{
+    warns.push('Паспортное допускаемое давление не задано — проверка щита '+
+      'не выполнена. У самодельных щитов паспорта нет; расчётное давление '+
+      'надо сравнить с расчётом самого щита.');
+  }
+
+  if(governed==='hydro'&&way==='inner'&&V>0){
+    warns.push('Скорость бетонирования '+fmtr(V,3)+' м/ч такова, что '+
+      'расчёт по (7.3) даёт давление не ниже гидростатического. '+
+      'Дальнейшее ускорение укладки давление уже не увеличивает — '+
+      'оно упирается в γ·h.');
+  }
+
+  if(hmax!=null&&hmax<h&&governed==='layered'){
+    warns.push('Высота бетонирования '+fmtr(h,3)+' м больше h_max = '+
+      fmtr(hmax,3)+' м: выше этой отметки давление не растёт и остаётся '+
+      'постоянным '+fmtr(Pmax,1)+' кгс/м².');
+  }
+
+  if(dyn>0&&dyn>Pmax*0.3){
+    warns.push('Динамическая нагрузка при выгрузке ('+fmtr(dyn,0)+
+      ' кгс/м²) составляет '+fmtr(dyn/Pmax*100,0)+' % от бокового '+
+      'давления. При подаче бетононасосом это нормально, но учитывать '+
+      'её надо отдельно — она прикладывается к верху эпюры.');
+  }
+
+  /* вывод */
+  let html='';
+  html+='<div class="ppChips">';
+  html+='<span class="ppChip">P_max <b>'+fmtr(Pmax,0)+' кгс/м²</b></span>';
+  html+='<span class="ppChip">Расчётное <b>'+fmtr(Pdesign,0)+' кгс/м²</b></span>';
+  if(hmax!=null) html+='<span class="ppChip">h_max <b>'+fmtr(hmax,2)+' м</b></span>';
+  if(F!=null) html+='<span class="ppChip">Усилие <b>'+fmtr(F/1000,1)+' тс</b></span>';
+  html+='</div>';
+
+  html+='<div class="ppSect">ДАВЛЕНИЕ · формулы (7.1) и (7.3)</div>';
+  html+='<div class="ppKv"><span>Гидростатическое γ·h</span><b>'+fmtr(Pgid,1)+' кгс/м²</b></div>';
+  if(Play!=null)
+    html+='<div class="ppKv"><span>По (7.3) при V = '+fmtr(V,3)+' м/ч</span><b>'+
+      fmtr(Play,1)+' кгс/м²</b></div>';
+  html+='<div class="ppKv"><span>Принято к расчёту</span><b class="ppBig">'+
+    fmtr(Pmax,1)+' кгс/м²</b></div>';
+  if(hmax!=null)
+    html+='<div class="ppKv"><span>h_max = P_max/γ</span><b>'+fmtr(hmax,3)+' м</b></div>';
+
+  html+='<div class="ppSect">КОЭФФИЦИЕНТЫ · таблицы 7.3 и 7.4</div>';
+  html+='<div class="ppKv"><span>K₁ по подвижности</span><b>'+fmtr(k1,2)+
+    ' · '+K1TXT[el('ppK1').value]+'</b></div>';
+  html+='<div class="ppKv"><span>K₂ по температуре</span><b>'+fmtr(k2,2)+
+    ' · '+K2TXT[el('ppK2').value]+'</b></div>';
+
+  html+='<div class="ppSect">УСИЛИЕ НА ЩИТ</div>';
+  html+='<div class="ppKv"><span>Площадь эпюры на 1 м ширины</span><b>'+
+    fmtr(area,1)+' кгс/м</b></div>';
+  if(F!=null){
+    html+='<div class="ppKv"><span>Ширина захватки</span><b>'+fmtr(b,2)+' м</b></div>';
+    html+='<div class="ppKv"><span>Усилие</span><b class="ppBig">'+
+      fmtr(F,0)+' кгс</b></div>';
+    html+='<div class="ppKv"><span>То же</span><b>'+fmtr(F*9.80665/1000,2)+' кН</b></div>';
+  }
+
+  html+='<div class="ppSect">ПРОВЕРКА ОПАЛУБКИ</div>';
+  html+='<div class="ppKv"><span>Коэффициент надёжности</span><b>'+fmtr(gfP,2)+'</b></div>';
+  html+='<div class="ppKv"><span>Расчётное давление</span><b class="ppBig">'+
+    fmtr(Pdesign,1)+' кгс/м²</b></div>';
+  if(rated>0){
+    html+='<div class="ppKv"><span>Паспортное допускаемое</span><b>'+
+      fmtr(rated,1)+' кгс/м²</b></div>';
+    html+='<div class="ppKv"><span>Запас</span><b class="'+(okRated?'ok':'bad')+'">'+
+      (okRated?'проходит, запас '+fmtr((1-ratio)*100,0)+' %'
+             :'НЕ проходит, превышение в '+fmtr(ratio,2)+' раза')+'</b></div>';
+  }
+
+  html+='<div class="ppSect">ДОПОЛНИТЕЛЬНЫЕ НАГРУЗКИ</div>';
+  html+='<div class="ppKv"><span>Динамическая при выгрузке</span><b>'+fmtr(dyn,0)+' кгс/м²</b></div>';
+  html+='<div class="ppKv"><span>То же с коэффициентом 1,3</span><b>'+fmtr(dyn*1.3,0)+' кгс/м²</b></div>';
+  html+='<div class="ppKv"><span>Вибрирование (п. 7.3.3)</span><b>400 кгс/м²</b></div>';
+  html+='<div class="ppKv"><span>То же с коэффициентом 1,3</span><b>520 кгс/м²</b></div>';
+
+  if(warns.length){
+    html+='<div class="ppSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ html+='<div class="ppV bad">'+w+'</div>'; });
+  }
+
+  html+='<div class="ppV '+(okRated===false?'bad':'ok')+'">'+
+    (okRated===false?'ОПАЛУБКА НЕ РАССЧИТАНА НА ЭТО ДАВЛЕНИЕ — бетонировать нельзя'
+     :okRated===true?'Опалубка проходит по паспортному давлению'
+     :'Проверка не выполнена: не задано паспортное давление')+'</div>';
+
+  html+='<button class="ppCopy" id="ppCopy">Скопировать расчёт в ППР</button>';
+  out.innerHTML=html;
+  LAST={h:h, V:V, g:g, k1:k1, k2:k2, way:way, dynKey:dynKey, dyn:dyn,
+        b:b, rated:rated, isCol:isCol, Pgid:Pgid, Play:Play, hmax:hmax,
+        Pmax:Pmax, governed:governed, area:area, F:F, gfP:gfP,
+        Pdesign:Pdesign, okRated:okRated, ratio:ratio,
+        steps:steps, warns:warns};
+  const cp=document.getElementById('ppCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+/* максимальная скорость, при которой расчётное давление не превысит rated */
+function maxVFor(rated,gf,g,k1,k2,h){
+  if(!(rated>0)||!(g>0)||!(k1>0)||!(k2>0)) return 0;
+  const Pallow=rated/gf;
+  /* Pallow = g(0,27V+0,78)k1k2  →  V = (Pallow/(g·k1·k2) − 0,78)/0,27 */
+  const v=(Pallow/(g*k1*k2)-0.78)/0.27;
+  if(v<0) return 0;
+  /* и гидростатическое не должно превышать */
+  const vH=(Pallow/g-0.78)/0.27;
+  return Math.max(0,Math.min(v,vH));
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ДАВЛЕНИЯ БЕТОННОЙ СМЕСИ НА ОПАЛУБКУ');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СП 371.1325800.2017 «Опалубка. Правила проектирования».');
+  P.push('  Утверждён приказом Минстроя России от 11.12.2017 № 1640/пр,');
+  P.push('  введён в действие 12.06.2018. Действует. Проверено 29.11.2026.');
+  P.push('  Область применения: проектирование съёмных опалубок всех типов.');
+  P.push('  Не распространяется на пневматическую и туннельную опалубку.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Высота бетонирования h: '+f(L.h,3)+' м');
+  P.push('  Скорость бетонирования V: '+f(L.V,3)+' м/ч');
+  P.push('  Объёмная масса смеси γ: '+f(L.g,0)+' кг/м³');
+  P.push('  Подвижность: '+K1TXT[el('ppK1').value]+' → K₁ = '+f(L.k1,2));
+  P.push('  Температура смеси: '+K2TXT[el('ppK2').value]+' → K₂ = '+f(L.k2,2));
+  P.push('  Уплотнение: '+(L.way==='inner'?'внутренние вибраторы':'наружные вибраторы'));
+  P.push('  Подача смеси: '+DYNTXT[L.dynKey]+' → '+f(L.dyn,0)+' кгс/м²');
+  if(L.b>0) P.push('  Ширина захватки: '+f(L.b,2)+' м');
+  if(L.rated>0) P.push('  Паспортное допускаемое давление: '+f(L.rated,1)+' кгс/м²');
+  P.push('  Бетонирование колонн: '+(L.isCol?'да':'нет'));
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Максимальное боковое давление: '+f(L.Pmax,1)+' кгс/м².');
+  if(L.hmax!=null) P.push('  h_max = '+f(L.hmax,3)+' м.');
+  P.push('  Равнодействующая на 1 м ширины: '+f(L.area,1)+' кгс/м.');
+  if(L.F!=null) P.push('  Усилие на щит шириной '+f(L.b,2)+' м: '+
+    f(L.F,0)+' кгс = '+f(L.F*9.80665/1000,2)+' кН.');
+  P.push('  Расчётное давление с коэффициентом '+f(L.gfP,2)+': '+
+    f(L.Pdesign,1)+' кгс/м².');
+  if(L.rated>0) P.push('  Проверка по паспорту: '+
+    (L.okRated?'проходит':'НЕ проходит, превышение в '+f(L.ratio,2)+' раза')+'.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: максимальное боковое давление бетонной смеси на опалубку '+
+    'составляет '+f(L.Pmax,1)+' кгс/м², расчётное с коэффициентом надёжности — '+
+    f(L.Pdesign,1)+' кгс/м².');
+  if(L.rated>0){
+    P.push(L.okRated
+      ? '  Опалубка с паспортным давлением '+f(L.rated,1)+' кгс/м² это давление выдерживает.'
+      : '  ОПАЛУБКА С ПАСПОРТНЫМ ДАВЛЕНИЕМ '+f(L.rated,1)+' кгс/м² ЭТО ДАВЛЕНИЕ '+
+        'НЕ ВЫДЕРЖИВАЕТ. Бетонирование в таком режиме не допускается.');
+  }else{
+    P.push('  Паспортное давление не задано — проверка щита не выполнена.');
+  }
+  P.push('');
+  P.push('ЧЕГО ЭТОТ РАСЧЁТ НЕ ДЕЛАЕТ');
+  P.push('  Не рассчитывает элементы опалубки (щит, рёбра, схватки, тяжи,');
+  P.push('  стойки) на прочность и прогиб — это отдельный расчёт по СП 371');
+  P.push('  и СП 20.13330. Не учитывает ветровые нагрузки.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('ppCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      h:el('ppH').value, v:el('ppV').value, g:el('ppG').value,
+      k1:el('ppK1').value, k2:el('ppK2').value, way:el('ppWay').value,
+      dyn:el('ppDyn').value, b:el('ppB').value, rated:el('ppRated').value,
+      col:el('ppCol').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.formpressure.open=openPan;
+window.TOOLS.formpressure.close=closePan;
+
+if(el('ppclose')) el('ppclose').addEventListener('click',closePan);
+if(el('ppGo')) el('ppGo').addEventListener('click',calc);
+if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
+  ['ppH','ppV','ppB','ppRated'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('ppOut')) el('ppOut').innerHTML='';
+  save();
+});
+['ppK1','ppK2','ppWay','ppDyn','ppCol'].forEach(id=>{
+  if(el(id)) el(id).addEventListener('change',()=>{ save(); calc(); });
+});
+['ppH','ppV','ppG','ppB','ppRated'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('ppH',d.h); set('ppV',d.v); set('ppG',d.g); set('ppK1',d.k1);
+    set('ppK2',d.k2); set('ppWay',d.way); set('ppDyn',d.dyn);
+    set('ppB',d.b); set('ppRated',d.rated); set('ppCol',d.col);
   }catch(e){}
 })();
 
