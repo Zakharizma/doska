@@ -1283,6 +1283,52 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #mlpanel .mlCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#idpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#idpanel.show{display:block}
+#idclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#idclose:hover{color:var(--tx)}
+#idpanel .idChk{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;
+  border-radius:7px;cursor:pointer;margin-bottom:2px;border:1px solid transparent}
+#idpanel .idChk:hover{background:#151d29}
+#idpanel .idChk.on{background:#12291c;border-color:#1f4d33}
+#idpanel .idChk input{margin:2px 0 0;flex:0 0 auto;cursor:pointer;accent-color:#2f9e57}
+#idpanel .idTx{display:flex;flex-direction:column;gap:1px;min-width:0}
+#idpanel .idTx b{font-size:11px;color:var(--tx2);font-weight:600;line-height:1.35}
+#idpanel .idChk.on .idTx b{color:#9fe8bb}
+#idpanel .idTx i{font-size:10px;color:var(--tx3);font-style:normal;line-height:1.35}
+#idpanel .go{display:flex;gap:6px;margin-top:10px}
+#idpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#idpanel .go button:hover{border-color:var(--acc)}
+#idpanel .idChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#idpanel .idChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#idpanel .idChip b{color:var(--tx);font-weight:700}
+#idpanel .idKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#idpanel .idKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#idpanel .idKv b.ok{color:#7fe0a3}
+#idpanel .idKv b.bad{color:#ff9a9d}
+#idpanel .idSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#idpanel .idV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#idpanel .idV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#idpanel .idV.warn{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#idpanel .idV.bad{background:#2a1416;border:1px solid #7a1f24;color:#ff9a9d}
+#idpanel .idNote{font-size:11px;line-height:1.55;color:var(--tx3);
+  background:#0f1620;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#idpanel .idNote b{color:var(--tx2)}
+#idpanel .idCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#idpanel .idCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1391,7 +1437,110 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
     <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
     <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
+    <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
   </div>
+</div>
+
+<!-- исполнительная документация -->
+<div id="idpanel">
+  <div class="chead"><span>ИСПОЛНИТЕЛЬНАЯ ДОКУМЕНТАЦИЯ</span><span id="idclose">✕</span></div>
+
+  <div class="sect">СОСТАВ ИД · приложение № 1 к приказу 344/пр</div>
+  <div id="idSostav"></div>
+
+  <div class="sect">РЕКВИЗИТЫ АКТА · приложение № 3</div>
+  <div id="idReq"></div>
+
+  <div class="sect">ПОДПИСАНТЫ · п. 3 Порядка ведения</div>
+  <div id="idSigners"></div>
+
+  <div class="go">
+    <button type="button" id="idAll">Отметить всё</button>
+    <button type="button" id="idClear">Сбросить</button>
+  </div>
+
+  <div id="idOut"></div>
+
+  <details class="bhelp idhelp">
+    <summary>Норматив и основания не подписывать</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      Приказ Минстроя России от 16.05.2023
+      № 344/пр «Об утверждении состава и порядка
+      ведения исполнительной документации
+      при строительстве, реконструкции,
+      капитальном ремонте объектов капитального
+      строительства», ред. от 23.06.2025.
+      Вступил в силу 01.09.2023,
+      действует ДО 01.09.2029.
+      Издан на основании ч. 1.5 ст. 52 ГрК РФ.
+
+      <i>РД-11-02-2006 ОТМЕНЁН</i>
+      Приказ Ростехнадзора от 26.12.2006 № 1128
+      (РД-11-02-2006) признан утратившим силу
+      приказом Ростехнадзора от 23.08.2023 № 306,
+      зарегистрирован в Минюсте 28.09.2023
+      № 75361.
+      Журналы: РД-11-05-2007 (приказ № 7) заменён
+      приказом Минстроя от 02.12.2022 № 1026/пр.
+      Ссылаться на РД нельзя: он не «устарел»,
+      а отменён нормативным актом с номером
+      и датой. Это и есть аргумент в споре
+      с заказчиком, который требует «по РД».
+
+      <i>СОСТАВ ИД — 13 ПОЗИЦИЙ</i>
+      1. Акт геодезической разбивочной основы
+      2. Акты разбивки осей на местности
+      3. Акты скрытых работ (АОСР)
+      4. Акты ответственных конструкций
+      5. Акты участков сетей
+      6. Замечания застройщика о недостатках
+      7. Рабочие чертежи с надписями
+         о соответствии
+      8. Исполнительные геодезические схемы
+      9. Исполнительные схемы и профили сетей
+      10. Акты испытаний устройств и систем
+      11. Результаты экспертиз и лабораторных
+          испытаний
+      12. Документы входного контроля
+      13. Общий и специальные журналы
+
+      <i>ПОДПИСАНТЫ — 6 ЛИЦ (п. 3)</i>
+      Представитель застройщика по стройконтролю;
+      представитель подрядчика;
+      представитель подрядчика по стройконтролю;
+      представитель проектировщика (если привлечён
+      по ч. 2 ст. 53 ГрК);
+      представитель непосредственного исполнителя
+      работ;
+      представитель эксплуатирующей организации
+      (для акта по приложению № 5).
+
+      <i>КОГДА МОЖНО НЕ ПОДПИСЫВАТЬ</i>
+      Прямого права «не подписать» норма не даёт.
+      Работает другая конструкция — ч. 7 ст. 53
+      ГрК РФ: замечания о недостатках оформляются
+      В ПИСЬМЕННОЙ ФОРМЕ, и об их устранении
+      составляется отдельный акт, который
+      подписывают предъявивший замечания
+      и лицо, осуществляющее строительство.
+
+      То есть выбор такой: либо подписать, либо
+      выдать письменные замечания и закрыть их
+      актом. Молча не подписать и промолчать —
+      нельзя, это не оформлено и в споре
+      не поможет.
+
+      Замечания застройщика — отдельная позиция
+      состава ИД (п. 6 приложения № 1), то есть
+      часть комплекта, а не переписка.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Автоматической проверки содержания акта —
+      только чек-лист. Юридическая оценка
+      достаточности документов — не в калькуляторе.
+    </div>
+  </details>
 </div>
 
 <!-- молниезащита площадки -->
@@ -3973,7 +4122,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:46';
+const BOARD_VER='2026-11-29 13:50';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -16347,6 +16496,363 @@ if(el('mlClear')) el('mlClear').addEventListener('click',()=>{
     set('mlHobj',d.hobj); set('mlRobj',d.robj);
   }catch(e){}
 })();
+
+})();
+
+</script>
+
+<script>
+/* ============ ИСПОЛНИТЕЛЬНАЯ ДОКУМЕНТАЦИЯ — КОМПЛЕКТНОСТЬ ============
+
+   НОРМАТИВ (проверено 29.11.2026):
+   Приказ Минстроя России от 16.05.2023 № 344/пр «Об утверждении состава
+   и порядка ведения исполнительной документации при строительстве,
+   реконструкции, капитальном ремонте объектов капитального строительства»,
+   ред. от 23.06.2025. Вступил в силу 01.09.2023, действует ДО 01.09.2029.
+   Издан на основании ч. 1.5 ст. 52 ГрК РФ.
+
+   КРИТИЧЕСКИ ВАЖНО: РД-11-02-2006 ОТМЕНЁН.
+     Приказ Ростехнадзора от 26.12.2006 № 1128 (РД-11-02-2006) признан
+     утратившим силу приказом Ростехнадзора от 23.08.2023 № 306
+     (зарегистрирован в Минюсте 28.09.2023 № 75361).
+     Порядок ведения журналов: РД-11-05-2007 (приказ № 7) заменён
+     приказом Минстроя России от 02.12.2022 № 1026/пр.
+     Ссылаться на РД-11-02-2006 нельзя — он не «устарел», а отменён
+     нормативным актом с номером и датой.
+
+   ЧТО СЧИТАЕТСЯ ЗДЕСЬ:
+     чек-лист комплектности по составу из приложения № 1 к приказу 344/пр
+     (13 позиций), реквизиты акта освидетельствования скрытых работ
+     (приложение № 3), состав подписантов по п. 3 Порядка ведения
+     (приложение № 2) и основания НЕ подписывать акт по ч. 7 ст. 53 ГрК РФ.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('idpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.asbuilt={panel:pan, name:'Исполнительная документация'};
+
+const KEY='board.asbuilt.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+
+/* ---- приложение № 1 к приказу 344/пр: состав ИД, 13 позиций ---- */
+const SOSTAV=[
+  {k:'p1', n:'Акт освидетельствования геодезической разбивочной основы',
+   d:'Приложение № 1 к составу. Составляется до начала работ.'},
+  {k:'p2', n:'Акты разбивки осей объекта на местности',
+   d:'Приложение № 2 к составу.'},
+  {k:'p3', n:'Акты освидетельствования скрытых работ (АОСР)',
+   d:'Приложение № 3 к составу. Основной документ по «не принять брак».'},
+  {k:'p4', n:'Акты освидетельствования ответственных конструкций',
+   d:'Приложение № 4 к составу. Для конструкций, недостатки которых нельзя устранить без разборки.'},
+  {k:'p5', n:'Акты освидетельствования участков сетей инженерно-технического обеспечения',
+   d:'Приложение № 5 к составу.'},
+  {k:'p6', n:'Замечания застройщика о недостатках работ',
+   d:'Предусмотрены ч. 7 ст. 53 ГрК РФ. Должны быть в письменной форме.'},
+  {k:'p7', n:'Комплект рабочих чертежей с надписями о соответствии работ',
+   d:'Надпись делает лицо, ответственное за СМР, на основании приказа о полномочиях.'},
+  {k:'p8', n:'Исполнительные геодезические схемы (чертежи)',
+   d:'Фиксируют фактическое местоположение конструкций и участков сетей.'},
+  {k:'p9', n:'Исполнительные схемы результатов работ и профили сетей',
+   d:'Отражают отступления от проектной документации, согласованные проектировщиком.'},
+  {k:'p10', n:'Акты испытания технических устройств и опробования систем',
+   d:'Инженерно-техническое обеспечение.'},
+  {k:'p11', n:'Результаты экспертиз, обследований, лабораторных испытаний',
+   d:'Проведённых в процессе строительного контроля.'},
+  {k:'p12', n:'Документы входного контроля материалов, изделий, конструкций',
+   d:'Подтверждают контроль качества применяемых материалов.'},
+  {k:'p13', n:'Общий и специальные журналы учёта работ',
+   d:'Общий журнал — по приказу Минстроя от 02.12.2022 № 1026/пр.'}
+];
+
+/* ---- п. 3 Порядка ведения: кто подписывает ---- */
+const SIGNERS=[
+  {k:'s1', n:'Представитель застройщика (техзаказчика) по строительному контролю'},
+  {k:'s2', n:'Представитель лица, осуществляющего строительство'},
+  {k:'s3', n:'Представитель лица, осуществляющего строительство, по строительному контролю'},
+  {k:'s4', n:'Представитель проектировщика (если привлечён для проверки по ч. 2 ст. 53 ГрК)'},
+  {k:'s5', n:'Представитель лица, непосредственно выполнившего работы'},
+  {k:'s6', n:'Представитель организации, эксплуатирующей сети (для акта по приложению № 5)'}
+];
+
+/* ---- реквизиты АОСР, приложение № 3 ---- */
+const REQUISITES=[
+  {k:'r1', n:'Наименование объекта и почтовый или строительный адрес'},
+  {k:'r2', n:'Застройщик (техзаказчик): ФИО, ОГРН, ИНН, адрес, СРО'},
+  {k:'r3', n:'Лицо, осуществляющее строительство: ФИО, ОГРН, ИНН, адрес, СРО'},
+  {k:'r4', n:'Проектировщик: ФИО, ОГРН, ИНН, адрес, СРО'},
+  {k:'r5', n:'Номер акта и дата составления'},
+  {k:'r6', n:'Представитель застройщика: должность, ФИО, номер в НРС, реквизиты приказа'},
+  {k:'r7', n:'Представитель подрядчика: должность, ФИО, номер в НРС, реквизиты приказа'},
+  {k:'r8', n:'Представитель подрядчика по стройконтролю: те же данные'},
+  {k:'r9', n:'Представитель проектировщика: те же данные'},
+  {k:'r10', n:'Представитель исполнителя работ: те же данные'},
+  {k:'r11', n:'Наименование скрытых работ и ссылка на проектную документацию'},
+  {k:'r12', n:'Приложения: исполнительные схемы, сертификаты, протоколы испытаний'},
+  {k:'r13', n:'Подписи всех лиц с расшифровкой'}
+];
+
+const state={sostav:{}, signers:{}, requisites:{}};
+
+function buildUI(){
+  const boxS=el('idSostav');
+  const boxG=el('idSigners');
+  const boxR=el('idReq');
+  if(!boxS||!boxG||!boxR) return;
+  boxS.innerHTML=''; boxG.innerHTML=''; boxR.innerHTML='';
+
+  const mk=(arr,store,host)=>{
+    arr.forEach(it=>{
+      const row=document.createElement('label');
+      row.className='idChk';
+      const cb=document.createElement('input');
+      cb.type='checkbox';
+      cb.checked=!!store[it.k];
+      cb.addEventListener('change',()=>{
+        store[it.k]=cb.checked;
+        row.classList.toggle('on',cb.checked);
+        save(); calc();
+      });
+      row.classList.toggle('on',cb.checked);
+      const tx=document.createElement('span');
+      tx.className='idTx';
+      tx.innerHTML='<b>'+it.n+'</b><i>'+it.d+'</i>';
+      row.appendChild(cb); row.appendChild(tx);
+      host.appendChild(row);
+    });
+  };
+  mk(SOSTAV,state.sostav,boxS);
+  mk(SIGNERS,state.signers,boxG);
+  mk(REQUISITES,state.requisites,boxR);
+}
+
+function count(arr,store){
+  let n=0;
+  arr.forEach(it=>{ if(store[it.k]) n++; });
+  return n;
+}
+
+function calc(){
+  const out=el('idOut');
+  LAST=null;
+
+  const nS=count(SOSTAV,state.sostav);
+  const nG=count(SIGNERS,state.signers);
+  const nR=count(REQUISITES,state.requisites);
+  const totS=SOSTAV.length, totG=SIGNERS.length, totR=REQUISITES.length;
+
+  const pS=nS/totS*100, pG=nG/totG*100, pR=nR/totR*100;
+  /* вес: состав 60 %, реквизиты АОСР 25 %, подписанты 15 % */
+  const score=pS*0.60+pR*0.25+pG*0.15;
+
+  const missS=SOSTAV.filter(it=>!state.sostav[it.k]).map(it=>it.n);
+  const missR=REQUISITES.filter(it=>!state.requisites[it.k]).map(it=>it.n);
+  const missG=SIGNERS.filter(it=>!state.signers[it.k]).map(it=>it.n);
+
+  let h='';
+  h+='<div class="idChips">';
+  h+='<span class="idChip">Состав <b>'+nS+'/'+totS+'</b></span>';
+  h+='<span class="idChip">АОСР <b>'+nR+'/'+totR+'</b></span>';
+  h+='<span class="idChip">Подписи <b>'+nG+'/'+totG+'</b></span>';
+  h+='<span class="idChip">Готовность <b>'+score.toFixed(0)+' %</b></span>';
+  h+='</div>';
+
+  const cls=score>=100?'ok':(score>=70?'warn':'bad');
+  h+='<div class="idV '+cls+'">'+
+     (score>=100?'Комплект полный — акт можно принимать':
+      score>=70?'Комплект неполный — принимать рано, см. чего не хватает':
+               'Комплект в зачаточном состоянии — подписывать нечего')+
+     '</div>';
+
+  h+='<div class="idSect">ЧЕГО НЕ ХВАТАЕТ В СОСТАВЕ ИД</div>';
+  if(!missS.length){
+    h+='<div class="idKv"><span>Все 13 позиций приложения № 1 есть</span><b class="ok">да</b></div>';
+  }else{
+    missS.forEach(n=>{ h+='<div class="idKv"><span>'+n+'</span><b class="bad">нет</b></div>'; });
+  }
+
+  h+='<div class="idSect">ЧЕГО НЕ ХВАТАЕТ В АКТЕ (АОСР)</div>';
+  if(!missR.length){
+    h+='<div class="idKv"><span>Все реквизиты приложения № 3 на месте</span><b class="ok">да</b></div>';
+  }else{
+    missR.forEach(n=>{ h+='<div class="idKv"><span>'+n+'</span><b class="bad">нет</b></div>'; });
+  }
+
+  h+='<div class="idSect">ЧЬИХ ПОДПИСЕЙ НЕТ</div>';
+  if(!missG.length){
+    h+='<div class="idKv"><span>Все подписанты п. 3 Порядка есть</span><b class="ok">да</b></div>';
+  }else{
+    missG.forEach(n=>{ h+='<div class="idKv"><span>'+n+'</span><b class="bad">нет</b></div>'; });
+  }
+
+  h+='<div class="idSect">КОГДА ЗАКАЗЧИК ВПРАВЕ НЕ ПОДПИСЫВАТЬ</div>';
+  h+='<div class="idNote">'+
+     '<b>1.</b> В акте нет хотя бы одного подписанта из п. 3 Порядка ведения — '+
+     'документ не соответствует приказу 344/пр, подписывать его нечем.<br>'+
+     '<b>2.</b> Нет ссылки на конкретные сквозные работы и на проектную документацию — '+
+     'непонятно, что именно освидетельствовано, акт не имеет предмета.<br>'+
+     '<b>3.</b> Нет приложений: исполнительных схем, сертификатов, протоколов испытаний — '+
+     'акт подтверждает работы, но не подтверждает их качество.<br>'+
+     '<b>4.</b> Нет номера в НРС у представителя по строительному контролю — '+
+     'форма приложения № 3 требует его прямо.<br>'+
+     '<b>5.</b> Данные в акте расходятся с рабочей документацией и с фактическими '+
+     'размерами — основание для замечаний по ч. 7 ст. 53 ГрК РФ.'+
+     '</div>';
+
+  h+='<div class="idSect">ЕСЛИ НАШЛИ БРАК</div>';
+  h+='<div class="idNote">'+
+     'Замечания оформляются <b>в письменной форме</b> (ч. 7 ст. 53 ГрК РФ). '+
+     'Об устранении недостатков составляется отдельный акт, который подписывают '+
+     'тот, кто предъявил замечания, и тот, кто ведёт строительство. '+
+     'То есть не подписать АОСР «молча» нельзя — надо либо подписать, либо '+
+     'выдать письменные замечания и потом закрыть их актом. '+
+     'Замечания застройщика включены в состав ИД отдельной позицией (п. 6 '+
+     'приложения № 1 к приказу 344/пр) — то есть они часть комплекта, '+
+     'а не переписка.'+
+     '</div>';
+
+  h+='<button class="idCopy" id="idCopy">Скопировать заключение по комплектности</button>';
+  out.innerHTML=h;
+  LAST={nS:nS, totS:totS, nG:nG, totG:totG, nR:nR, totR:totR,
+        score:score, missS:missS, missR:missR, missG:missG};
+  const cp=document.getElementById('idCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const P=[];
+  P.push('ЗАКЛЮЧЕНИЕ ПО КОМПЛЕКТНОСТИ ИСПОЛНИТЕЛЬНОЙ ДОКУМЕНТАЦИИ');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  Приказ Минстроя России от 16.05.2023 № 344/пр «Об утверждении');
+  P.push('  состава и порядка ведения исполнительной документации при');
+  P.push('  строительстве, реконструкции, капитальном ремонте объектов');
+  P.push('  капитального строительства», ред. от 23.06.2025.');
+  P.push('  Вступил в силу 01.09.2023, действует до 01.09.2029.');
+  P.push('  Издан на основании ч. 1.5 ст. 52 ГрК РФ.');
+  P.push('');
+  P.push('  ВАЖНО: РД-11-02-2006 ОТМЕНЁН приказом Ростехнадзора');
+  P.push('  от 23.08.2023 № 306 (Минюст 28.09.2023 № 75361).');
+  P.push('  Журналы: РД-11-05-2007 заменён приказом Минстроя');
+  P.push('  от 02.12.2022 № 1026/пр. Ссылаться на РД нельзя.');
+  P.push('');
+  P.push('СОСТОЯНИЕ КОМПЛЕКТА');
+  P.push('  Состав ИД: '+L.nS+' из '+L.totS+' позиций.');
+  P.push('  Реквизиты АОСР: '+L.nR+' из '+L.totR+'.');
+  P.push('  Подписанты: '+L.nG+' из '+L.totG+'.');
+  P.push('  Итоговая готовность: '+L.score.toFixed(0)+' %.');
+  P.push('  (вес: состав 60 %, реквизиты акта 25 %, подписанты 15 %)');
+  P.push('');
+  if(L.missS.length){
+    P.push('НЕ ХВАТАЕТ В СОСТАВЕ ИД');
+    L.missS.forEach((n,i)=>{ P.push('  '+(i+1)+'. '+n); });
+    P.push('');
+  }
+  if(L.missR.length){
+    P.push('НЕ ХВАТАЕТ В АКТЕ');
+    L.missR.forEach((n,i)=>{ P.push('  '+(i+1)+'. '+n); });
+    P.push('');
+  }
+  if(L.missG.length){
+    P.push('НЕТ ПОДПИСЕЙ');
+    L.missG.forEach((n,i)=>{ P.push('  '+(i+1)+'. '+n); });
+    P.push('');
+  }
+  P.push('ОСНОВАНИЯ НЕ ПОДПИСЫВАТЬ АКТ');
+  P.push('  1. Нет хотя бы одного подписанта из п. 3 Порядка ведения.');
+  P.push('  2. Нет ссылки на сквозные работы и на проектную документацию.');
+  P.push('  3. Нет приложений: исполнительных схем, сертификатов, протоколов.');
+  P.push('  4. Нет номера в НРС у представителя по строительному контролю.');
+  P.push('  5. Данные акта расходятся с рабочей документацией и фактическими');
+  P.push('     размерами — основание для замечаний по ч. 7 ст. 53 ГрК РФ.');
+  P.push('');
+  P.push('ПОРЯДОК ПРИ ОБНАРУЖЕНИИ БРАКА');
+  P.push('  Замечания оформляются в письменной форме (ч. 7 ст. 53 ГрК РФ).');
+  P.push('  Об устранении составляется отдельный акт, который подписывают');
+  P.push('  предъявивший замечания и лицо, осуществляющее строительство.');
+  P.push('  Замечания застройщика — отдельная позиция состава ИД');
+  P.push('  (п. 6 приложения № 1 к приказу 344/пр).');
+  P.push('');
+  P.push('ВЫВОД: '+(L.score>=100
+    ? 'комплект полный, акт можно рассматривать к подписанию.'
+    : L.score>=70
+      ? 'комплект неполный — до подписания устранить перечисленное.'
+      : 'комплект в зачаточном состоянии, подписывать нечего.'));
+  P.push('');
+  P.push('Норматив проверен 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('idCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(state));
+  }catch(e){}
+}
+
+function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    if(d.sostav) state.sostav=d.sostav;
+    if(d.signers) state.signers=d.signers;
+    if(d.requisites) state.requisites=d.requisites;
+  }catch(e){}
+}
+
+function resetAll(){
+  state.sostav={}; state.signers={}; state.requisites={};
+  save(); buildUI(); calc();
+}
+
+function openPan(){ pan.classList.add('show'); buildUI(); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.asbuilt.open=openPan;
+window.TOOLS.asbuilt.close=closePan;
+
+restore();
+if(el('idclose')) el('idclose').addEventListener('click',closePan);
+if(el('idClear')) el('idClear').addEventListener('click',resetAll);
+if(el('idAll')) el('idAll').addEventListener('click',()=>{
+  SOSTAV.forEach(it=>{ state.sostav[it.k]=true; });
+  SIGNERS.forEach(it=>{ state.signers[it.k]=true; });
+  REQUISITES.forEach(it=>{ state.requisites[it.k]=true; });
+  save(); buildUI(); calc();
+});
+buildUI();
 
 })();
 
