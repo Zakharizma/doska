@@ -1201,6 +1201,47 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #enpanel .enCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#crpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#crpanel.show{display:block}
+#crclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#crclose:hover{color:var(--tx)}
+#crpanel .crrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#crpanel .crrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#crpanel .crrow input,#crpanel .crrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#crpanel .crrow input:focus,#crpanel .crrow select:focus{border-color:var(--acc)}
+#crpanel .crrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:34px}
+#crpanel .go{display:flex;gap:6px;margin-top:10px}
+#crpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#crpanel .go button:hover{border-color:var(--acc)}
+#crpanel .crChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#crpanel .crChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#crpanel .crChip b{color:var(--tx);font-weight:700}
+#crpanel .crKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#crpanel .crKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#crpanel .crKv b.crBig{font-size:14px;color:#9fd0ff}
+#crpanel .crKv b.ok{color:#7fe0a3}
+#crpanel .crKv b.bad{color:#ff9a9d}
+#crpanel .crSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#crpanel .crV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#crpanel .crV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#crpanel .crV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#crpanel .crCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#crpanel .crCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1307,7 +1348,161 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
     <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
     <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
+    <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
   </div>
+</div>
+
+<!-- кран и опасные зоны -->
+<div id="crpanel">
+  <div class="chead"><span>КРАН И ОПАСНЫЕ ЗОНЫ</span><span id="crclose">✕</span></div>
+
+  <div class="sect">ТРЕБУЕТСЯ ПО ПРОЕКТУ</div>
+  <div class="crrow">
+    <label>Вылет стрелы</label>
+    <input id="crLwork" type="number" step="0.1" min="0" placeholder="до оси груза"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Масса груза</label>
+    <input id="crQneed" type="number" step="0.01" min="0" placeholder="с траверсой"><span class="u">т</span>
+  </div>
+  <div class="crrow">
+    <label>Высота подъёма</label>
+    <input id="crHneed" type="number" step="0.1" min="0" placeholder="от земли"><span class="u">м</span>
+  </div>
+
+  <div class="sect">ПАСПОРТ КРАНА</div>
+  <div class="crrow">
+    <label>Минимальный вылет</label>
+    <input id="crLmin" type="number" step="0.1" min="0" placeholder="например 4"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Q на минимальном вылете</label>
+    <input id="crQatLmin" type="number" step="0.01" min="0" placeholder="например 8"><span class="u">т</span>
+  </div>
+  <div class="crrow">
+    <label>Максимальный вылет</label>
+    <input id="crLmax" type="number" step="0.1" min="0" placeholder="например 30"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Q на максимальном вылете</label>
+    <input id="crQatLmax" type="number" step="0.01" min="0" placeholder="например 1,5"><span class="u">т</span>
+  </div>
+  <div class="crrow">
+    <label>Высота подъёма крюка</label>
+    <input id="crHmax" type="number" step="0.1" min="0" placeholder="по паспорту"><span class="u">м</span>
+  </div>
+
+  <div class="sect">ОПАСНЫЕ ЗОНЫ</div>
+  <div class="crrow">
+    <label>Наибольший габарит груза</label>
+    <input id="crLgab" type="number" step="0.1" min="0" value="0" placeholder="длина или ширина"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Высота падения груза</label>
+    <input id="crHfall" type="number" step="0.1" min="0" placeholder="до низа груза"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Высота здания</label>
+    <input id="crHbuild" type="number" step="0.1" min="0" placeholder="для зоны у стены"><span class="u">м</span>
+  </div>
+  <div class="crrow">
+    <label>Ближайшая ЛЭП</label>
+    <select id="crVolt">
+      <option value="" selected>нет / не учитывается</option>
+      <option value="1">до 1 кВ на ВЛ</option>
+      <option value="35">1–35 кВ</option>
+      <option value="110">60, 110 кВ</option>
+      <option value="150">150 кВ</option>
+      <option value="220">220 кВ</option>
+      <option value="330">330 кВ</option>
+      <option value="500">400, 500 кВ</option>
+      <option value="750">750 кВ</option>
+      <option value="1150">1150 кВ</option>
+    </select>
+  </div>
+
+  <div class="go">
+    <button type="button" id="crGo">Рассчитать</button>
+    <button type="button" id="crClear">Очистить</button>
+  </div>
+
+  <div id="crOut"></div>
+
+  <details class="bhelp crhelp">
+    <summary>Формулы и норматив</summary>
+    <div class="bh">
+      <i>НОРМАТИВЫ</i>
+      1. СП 49.13330.2010 «Безопасность труда
+      в строительстве. Часть 1. Общие
+      требования» (актуализированная редакция
+      СНиП 12-03-2001). Утв. приказом Минрегиона
+      России от 30.12.2010, введён 24.12.2010.
+      Действует, в перечне по 384-ФЗ.
+      Используется приложение Г: п. Г.1 и
+      табл. Г.1 (опасные зоны), п. Г.2 и табл. Г.2
+      (электробезопасность), п. Г.4 (5 м
+      у движущихся частей).
+      ВНИМАНИЕ: СП 49.13330.2017 НЕ СУЩЕСТВУЕТ,
+      есть только редакция 2010 года.
+
+      2. Приказ Минтруда России от 28.10.2020
+      № 753н «Правила по охране труда при
+      погрузочно-разгрузочных работах
+      и размещении грузов», ред. от 29.04.2025.
+      Действует.
+
+      <i>ОПАСНАЯ ЗОНА КРАНА · п. Г.1</i>
+      R = вылет + наибольший габарит груза +
+          + расстояние отлёта
+      Считается от крайней точки горизонтальной
+      проекции наименьшего габарита груза.
+
+      <i>ОТЛЁТ · табл. Г.1</i>
+      Высота падения, м → отлёт, м
+      (краном / со здания)
+        до 10  →  4 / 3,5
+        до 20  →  7 / 5
+        до 70  →  10 / 7
+        до 120 →  15 / 10
+        до 200 →  20 / 15
+        до 300 →  25 / 20
+        до 450 →  30 / 25
+      Для промежуточных высот — интерполяция
+      (примечание к таблице).
+
+      <i>ОПАСНАЯ ЗОНА У ЗДАНИЯ · п. Г.1</i>
+      R = габарит предмета + отлёт падающего
+          со здания
+      Считается от стены здания.
+
+      <i>ЭЛЕКТРОБЕЗОПАСНОСТЬ · табл. Г.2</i>
+      Напряжение → до людей / до машин, м
+        до 1 кВ на ВЛ → 0,6 / 1,0
+        1–35 кВ       → 0,6 / 1,0
+        60, 110 кВ    → 1,0 / 1,5
+        150 кВ        → 1,5 / 2,0
+        220 кВ        → 2,0 / 2,5
+        330 кВ        → 2,5 / 3,5
+        400, 500 кВ   → 3,5 / 4,5
+        750 кВ        → 5,0 / 6,0
+        1150 кВ       → 8,0 / 10,0
+      Работа ближе этих расстояний — только
+      по наряду-допуску.
+
+      <i>ЧТО НЕ НОРМА</i>
+      Грузовая характеристика крана
+      НЕ нормируется — она из паспорта
+      конкретной машины. Здесь между двумя
+      паспортными точками применена линейная
+      интерполяция; реальная характеристика
+      крана криволинейна. Перед работой
+      сверяйте Q с грузовыми характеристиками.
+
+      Высота подъёма, вылет и масса — это
+      проверка достаточности крана, а не
+      нормативное требование.
+    </div>
+  </details>
 </div>
 
 <!-- электроэнергия, вода и сжатый воздух -->
@@ -3629,7 +3824,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:36';
+const BOARD_VER='2026-11-29 13:40';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -15178,6 +15373,451 @@ if(el('enClear')) el('enClear').addEventListener('click',()=>{
     set('enPm',d.pm); set('enPov',d.pov); set('enPon',d.pon);
     set('enPsv',d.psv); set('enPp',d.pp); set('enPr',d.pr);
     set('enPd',d.pd); set('enV',d.v); set('enAir',d.air);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ КРАН: ГРУЗОПОДЪЁМНОСТЬ, ВЫЛЕТ, ОПАСНЫЕ ЗОНЫ ============
+
+   НОРМАТИВЫ:
+
+   1. СП 49.13330.2010 «Безопасность труда в строительстве. Часть 1.
+      Общие требования» (актуализированная редакция СНиП 12-03-2001).
+      Утв. приказом Минрегиона России от 30.12.2010, введён 24.12.2010.
+      Действует, в перечне по 384-ФЗ.
+      Используется ПРИЛОЖЕНИЕ Г:
+        Г.1 и таблица Г.1 — границы опасных зон при перемещении грузов
+              краном и вблизи строящегося здания;
+        Г.2 и таблица Г.2 — опасные зоны от поражения электрическим током;
+        Г.4 — опасные зоны у движущихся частей машин: 5 м, если в паспорте
+              или инструкции завода-изготовителя нет других требований.
+      ВАЖНО: СП 49.13330.2017 НЕ СУЩЕСТВУЕТ. Есть только редакция 2010.
+
+   2. Приказ Минтруда России от 28.10.2020 № 753н «Об утверждении Правил
+      по охране труда при погрузочно-разгрузочных работах и размещении
+      грузов», ред. от 29.04.2025. Действует (продлён после 31.12.2025).
+
+   ЧТО НОРМА, А ЧТО НЕТ:
+     НОРМА — расстояния отлёта по табл. Г.1, зоны у ЛЭП по табл. Г.2,
+            5 м у движущихся частей по п. Г.4.
+     НЕ НОРМА — грузовая характеристика крана. Она берётся из паспорта
+     конкретной машины. Линейная интерполяция между двумя паспортными
+     точками — упрощение: реальная грузовая характеристика крана
+     криволинейна. Это сказано в отчёте.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('crpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.crane={panel:pan, name:'Кран и опасные зоны'};
+
+const KEY='board.crane.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+
+/* ---- СП 49.13330.2010, таблица Г.1 ----
+   Верхняя граница высоты падения и расстояние отлёта:
+   [высота до, перемещаемого краном, падающего с здания] */
+const FLY=[
+  [10,  4,  3.5],
+  [20,  7,  5],
+  [70,  10, 7],
+  [120, 15, 10],
+  [200, 20, 15],
+  [300, 25, 20],
+  [450, 30, 25]
+];
+
+/* интерполяция по примечанию к табл. Г.1 */
+function flyDist(h, col){
+  if(h<=FLY[0][0]) return FLY[0][col];
+  if(h>=FLY[FLY.length-1][0]) return FLY[FLY.length-1][col];
+  for(let i=0;i<FLY.length-1;i++){
+    const a=FLY[i], b=FLY[i+1];
+    if(h>=a[0] && h<=b[0]){
+      const k=(b[col]-a[col])/(b[0]-a[0]);
+      return a[col]+k*(h-a[0]);
+    }
+  }
+  return FLY[FLY.length-1][col];
+}
+
+/* ---- таблица Г.2: напряжение и расстояния ---- */
+const VOLT=[
+  {kv:1,   man:0.6,  mach:1.0,  n:'до 1 кВ на ВЛ'},
+  {kv:35,  man:0.6,  mach:1.0,  n:'1–35 кВ'},
+  {kv:110, man:1.0,  mach:1.5,  n:'60, 110 кВ'},
+  {kv:150, man:1.5,  mach:2.0,  n:'150 кВ'},
+  {kv:220, man:2.0,  mach:2.5,  n:'220 кВ'},
+  {kv:330, man:2.5,  mach:3.5,  n:'330 кВ'},
+  {kv:500, man:3.5,  mach:4.5,  n:'400, 500 кВ'},
+  {kv:750, man:5.0,  mach:6.0,  n:'750 кВ'},
+  {kv:1150,man:8.0,  mach:10.0, n:'1150 кВ'}
+];
+
+function calc(){
+  const out=el('crOut');
+  LAST=null;
+
+  /* кран */
+  const Lwork=num(el('crLwork').value);       /* требуемый вылет, м */
+  const Qneed=num(el('crQneed').value);       /* требуемая масса, т */
+  const Hneed=num(el('crHneed').value);       /* требуемая высота подъёма, м */
+  const Lmax=num(el('crLmax').value);         /* паспорт: вылет макс */
+  const QatLmax=num(el('crQatLmax').value);   /* паспорт: Q на макс вылете */
+  const Lmin=num(el('crLmin').value);         /* паспорт: вылет мин */
+  const QatLmin=num(el('crQatLmin').value);   /* паспорт: Q на мин вылете */
+  const Hmax=num(el('crHmax').value);         /* паспорт: высота подъёма */
+  const Lgab=num(el('crLgab').value);         /* наибольший габарит груза, м */
+  const Hfall=num(el('crHfall').value);       /* высота возможного падения, м */
+  const Hbuild=num(el('crHbuild').value);     /* высота здания, м */
+  const voltIdx=el('crVolt').value;
+
+  const warns=[];
+  const steps=[];
+
+  if(Lwork<=0&&Qneed<=0&&Hbuild<=0&&Hfall<=0){
+    out.innerHTML='<div class="crV bad">Заполните хотя бы один блок: параметры крана, опасные зоны или ЛЭП.</div>';
+    return;
+  }
+
+  /* ---------- 1. Грузоподъёмность на вылете ---------- */
+  let Qpass=null, okQ=null, okL=null, okH=null;
+  if(Lmax>0&&QatLmax>0&&Lmin>0&&QatLmin>0&&Lwork>0){
+    /* линейная интерполяция между двумя паспортными точками */
+    const a1=Math.min(Lmin,Lmax), a2=Math.max(Lmin,Lmax);
+    const q1=(Lmin<Lmax)?QatLmin:QatLmax;
+    const q2=(Lmin<Lmax)?QatLmax:QatLmin;
+    const k=(q2-q1)/(a2-a1);
+    Qpass=q1+k*(Lwork-a1);
+
+    steps.push('Грузоподъёмность на вылете (по паспорту крана):');
+    steps.push('  паспорт: на вылете '+fmtr(a1,1)+' м — '+fmtr(q1,2)+
+      ' т, на вылете '+fmtr(a2,1)+' м — '+fmtr(q2,2)+' т.');
+    steps.push('  Q('+fmtr(Lwork,2)+') = '+fmtr(q1,2)+' + ('+fmtr(q2,2)+' − '+
+      fmtr(q1,2)+') / ('+fmtr(a2,1)+' − '+fmtr(a1,1)+') · ('+
+      fmtr(Lwork,2)+' − '+fmtr(a1,1)+') = '+fmtr(Qpass,3)+' т.');
+
+    okL=(Lwork>=a1-1e-9&&Lwork<=a2+1e-9);
+    if(!okL){
+      warns.push('Требуемый вылет '+fmtr(Lwork,2)+' м вне паспортного диапазона '+
+        fmtr(a1,1)+'…'+fmtr(a2,1)+' м. Кран так работать не может.');
+    }
+    if(Qneed>0){
+      okQ=(Qpass>=Qneed-1e-9);
+      if(!okQ){
+        warns.push('Требуемая масса '+fmtr(Qneed,2)+' т БОЛЬШЕ паспортной '+
+          fmtr(Qpass,2)+' т на вылете '+fmtr(Lwork,2)+' м. Недогруз '+
+          fmtr(Qpass-Qneed,2)+' т — кран не поднимет этот груз.');
+      }
+    }
+    warns.push('Грузовая характеристика крана криволинейна, а здесь '+
+      'применена линейная интерполяция между двумя паспортными точками. '+
+      'Перед работой сверьте Q с ГРУЗОВЫМИ ХАРАКТЕРИСТИКАМИ конкретного крана.');
+  }
+
+  if(Hmax>0&&Hneed>0){
+    okH=(Hmax>=Hneed-1e-9);
+    steps.push('Высота подъёма: паспорт '+fmtr(Hmax,2)+' м, требуется '+
+      fmtr(Hneed,2)+' м — '+(okH?'достаточно':'НЕДОСТАТОЧНО')+'.');
+    if(!okH){
+      warns.push('Высота подъёма крюка '+fmtr(Hmax,2)+' м МЕНЬШЕ требуемой '+
+        fmtr(Hneed,2)+' м.');
+    }
+  }
+
+  /* ---------- 2. Опасная зона работы крана ---------- */
+  let Rwork=null, SflyWork=null;
+  if(Hfall>0){
+    SflyWork=flyDist(Hfall,1);
+    steps.push('Опасная зона при перемещении грузов краном, п. Г.1 и табл. Г.1:');
+    steps.push('  высота возможного падения '+fmtr(Hfall,1)+' м → '+
+      'минимальное расстояние отлёта '+fmtr(SflyWork,2)+' м.');
+    if(Lwork>0){
+      Rwork=Lwork+Lgab+SflyWork;
+      steps.push('  R = вылет + габарит груза + отлёт = '+fmtr(Lwork,2)+' + '+
+        fmtr(Lgab,2)+' + '+fmtr(SflyWork,2)+' = '+fmtr(Rwork,2)+' м.');
+      steps.push('  Граница зоны считается от крайней точки горизонтальной '+
+        'проекции наименьшего габарита груза.');
+    }
+  }
+
+  /* ---------- 3. Опасная зона у здания ---------- */
+  let Rbuild=null, SflyBuild=null;
+  if(Hbuild>0){
+    SflyBuild=flyDist(Hbuild,2);
+    Rbuild=Hbuild*0+Lgab+SflyBuild;
+    steps.push('Опасная зона вблизи строящегося здания, п. Г.1 и табл. Г.1:');
+    steps.push('  высота здания '+fmtr(Hbuild,1)+' м → расстояние отлёта '+
+      'предмета, падающего со здания, '+fmtr(SflyBuild,2)+' м.');
+    steps.push('  R = габарит предмета + отлёт = '+fmtr(Lgab,2)+' + '+
+      fmtr(SflyBuild,2)+' = '+fmtr(Rbuild,2)+' м от стены.');
+  }
+
+  /* ---------- 4. ЛЭП ---------- */
+  let zone=null;
+  if(voltIdx!==''){
+    const v=VOLT.find(x=>String(x.kv)===String(voltIdx));
+    if(v){
+      zone=v;
+      steps.push('Опасная зона от поражения электрическим током, табл. Г.2:');
+      steps.push('  '+v.n+': до людей и инструмента '+fmtr(v.man,1)+
+        ' м, до механизмов и грузоподъёмных машин '+fmtr(v.mach,1)+' м.');
+      warns.push('При работе крана ближе '+fmtr(v.mach,1)+' м от провода '+
+        'напряжением '+v.n+' требуется НАРЯД-ДОПУСК и решение по '+
+        'ограничению зоны работы (СП 49.13330.2010, п. Г.2).');
+    }
+  }
+
+  /* ---------- 5. Движущиеся части ---------- */
+  steps.push('Опасная зона у движущихся частей машин — 5 м, если в паспорте '+
+    'или инструкции завода-изготовителя нет других требований (п. Г.4).');
+
+  /* ---------- вывод ---------- */
+  let h='';
+  h+='<div class="crChips">';
+  if(Qpass!=null) h+='<span class="crChip">Q на вылете <b>'+fmtr(Qpass,2)+' т</b></span>';
+  if(Rwork!=null) h+='<span class="crChip">Зона крана <b>'+fmtr(Rwork,1)+' м</b></span>';
+  if(Rbuild!=null) h+='<span class="crChip">Зона у здания <b>'+fmtr(Rbuild,1)+' м</b></span>';
+  h+='</div>';
+
+  if(Qpass!=null){
+    h+='<div class="crSect">ГРУЗОПОДЪЁМНОСТЬ</div>';
+    h+='<div class="crKv"><span>Требуемый вылет</span><b>'+fmtr(Lwork,2)+' м</b></div>';
+    h+='<div class="crKv"><span>Требуемая масса</span><b>'+fmtr(Qneed,2)+' т</b></div>';
+    h+='<div class="crKv"><span>Паспортная Q на этом вылете</span><b class="crBig">'+
+       fmtr(Qpass,2)+' т</b></div>';
+    if(okQ!=null){
+      const cls=okQ?'ok':'bad';
+      h+='<div class="crKv"><span>Проверка по массе</span><b class="'+cls+'">'+
+         (okQ?'проходит, запас '+fmtr(Qpass-Qneed,2)+' т'
+             :'НЕ ПРОХОДИТ, недогруз '+fmtr(Qpass-Qneed,2)+' т')+'</b></div>';
+    }
+    if(okL!=null){
+      h+='<div class="crKv"><span>Вылет в паспортном диапазоне</span><b class="'+
+         (okL?'ok':'bad')+'">'+(okL?'да':'НЕТ')+'</b></div>';
+    }
+    if(okH!=null){
+      h+='<div class="crKv"><span>Высота подъёма</span><b class="'+
+         (okH?'ok':'bad')+'">'+fmtr(Hmax,1)+' м '+
+         (okH?'≥':'<')+' '+fmtr(Hneed,1)+' м</b></div>';
+    }
+  }
+
+  if(Rwork!=null||Rbuild!=null){
+    h+='<div class="crSect">ОПАСНЫЕ ЗОНЫ · п. Г.1, табл. Г.1</div>';
+    if(SflyWork!=null)
+      h+='<div class="crKv"><span>Отлёт при падении с '+fmtr(Hfall,1)+' м</span><b>'+
+         fmtr(SflyWork,2)+' м</b></div>';
+    if(Rwork!=null)
+      h+='<div class="crKv"><span>Зона работы крана от оси</span><b class="crBig">'+
+         fmtr(Rwork,1)+' м</b></div>';
+    if(SflyBuild!=null)
+      h+='<div class="crKv"><span>Отлёт от здания '+fmtr(Hbuild,1)+' м</span><b>'+
+         fmtr(SflyBuild,2)+' м</b></div>';
+    if(Rbuild!=null)
+      h+='<div class="crKv"><span>Зона у здания от стены</span><b class="crBig">'+
+         fmtr(Rbuild,1)+' м</b></div>';
+  }
+
+  if(zone){
+    h+='<div class="crSect">ЭЛЕКТРОБЕЗОПАСНОСТЬ · табл. Г.2</div>';
+    h+='<div class="crKv"><span>Напряжение</span><b>'+zone.n+'</b></div>';
+    h+='<div class="crKv"><span>До людей и инструмента</span><b>'+
+       fmtr(zone.man,1)+' м</b></div>';
+    h+='<div class="crKv"><span>До машин и грузов</span><b class="crBig">'+
+       fmtr(zone.mach,1)+' м</b></div>';
+  }
+
+  if(warns.length){
+    h+='<div class="crSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="crV bad">'+w+'</div>'; });
+  }
+
+  const bad=(okQ===false)||(okL===false)||(okH===false);
+  if(Qpass!=null){
+    h+='<div class="crV '+(bad?'bad':'ok')+'">'+
+       (bad?'КРАН НЕ ОБЕСПЕЧИВАЕТ ТРЕБУЕМЫЕ ПАРАМЕТРЫ — см. замечания'
+           :'Кран обеспечивает требуемые параметры')+'</div>';
+  }
+
+  h+='<button class="crCopy" id="crCopy">Скопировать расчёт в ППР</button>';
+  out.innerHTML=h;
+  LAST={Lwork:Lwork, Qneed:Qneed, Hneed:Hneed, Lmax:Lmax, QatLmax:QatLmax,
+        Lmin:Lmin, QatLmin:QatLmin, Hmax:Hmax, Lgab:Lgab, Hfall:Hfall,
+        Hbuild:Hbuild, Qpass:Qpass, okQ:okQ, okL:okL, okH:okH,
+        Rwork:Rwork, SflyWork:SflyWork, Rbuild:Rbuild, SflyBuild:SflyBuild,
+        zone:zone, steps:steps, warns:warns, bad:bad};
+  const cp=document.getElementById('crCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ПАРАМЕТРОВ КРАНА И ГРАНИЦ ОПАСНЫХ ЗОН');
+  P.push('');
+  P.push('НОРМАТИВЫ');
+  P.push('  1. СП 49.13330.2010 «Безопасность труда в строительстве.');
+  P.push('     Часть 1. Общие требования» (актуализированная редакция');
+  P.push('     СНиП 12-03-2001). Утв. приказом Минрегиона России');
+  P.push('     от 30.12.2010, введён 24.12.2010. Действует, в перечне');
+  P.push('     по 384-ФЗ. Использовано приложение Г: п. Г.1 и табл. Г.1');
+  P.push('     (опасные зоны при перемещении грузов краном и у здания),');
+  P.push('     п. Г.2 и табл. Г.2 (электробезопасность), п. Г.4');
+  P.push('     (движущиеся части — 5 м).');
+  P.push('     ВНИМАНИЕ: СП 49.13330.2017 НЕ СУЩЕСТВУЕТ, есть только 2010.');
+  P.push('  2. Приказ Минтруда России от 28.10.2020 № 753н «Правила');
+  P.push('     по охране труда при погрузочно-разгрузочных работах');
+  P.push('     и размещении грузов», ред. от 29.04.2025. Действует.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  if(L.Lwork>0) P.push('  Требуемый вылет: '+f(L.Lwork,2)+' м');
+  if(L.Qneed>0) P.push('  Требуемая масса груза: '+f(L.Qneed,2)+' т');
+  if(L.Hneed>0) P.push('  Требуемая высота подъёма: '+f(L.Hneed,2)+' м');
+  if(L.Lmin>0) P.push('  Паспорт: вылет '+f(L.Lmin,1)+' м — Q '+f(L.QatLmin,2)+' т');
+  if(L.Lmax>0) P.push('  Паспорт: вылет '+f(L.Lmax,1)+' м — Q '+f(L.QatLmax,2)+' т');
+  if(L.Hmax>0) P.push('  Паспорт: высота подъёма '+f(L.Hmax,2)+' м');
+  P.push('  Наибольший габарит груза: '+f(L.Lgab,2)+' м');
+  if(L.Hfall>0) P.push('  Высота возможного падения груза: '+f(L.Hfall,1)+' м');
+  if(L.Hbuild>0) P.push('  Высота здания: '+f(L.Hbuild,1)+' м');
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  if(L.Qpass!=null){
+    P.push('  Паспортная грузоподъёмность на вылете '+f(L.Lwork,2)+' м: '+
+           f(L.Qpass,2)+' т.');
+    if(L.okQ!=null) P.push('  Проверка по массе: '+
+      (L.okQ?'проходит':'НЕ ПРОХОДИТ'));
+    if(L.okH!=null) P.push('  Проверка по высоте: '+
+      (L.okH?'проходит':'НЕ ПРОХОДИТ'));
+  }
+  if(L.Rwork!=null) P.push('  Граница опасной зоны работы крана: '+
+    f(L.Rwork,2)+' м от оси.');
+  if(L.Rbuild!=null) P.push('  Граница опасной зоны у здания: '+
+    f(L.Rbuild,2)+' м от стены.');
+  if(L.zone) P.push('  Зона у ЛЭП '+L.zone.n+': до машин '+f(L.zone.mach,1)+' м.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: '+(L.bad
+    ? 'кран не обеспечивает требуемые параметры — требуется замена крана '+
+      'или пересмотр технологии.'
+    : 'параметры крана достаточны'+
+      (L.Rwork!=null?'; опасная зона '+f(L.Rwork,1)+' м от оси':'' )+
+      (L.Rbuild!=null?', у здания '+f(L.Rbuild,1)+' м от стены':'')+'.'));
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Расстояния отлёта — норматив (табл. Г.1), для промежуточных');
+  P.push('  высот применена линейная интерполяция, как допускает');
+  P.push('  примечание к таблице.');
+  P.push('  Грузовая характеристика крана НЕ нормируется — берётся из');
+  P.push('  паспорта. Линейная интерполяция между двумя паспортными');
+  P.push('  точками — упрощение: реальная характеристика криволинейна.');
+  P.push('  Перед работой сверьте Q с грузовыми характеристиками крана.');
+  P.push('  Нормативы проверены 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('crCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      lwork:el('crLwork').value, qneed:el('crQneed').value,
+      hneed:el('crHneed').value, lmax:el('crLmax').value,
+      qatlmax:el('crQatLmax').value, lmin:el('crLmin').value,
+      qatlmin:el('crQatLmin').value, hmax:el('crHmax').value,
+      lgab:el('crLgab').value, hfall:el('crHfall').value,
+      hbuild:el('crHbuild').value, volt:el('crVolt').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.crane.open=openPan;
+window.TOOLS.crane.close=closePan;
+
+if(el('crclose')) el('crclose').addEventListener('click',closePan);
+if(el('crGo')) el('crGo').addEventListener('click',calc);
+if(el('crClear')) el('crClear').addEventListener('click',()=>{
+  ['crLwork','crQneed','crHneed','crLmax','crQatLmax','crLmin','crQatLmin',
+   'crHmax','crLgab','crHfall','crHbuild'].forEach(id=>{
+    if(el(id)) el(id).value='';
+  });
+  if(el('crOut')) el('crOut').innerHTML='';
+  save();
+});
+if(el('crVolt')) el('crVolt').addEventListener('change',()=>{ save(); calc(); });
+['crLwork','crQneed','crHneed','crLmax','crQatLmax','crLmin','crQatLmin',
+ 'crHmax','crLgab','crHfall','crHbuild'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('crLwork',d.lwork); set('crQneed',d.qneed); set('crHneed',d.hneed);
+    set('crLmax',d.lmax); set('crQatLmax',d.qatlmax);
+    set('crLmin',d.lmin); set('crQatLmin',d.qatlmin);
+    set('crHmax',d.hmax); set('crLgab',d.lgab);
+    set('crHfall',d.hfall); set('crHbuild',d.hbuild);
+    set('crVolt',d.volt);
   }catch(e){}
 })();
 
