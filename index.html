@@ -1123,6 +1123,45 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #ndpanel .ndCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#hrpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#hrpanel.show{display:block}
+#hrclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#hrclose:hover{color:var(--tx)}
+#hrpanel .hrrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#hrpanel .hrrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#hrpanel .hrrow input,#hrpanel .hrrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#hrpanel .hrrow input:focus,#hrpanel .hrrow select:focus{border-color:var(--acc)}
+#hrpanel .hrrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:34px}
+#hrpanel .go{display:flex;gap:6px;margin-top:10px}
+#hrpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#hrpanel .go button:hover{border-color:var(--acc)}
+#hrpanel .hrChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#hrpanel .hrChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#hrpanel .hrChip b{color:var(--tx);font-weight:700}
+#hrpanel .hrKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#hrpanel .hrKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#hrpanel .hrKv b.hrBig{font-size:14px;color:#9fd0ff}
+#hrpanel .hrSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#hrpanel .hrV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#hrpanel .hrV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#hrpanel .hrV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#hrpanel .hrCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#hrpanel .hrCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1227,7 +1266,156 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="formwork"><span class="tmi-ic">🧱</span>Опалубка и цикл этажа</div>
     <div class="tmi" data-tool="rebar"><span class="tmi-ic">🔗</span>Проверка армирования</div>
     <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
+    <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
   </div>
+</div>
+
+<!-- численность работающих и бытовые помещения -->
+<div id="hrpanel">
+  <div class="chead"><span>ЧИСЛЕННОСТЬ И БЫТОВЫЕ ПОМЕЩЕНИЯ</span><span id="hrclose">✕</span></div>
+
+  <div class="sect">ИСХОДНЫЕ ДАННЫЕ</div>
+  <div class="hrrow">
+    <label>Рабочих в max смену</label>
+    <input id="hrWorkers" type="number" step="1" min="0" placeholder="например 120"><span class="u">чел.</span>
+  </div>
+  <div class="hrrow">
+    <label>Сменность</label>
+    <input id="hrShifts" type="number" step="0.5" min="1" max="3" value="1"><span class="u">см.</span>
+  </div>
+  <div class="hrrow">
+    <label>Тип объекта</label>
+    <select id="hrKind">
+      <option value="civil" selected>Непроизводственный — жильё, соцкультбыт</option>
+      <option value="prod">Производственный</option>
+    </select>
+  </div>
+  <div class="hrrow">
+    <label>Группа процессов (СП 44, табл. 2)</label>
+    <select id="hrGroup">
+      <option value="1a">1а — загрязнение только рук</option>
+      <option value="1b">1б — тела и спецодежды</option>
+      <option value="1v">1в — удаляемое спецсредствами</option>
+      <option value="2a">2а — избыток конвекционной теплоты</option>
+      <option value="2b">2б — избыток лучистой теплоты</option>
+      <option value="2v">2в — воздействие влаги</option>
+      <option value="2g" selected>2г — до 10 °C, работы на открытом воздухе</option>
+      <option value="3a">3а — вещества 1–2 класса, только рук</option>
+      <option value="3b">3б — вещества 1–2 класса, тела и спецодежды</option>
+    </select>
+  </div>
+
+  <div class="sect">ПАРАМЕТРЫ РАСЧЁТА</div>
+  <div class="hrrow">
+    <label>Полезная площадь блока</label>
+    <input id="hrBlock" type="number" step="0.5" min="0" value="18"><span class="u">м²</span>
+  </div>
+  <div class="hrrow">
+    <label>Доля женщин</label>
+    <input id="hrFemale" type="number" step="1" min="0" max="100" value="30"><span class="u">%</span>
+  </div>
+  <div class="hrrow">
+    <label>Пользуются душевой</label>
+    <input id="hrDush" type="number" step="5" min="0" max="100" value="80"><span class="u">%</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="hrGo">Рассчитать</button>
+    <button type="button" id="hrClear">Очистить</button>
+  </div>
+
+  <div id="hrOut"></div>
+
+  <details class="bhelp hrhelp">
+    <summary>Формулы и нормативы</summary>
+    <div class="bh">
+      <i>ДВА НОРМАТИВА, И ЭТО ВАЖНО</i>
+      1. МДС 12-46.2008 — методические
+      рекомендации по разработке ПОС, ПОД, ППР.
+      Именно по ним считают ВРЕМЕННЫЕ здания
+      стройплощадки.
+      Статус: НЕ нормативный правовой акт,
+      РЕКОМЕНДАТЕЛЬНЫЙ характер, применяется
+      в части, не противоречащей законодательству
+      о градостроительной деятельности (письмо
+      Минстроя России от 26.11.2025 № 33301-ог/08).
+
+      2. СП 44.13330.2011 «Административные
+      и бытовые здания» — актуализированная
+      редакция СНиП 2.09.04-87. Утв. приказом
+      Минрегиона РФ от 27.12.2010 № 782, введён
+      20.05.2011, ред. от 07.12.2021 (Изм. № 4,
+      приказ Минстроя № 905/пр). Действует,
+      в перечне по 384-ФЗ (приказ Росстандарта
+      от 02.04.2020 № 687), применение
+      добровольное.
+
+      ОГОВОРКА: СП 44 нормирует ПОСТОЯННЫЕ
+      здания. Для вагончиков на площадке он
+      применяется ПО АНАЛОГИИ — других
+      действующих удельных показателей нет.
+
+      <i>СТРУКТУРА ЧИСЛЕННОСТИ · п. 4.14.1 МДС</i>
+      Производственные объекты:
+        рабочие 83,9 %, ИТР 11 %, служащие 3,6 %,
+        МОП и охрана 1,5 %.
+      Непроизводственные (жильё, соцкультбыт):
+        рабочие 84,5 %, ИТР 11 %, служащие 3,2 %,
+        МОП и охрана 1,3 %.
+      Общая численность:
+        N = N_рабочих / доля_рабочих
+
+      <i>ПЛОЩАДИ · п. 4.14.4 МДС</i>
+      Гардеробная  S = N · 0,7   (N — рабочих
+                   в двух сменах)
+      Душевая     S = N · 0,54  (N — смена,
+                   пользующихся душевой, 80 %)
+      Умывальная  S = N · 0,2   (N — работающих
+                   в смену)
+      Сушилка     S = N · 0,2   (N — рабочих
+                   в смену)
+      Обогрев     S = N · 0,1   (N — рабочих
+                   в смену)
+      Туалет      S = (0,7·N·0,1)·0,7 +
+                      (1,4·N·0,1)·0,3
+                  где 0,7 и 1,4 — площади для мужчин
+                  и женщин, 0,7 и 0,3 — их доля
+      Администрат. S = N · 4     (N — ИТР +
+                   служащие + МОП в смену)
+
+      <i>ДУШЕВЫЕ И УМЫВАЛЬНИКИ · табл. 2 СП 44</i>
+      Расчётное число человек на одну сетку
+      и на один кран:
+        1а 25/7 · 1б 15/10 · 1в 5/20
+        2а 7/20 · 2б 3/20 · 2в 5/20 · 2г 5/20
+        3а 7/10 · 3б 3/10
+      Для стройки обычно группа 2г — работы
+      на открытом воздухе при температуре
+      до 10 °C.
+
+      <i>УНИТАЗЫ И УМЫВАЛЬНИКИ · табл. 3 СП 44</i>
+      Унитазы в производственных зданиях:
+        м 18 чел/прибор, ж 12.
+      Умывальники в тамбурах уборных:
+        м 72, ж 48.
+      Преддушевые: 0,7 м² на кабину.
+      Тамбуры при уборных: 0,4 м².
+
+      <i>МЕДПУНКТ · п. 5.27, 5.28 СП 44</i>
+      До 50 чел. — не требуется.
+      50…150 — медпункт 12 м².
+      151…300 — медпункт 18 м².
+      Свыше 300 — фельдшерский здравпункт.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Расчёт численности «от стоимости СМР
+      и выработки» (п. 4.14.1 МДС) — не сделан,
+      потому что выработка задаётся по виду работ
+      и региону и берётся из сметы. Здесь
+      численность задаётся напрямую — это то,
+      что реально известно заму по строительству.
+    </div>
+  </details>
 </div>
 
 <!-- нормативная продолжительность строительства -->
@@ -3288,7 +3476,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 12:54';
+const BOARD_VER='2026-11-29 13:09';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -14030,6 +14218,453 @@ if(el('ndClear')) el('ndClear').addEventListener('click',()=>{
     set('ndDesert',d.desert); set('ndMount',d.mount);
     set('ndLMK',d.lmk); set('ndBlock',d.block); set('ndShift',d.shift);
     set('ndContract',d.contract);
+  }catch(e){}
+})();
+
+})();
+
+</script>
+
+<script>
+/* ============ ЧИСЛЕННОСТЬ РАБОТАЮЩИХ И БЫТОВЫЕ ПОМЕЩЕНИЯ ============
+
+   ДВА РАЗНЫХ НОРМАТИВА, и это главное, что надо понимать:
+
+   1. МДС 12-46.2008 — «Методические рекомендации по разработке и оформлению
+      проекта организации строительства, проекта организации работ по сносу
+      (демонтажу), проекта производства работ».
+      Именно по нему считают ВРЕМЕННЫЕ здания стройплощадки.
+      СТАТУС (проверено 29.11.2026): НЕ является нормативным правовым актом,
+      носит РЕКОМЕНДАТЕЛЬНЫЙ характер и может применяться в части,
+      не противоречащей законодательству о градостроительной деятельности —
+      прямая формулировка письма Минстроя России от 26.11.2025 № 33301-ог/08.
+
+   2. СП 44.13330.2011 «Административные и бытовые здания» —
+      актуализированная редакция СНиП 2.09.04-87.
+      Утв. приказом Минрегиона РФ от 27.12.2010 № 782, введён 20.05.2011,
+      ред. от 07.12.2021 (Изменение № 4, приказ Минстроя № 905/пр).
+      Действует, включён в перечень по 384-ФЗ (приказ Росстандарта
+      от 02.04.2020 № 687). Применение добровольное.
+      НО: он про ПОСТОЯННЫЕ административно-бытовые здания, а не про
+      вагончики на площадке. Его таблицы 2 и 3 — единственные действующие
+      удельные показатели по числу душевых сеток, кранов и площадям,
+      поэтому их применяют и для площадки, но это применение ПО АНАЛОГИИ,
+      и в отчёте это сказано прямо.
+
+   ЧТО СЧИТАЕТСЯ ЗДЕСЬ:
+     - общая численность работающих через процентное соотношение
+       (МДС п. 4.14.1);
+     - площади временных зданий (МДС п. 4.14.4);
+     - число инвентарных блоков по их полезной площади;
+     - контроль по СП 44.13330.2011: душевые сетки, умывальники,
+       унитазы (табл. 2 и 3), медпункт (п. 5.27, 5.28).
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('hrpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.headcount={panel:pan, name:'Численность и бытовые помещения'};
+
+const KEY='board.headcount.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+const ceil=v=>Math.ceil(v-1e-9);
+
+/* ---- п. 4.14.1 МДС 12-46.2008: структура численности, % ---- */
+const STRUCT={
+  prod: {work:83.9, itr:11.0, emp:3.6, mop:1.5,
+         n:'объекты производственного назначения'},
+  civil:{work:84.5, itr:11.0, emp:3.2, mop:1.3,
+         n:'объекты непроизводственного назначения (жильё, соцкультбыт)'}
+};
+
+/* ---- СП 44.13330.2011, табл. 2: расчётное число человек
+        на одну душевую сетку и на один кран умывальника ---- */
+const GROUPS={
+  '1a':{sh:25, tap:7,  n:'1а — загрязнение только рук'},
+  '1b':{sh:15, tap:10, n:'1б — загрязнение тела и спецодежды'},
+  '1v':{sh:5,  tap:20, n:'1в — загрязнение, удаляемое спецсредствами'},
+  '2a':{sh:7,  tap:20, n:'2а — избыток явной конвекционной теплоты'},
+  '2b':{sh:3,  tap:20, n:'2б — избыток явной лучистой теплоты'},
+  '2v':{sh:5,  tap:20, n:'2в — воздействие влаги, намокание спецодежды'},
+  '2g':{sh:5,  tap:20, n:'2г — температура до 10 °C, работы на открытом воздухе'},
+  '3a':{sh:7,  tap:10, n:'3а — загрязнение веществами 1–2 класса, только рук'},
+  '3b':{sh:3,  tap:10, n:'3б — загрязнение веществами 1–2 класса, тела и спецодежды'}
+};
+
+/* ---- СП 44.13330.2011, табл. 3: площади и оборудование ---- */
+const UNI_PROD=18;     /* унитазов: производственные здания, м/ж 18/12 */
+const UNI_PROD_F=12;
+const WASH_PROD=72;    /* умывальники в тамбурах, производственные 72/48 */
+const WASH_PROD_F=48;
+
+function calc(){
+  const out=el('hrOut');
+  LAST=null;
+
+  /* Пустое поле — берём значение по умолчанию. Явный ноль или минус —
+     это ошибка ввода, подменять её умолчанием нельзя: пользователь
+     ввёл 0 и должен увидеть, что так считать нечего. */
+  const val=(id,def)=>{
+    const raw=el(id).value;
+    if(raw===''||raw==null) return def;
+    return num(raw);
+  };
+  const Nw=num(el('hrWorkers').value);        /* рабочих в max смену */
+  const kShift=val('hrShifts',1);
+  const kind=el('hrKind').value;
+  const grp=el('hrGroup').value;
+  const areaBlock=val('hrBlock',18);
+  const female=num(el('hrFemale').value);      /* доля женщин, % */
+  const shareDush=val('hrDush',80);            /* % пользующихся душевой */
+
+  if(!Nw||Nw<=0){
+    out.innerHTML='<div class="hrV bad">Укажите численность рабочих в наиболее многочисленную смену.</div>';
+    return;
+  }
+  if(areaBlock<=0){
+    out.innerHTML='<div class="hrV bad">Полезная площадь инвентарного блока должна быть больше нуля.</div>';
+    return;
+  }
+  if(kShift<1){
+    out.innerHTML='<div class="hrV bad">Сменность не может быть меньше одной.</div>';
+    return;
+  }
+  if(shareDush<0||shareDush>100){
+    out.innerHTML='<div class="hrV bad">Доля пользующихся душевой должна быть от 0 до 100 %.</div>';
+    return;
+  }
+
+  const S=STRUCT[kind];
+  const G=GROUPS[grp];
+  const warns=[];
+  const steps=[];
+
+  /* ---------- 1. Численность ---------- */
+  /* Списочная численность рабочих: смена × сменность.
+     Дальше категории считаются от общей численности, а общая берётся
+     как СУММА категорий, иначе округление по частям даёт сумму,
+     не равную целому (120 + 16 + 5 + 2 = 143, а 120/0,845 = 142). */
+  const shareWork=S.work/100;
+  const NworkTotal=Math.round(Nw*kShift);
+  const NtotalRaw=NworkTotal/shareWork;
+  const Nitr=Math.round(NtotalRaw*S.itr/100);
+  const Nemp=Math.round(NtotalRaw*S.emp/100);
+  const Nmop=Math.round(NtotalRaw*S.mop/100);
+  const Nadmin=Nitr+Nemp+Nmop;
+  const Ntotal=NworkTotal+Nitr+Nemp+Nmop;
+  const shareFact=Ntotal>0?NworkTotal/Ntotal*100:0;
+
+  /* в смену: рабочих Nw, административная часть — пропорционально */
+  const NadminShift=Math.round(Nadmin*(Nw/NworkTotal||0));
+
+  steps.push('Структура численности по п. 4.14.1 МДС 12-46.2008 для '+
+    S.n+': рабочие '+fmtr(S.work,1)+' %, ИТР '+fmtr(S.itr,1)+
+    ' %, служащие '+fmtr(S.emp,1)+' %, МОП и охрана '+fmtr(S.mop,1)+' %.');
+  steps.push('Списочная численность рабочих: '+Nw+' · '+fmtr(kShift,1)+
+    ' = '+NworkTotal+' чел.');
+  steps.push('Общая численность по доле рабочих: '+NworkTotal+' / '+
+    fmtr(shareWork,4)+' = '+fmtr(NtotalRaw,1)+' чел.');
+  steps.push('В том числе: ИТР '+fmtr(NtotalRaw*S.itr/100,2)+' ≈ '+Nitr+
+    ', служащие '+fmtr(NtotalRaw*S.emp/100,2)+' ≈ '+Nemp+
+    ', МОП и охрана '+fmtr(NtotalRaw*S.mop/100,2)+' ≈ '+Nmop+' чел.');
+  steps.push('Итого общая численность: '+NworkTotal+' + '+Nitr+' + '+Nemp+
+    ' + '+Nmop+' = '+Ntotal+' чел. Фактическая доля рабочих '+
+    fmtr(shareFact,2)+' % против нормативных '+fmtr(S.work,1)+
+    ' % — расхождение от округления.');
+
+  if(Nw>NworkTotal){
+    warns.push('Рабочих в смену ('+Nw+') больше, чем расчётное число рабочих '+
+      'всего ('+NworkTotal+'). Это возможно только при сменности больше 1 — '+
+      'проверьте коэффициент сменности.');
+  }
+
+  /* ---------- 2. Площади по МДС п. 4.14.4 ---------- */
+  const Sgard=NworkTotal*0.7;                 /* гардеробная: рабочих в 2 сменах */
+  const Sdush=Nw*(shareDush/100)*0.54;        /* душевая: 80 % смены */
+  const Swash=Ntotal*0.2;                     /* умывальная: работающих в смену */
+  const Sdry=Nw*0.2;                          /* сушилка */
+  const Swarm=Nw*0.1;                         /* помещение для обогрева */
+  const Stoilet=(0.7*Nw*0.1)*0.7+(1.4*Nw*0.1)*0.3;  /* туалет */
+  const Sadmin=NadminShift*4;                 /* административные: ИТР+служ+МОП */
+
+  const total=Sgard+Sdush+Swash+Sdry+Swarm+Stoilet+Sadmin;
+
+  steps.push('Площади по п. 4.14.4 МДС 12-46.2008:');
+  steps.push('  гардеробная S = N·0,7 = '+NworkTotal+'·0,7 = '+fmtr(Sgard,2)+' м² '+
+    '(N — рабочих в двух сменах)');
+  steps.push('  душевая S = N·0,8·0,54 = '+Nw+'·'+fmtr(shareDush/100,2)+
+    '·0,54 = '+fmtr(Sdush,2)+' м² (N — смена, пользующихся душевой '+fmtr(shareDush,0)+' %)');
+  steps.push('  умывальная S = N·0,2 = '+Ntotal+'·0,2 = '+fmtr(Swash,2)+' м²');
+  steps.push('  сушилка S = N·0,2 = '+Nw+'·0,2 = '+fmtr(Sdry,2)+' м²');
+  steps.push('  помещение для обогрева S = N·0,1 = '+Nw+'·0,1 = '+fmtr(Swarm,2)+' м²');
+  steps.push('  туалет S = (0,7·N·0,1)·0,7 + (1,4·N·0,1)·0,3 = '+fmtr(Stoilet,2)+' м²');
+  steps.push('  административные S = N·4 = '+NadminShift+'·4 = '+fmtr(Sadmin,2)+' м²');
+
+  /* ---------- 3. Число инвентарных блоков ---------- */
+  const blocks=[
+    {n:'Гардеробная',          s:Sgard,   e:'гардеробный блок'},
+    {n:'Душевая',              s:Sdush,   e:'душевой блок'},
+    {n:'Умывальная',           s:Swash,   e:'умывальный блок'},
+    {n:'Сушилка',              s:Sdry,    e:'сушильный блок'},
+    {n:'Помещение для обогрева',s:Swarm,  e:'блок обогрева'},
+    {n:'Туалет',               s:Stoilet, e:'туалетный блок'},
+    {n:'Административное',     s:Sadmin,  e:'контора'}
+  ];
+  blocks.forEach(b=>{ b.c=ceil(b.s/areaBlock); b.real=b.c*areaBlock; });
+
+  /* ---------- 4. Контроль по СП 44.13330.2011 ---------- */
+  const nDush=ceil(Nw*(shareDush/100)/G.sh);
+  const nTap=ceil(Nw/G.tap);
+
+  /* унитазы: производственные 18/12 по полу */
+  const fShare=female/100;
+  const nUniM=ceil(Nw*(1-fShare)/UNI_PROD);
+  const nUniF=ceil(Nw*fShare/UNI_PROD_F);
+  const nWashM=ceil(Nw*(1-fShare)/WASH_PROD);
+  const nWashF=ceil(Nw*fShare/WASH_PROD_F);
+
+  steps.push('Контроль по СП 44.13330.2011 (применение по аналогии):');
+  steps.push('  душевые сетки: '+Nw+'·'+fmtr(shareDush/100,2)+' / '+G.sh+
+    ' = '+fmtr(Nw*(shareDush/100)/G.sh,2)+' → '+nDush+' шт. (табл. 2, группа '+grp+')');
+  steps.push('  краны умывальников: '+Nw+' / '+G.tap+' = '+
+    fmtr(Nw/G.tap,2)+' → '+nTap+' шт.');
+  steps.push('  унитазы: муж. '+nUniM+' (18 чел/прибор), жен. '+nUniF+
+    ' (12 чел/прибор) — табл. 3');
+
+  if(nDush*G.sh<Nw*(shareDush/100)){
+    warns.push('Душевых сеток не хватает.');
+  }
+
+  /* ---------- 5. Медпункт, СП 44 п. 5.27, 5.28 ---------- */
+  let med=null, medN='';
+  if(Ntotal<50){
+    medN='не требуется — списочная численность менее 50 чел. (п. 5.27)';
+  }else if(Ntotal<=150){
+    med=12; medN='медицинский пункт 12 м² (п. 5.27)';
+  }else if(Ntotal<=300){
+    med=18; medN='медицинский пункт 18 м² (п. 5.27)';
+  }else{
+    medN='фельдшерский здравпункт (п. 5.28) — состав и площадь по табл. 4 СП 44';
+    warns.push('Списочная численность '+Ntotal+' чел. больше 300. По п. 5.28 '+
+      'СП 44.13330.2011 требуется ФЕЛЬДШЕРСКИЙ ЗДРАВПУНКТ, а не медпункт. '+
+      'Площади — по табл. 4: вестибюльно-ожидальная с раздевалкой и '+
+      'регистратурой 18 м², комната временного пребывания и т.д.');
+  }
+
+  /* ---------- вывод ---------- */
+  let h='';
+  h+='<div class="hrChips">';
+  h+='<span class="hrChip">Всего <b>'+Ntotal+' чел.</b></span>';
+  h+='<span class="hrChip">В смену <b>'+Nw+' раб.</b></span>';
+  h+='<span class="hrChip">Площадь <b>'+fmtr(total,1)+' м²</b></span>';
+  h+='</div>';
+
+  h+='<div class="hrSect">ЧИСЛЕННОСТЬ</div>';
+  h+='<div class="hrKv"><span>Рабочих в max смену</span><b>'+Nw+' чел.</b></div>';
+  h+='<div class="hrKv"><span>Всего работающих</span><b class="hrBig">'+Ntotal+' чел.</b></div>';
+  h+='<div class="hrKv"><span>Рабочие</span><b>'+NworkTotal+'</b></div>';
+  h+='<div class="hrKv"><span>ИТР</span><b>'+Nitr+'</b></div>';
+  h+='<div class="hrKv"><span>Служащие</span><b>'+Nemp+'</b></div>';
+  h+='<div class="hrKv"><span>МОП и охрана</span><b>'+Nmop+'</b></div>';
+  h+='<div class="hrKv"><span>Администрация в смену</span><b>'+NadminShift+' чел.</b></div>';
+
+  h+='<div class="hrSect">ПЛОЩАДИ ВРЕМЕННЫХ ЗДАНИЙ · МДС 12-46.2008 п. 4.14.4</div>';
+  blocks.forEach(b=>{
+    h+='<div class="hrKv"><span>'+b.n+'</span><b>'+fmtr(b.s,1)+' м² · '+
+       b.c+' блок(ов) по '+fmtr(areaBlock,1)+' м²</b></div>';
+  });
+  h+='<div class="hrKv"><span>Итого требуемая площадь</span><b class="hrBig">'+
+     fmtr(total,1)+' м²</b></div>';
+  const nBlocksAll=blocks.reduce((a,b)=>a+b.c,0);
+  h+='<div class="hrKv"><span>Блоков всего</span><b>'+nBlocksAll+' шт.</b></div>';
+  h+='<div class="hrKv"><span>Полезная площадь комплекта</span><b>'+
+     fmtr(nBlocksAll*areaBlock,1)+' м²</b></div>';
+
+  h+='<div class="hrSect">КОНТРОЛЬ ПО СП 44.13330.2011</div>';
+  h+='<div class="hrKv"><span>Душевые сетки</span><b>'+nDush+' шт.</b></div>';
+  h+='<div class="hrKv"><span>Краны умывальников</span><b>'+nTap+' шт.</b></div>';
+  h+='<div class="hrKv"><span>Унитазы (муж./жен.)</span><b>'+nUniM+' / '+nUniF+' шт.</b></div>';
+  h+='<div class="hrKv"><span>Умывальники в тамбурах</span><b>'+
+     (nWashM+nWashF)+' шт.</b></div>';
+  h+='<div class="hrKv"><span>Медпункт</span><b>'+medN+'</b></div>';
+
+  if(warns.length){
+    h+='<div class="hrSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="hrV bad">'+w+'</div>'; });
+  }
+
+  h+='<button class="hrCopy" id="hrCopy">Скопировать расчёт в ПОС</button>';
+  out.innerHTML=h;
+  LAST={Nw:Nw, kShift:kShift, kind:kind, grp:grp, areaBlock:areaBlock,
+        female:female, shareDush:shareDush, S:S, G:G,
+        Ntotal:Ntotal, NworkTotal:NworkTotal, Nitr:Nitr, Nemp:Nemp, Nmop:Nmop,
+        Nadmin:Nadmin, NadminShift:NadminShift,
+        Sgard:Sgard, Sdush:Sdush, Swash:Swash, Sdry:Sdry, Swarm:Swarm,
+        Stoilet:Stoilet, Sadmin:Sadmin, total:total, blocks:blocks,
+        nBlocksAll:nBlocksAll, nDush:nDush, nTap:nTap,
+        nUniM:nUniM, nUniF:nUniF, nWashM:nWashM, nWashF:nWashF,
+        med:med, medN:medN, steps:steps, warns:warns};
+  const cp=document.getElementById('hrCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ЧИСЛЕННОСТИ РАБОТАЮЩИХ И БЫТОВЫХ ПОМЕЩЕНИЙ');
+  P.push('');
+  P.push('НОРМАТИВЫ');
+  P.push('  1. МДС 12-46.2008 «Методические рекомендации по разработке');
+  P.push('     и оформлению проекта организации строительства, проекта');
+  P.push('     организации работ по сносу (демонтажу), проекта');
+  P.push('     производства работ».');
+  P.push('     Статус: НЕ является нормативным правовым актом, носит');
+  P.push('     РЕКОМЕНДАТЕЛЬНЫЙ характер и может применяться в части,');
+  P.push('     не противоречащей законодательству о градостроительной');
+  P.push('     деятельности (письмо Минстроя России от 26.11.2025');
+  P.push('     № 33301-ог/08).');
+  P.push('  2. СП 44.13330.2011 «Административные и бытовые здания».');
+  P.push('     Утв. приказом Минрегиона РФ от 27.12.2010 № 782, введён');
+  P.push('     20.05.2011, ред. от 07.12.2021 (Изменение № 4, приказ');
+  P.push('     Минстроя № 905/пр). Действует, в перечне по 384-ФЗ');
+  P.push('     (приказ Росстандарта от 02.04.2020 № 687), применение');
+  P.push('     добровольное.');
+  P.push('');
+  P.push('  ОГОВОРКА: СП 44.13330.2011 нормирует ПОСТОЯННЫЕ');
+  P.push('  административно-бытовые здания. Для временных зданий');
+  P.push('  стройплощадки он применяется ПО АНАЛОГИИ — других');
+  P.push('  действующих удельных показателей по числу душевых сеток');
+  P.push('  и кранов нет.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Рабочих в наиболее многочисленную смену: '+L.Nw+' чел.');
+  P.push('  Сменность: '+f(L.kShift,1));
+  P.push('  Тип объекта: '+L.S.n);
+  P.push('  Группа производственных процессов: '+L.G.n);
+  P.push('  Полезная площадь инвентарного блока: '+f(L.areaBlock,1)+' м²');
+  P.push('  Доля женщин: '+f(L.female,0)+' %');
+  P.push('  Пользующихся душевой: '+f(L.shareDush,0)+' %');
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Всего работающих: '+L.Ntotal+' чел., в том числе');
+  P.push('    рабочие '+L.NworkTotal+', ИТР '+L.Nitr+
+         ', служащие '+L.Nemp+', МОП и охрана '+L.Nmop+'.');
+  P.push('  Требуемая площадь временных зданий: '+f(L.total,1)+' м².');
+  P.push('  Блоков по '+f(L.areaBlock,1)+' м²: '+L.nBlocksAll+' шт.');
+  P.push('  Душевых сеток: '+L.nDush+' шт.; кранов умывальников: '+
+         L.nTap+' шт.');
+  P.push('  Унитазы: муж. '+L.nUniM+', жен. '+L.nUniF+'.');
+  P.push('  Медпункт: '+L.medN+'.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: для '+L.Nw+' рабочих в смену общая численность '+
+         L.Ntotal+' чел., требуется '+f(L.total,1)+' м² временных зданий '+
+         '('+L.nBlocksAll+' блок(ов) по '+f(L.areaBlock,1)+' м²).');
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Структура численности — п. 4.14.1 МДС 12-46.2008.');
+  P.push('  Площади — п. 4.14.4 МДС 12-46.2008.');
+  P.push('  Число душевых сеток и кранов — табл. 2 СП 44.13330.2011.');
+  P.push('  Унитазы и умывальники — табл. 3 СП 44.13330.2011.');
+  P.push('  Медпункт — п. 5.27, 5.28 СП 44.13330.2011.');
+  P.push('  Нормативы проверены 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('hrCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      workers:el('hrWorkers').value, shifts:el('hrShifts').value,
+      kind:el('hrKind').value, group:el('hrGroup').value,
+      block:el('hrBlock').value, female:el('hrFemale').value,
+      dush:el('hrDush').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.headcount.open=openPan;
+window.TOOLS.headcount.close=closePan;
+
+if(el('hrclose')) el('hrclose').addEventListener('click',closePan);
+if(el('hrGo')) el('hrGo').addEventListener('click',calc);
+if(el('hrClear')) el('hrClear').addEventListener('click',()=>{
+  ['hrWorkers','hrShifts','hrBlock','hrFemale','hrDush'].forEach(id=>{
+    if(el(id)) el(id).value='';
+  });
+  if(el('hrOut')) el('hrOut').innerHTML='';
+  save();
+});
+['hrKind','hrGroup'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('change',()=>{ save(); calc(); });
+});
+['hrWorkers','hrShifts','hrBlock','hrFemale','hrDush'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('hrWorkers',d.workers); set('hrShifts',d.shifts);
+    set('hrKind',d.kind); set('hrGroup',d.group);
+    set('hrBlock',d.block); set('hrFemale',d.female); set('hrDush',d.dush);
   }catch(e){}
 })();
 
