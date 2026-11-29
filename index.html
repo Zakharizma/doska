@@ -1329,6 +1329,49 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   font-family:inherit}
 #idpanel .idCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
+
+#dgpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#dgpanel.show{display:block}
+#dgclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#dgclose:hover{color:var(--tx)}
+#dgpanel .dgrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#dgpanel .dgrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#dgpanel .dgrow input{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#dgpanel .dgrow input:focus{border-color:var(--acc)}
+#dgpanel .dgrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:44px}
+#dgpanel .go{display:flex;gap:6px;margin-top:10px}
+#dgpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#dgpanel .go button:hover{border-color:var(--acc)}
+#dgpanel .dgChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#dgpanel .dgChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#dgpanel .dgChip b{color:var(--tx);font-weight:700}
+#dgpanel .dgKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#dgpanel .dgKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#dgpanel .dgKv b.dgBig{font-size:14px;color:#9fd0ff}
+#dgpanel .dgKv b.ok{color:#7fe0a3}
+#dgpanel .dgKv b.bad{color:#ff9a9d}
+#dgpanel .dgKv b.warn{color:#e0a35c}
+#dgpanel .dgSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#dgpanel .dgV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#dgpanel .dgV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#dgpanel .dgV.warn{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#dgpanel .dgV.bad{background:#2a1416;border:1px solid #7a1f24;color:#ff9a9d}
+#dgpanel .dgCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#dgpanel .dgCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1438,7 +1481,114 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
     <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
     <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
+    <div class="tmi" data-tool="delay"><span class="tmi-ic">⏱</span>Отставание от графика</div>
   </div>
+</div>
+
+<!-- отставание от графика -->
+<div id="dgpanel">
+  <div class="chead"><span>ОТСТАВАНИЕ ОТ ГРАФИКА</span><span id="dgclose">✕</span></div>
+
+  <div class="sect">ОБЪЁМ И СРОК</div>
+  <div class="dgrow">
+    <label>Общий объём работ</label>
+    <input id="dgVol" type="number" step="0.01" min="0" placeholder="например 100"><span class="u">млн ₽</span>
+  </div>
+  <div class="dgrow">
+    <label>Выполнено</label>
+    <input id="dgDone" type="number" step="0.1" min="0" max="100" placeholder="например 40"><span class="u">%</span>
+  </div>
+  <div class="dgrow">
+    <label>Плановый срок</label>
+    <input id="dgPlan" type="number" step="1" min="0" placeholder="например 100"><span class="u">дн.</span>
+  </div>
+  <div class="dgrow">
+    <label>Прошло с начала</label>
+    <input id="dgElapsed" type="number" step="1" min="0" placeholder="например 60"><span class="u">дн.</span>
+  </div>
+
+  <div class="sect">РЕСУРСЫ</div>
+  <div class="dgrow">
+    <label>Фактическая численность</label>
+    <input id="dgNfact" type="number" step="1" min="0" placeholder="например 50"><span class="u">чел.</span>
+  </div>
+  <div class="dgrow">
+    <label>Содержание площадки</label>
+    <input id="dgCostDay" type="number" step="1000" min="0" placeholder="аренда, ИТР, охрана"><span class="u">₽/дн</span>
+  </div>
+  <div class="dgrow">
+    <label>Неустойка за просрочку</label>
+    <input id="dgPenDay" type="number" step="1000" min="0" placeholder="из калькулятора неустойки"><span class="u">₽/дн</span>
+  </div>
+  <div class="dgrow">
+    <label>Стоимость человека</label>
+    <input id="dgCostMan" type="number" step="100" min="0" placeholder="с накладными"><span class="u">₽/дн</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="dgGo">Рассчитать</button>
+    <button type="button" id="dgClear">Очистить</button>
+  </div>
+
+  <div id="dgOut"></div>
+
+  <details class="bhelp dghelp">
+    <summary>Формулы и что здесь не норма</summary>
+    <div class="bh">
+      <i>ЭТО НЕ НОРМАТИВНЫЙ РАСЧЁТ</i>
+      Норматива, который говорит «добавьте
+      столько-то людей, чтобы догнать», НЕ
+      СУЩЕСТВУЕТ. Здесь арифметика по вашим
+      фактическим данным.
+
+      Нормативными являются только
+      подставляемые величины:
+      нормативная продолжительность —
+      СНиП 1.04.03-85* (отдельный калькулятор);
+      неустойка — 44-ФЗ ст. 34 ч. 7,
+      214-ФЗ ст. 6 ч. 2 и 2.1 либо договор
+      (отдельный калькулятор).
+
+      <i>ФАКТИЧЕСКИЙ ТЕМП</i>
+      v_факт = V_выполнено / T_прошло
+      в млн ₽ за день.
+
+      <i>ТРЕБУЕМЫЙ ТЕМП</i>
+      v_треб = V_остаток / T_остаток
+      где T_остаток = T_план − T_прошло.
+
+      <i>ОТСТАВАНИЕ</i>
+      V_план_сегодня = V · T_прошло / T_план
+      Отставание = V_план_сегодня − V_факт
+      В днях = Отставание / v_факт
+
+      <i>СКОЛЬКО ЛЮДЕЙ ДОБАВИТЬ</i>
+      k = v_треб / v_факт
+      N_нужно = N_факт · k
+      Добавить = N_нужно − N_факт
+      Это при допущении, что выработка
+      на человека не изменится. На практике
+      она падает: теснота, краны, бытовки.
+
+      <i>ЦЕНА ВОПРОСА</i>
+      Невыполненные работы = Отставание, ₽
+      Содержание = дни просрочки · ₽/день
+      Неустойка = дни просрочки · ₽/день
+      Догоняние = добавочные люди ·
+                  ₽/чел·день · остаток дней
+
+      <i>ЧТО ПРОВЕРИТЬ ПЕРЕД ДОКЛАДОМ</i>
+      1. Есть ли фронт работ для новых людей.
+      2. Хватит ли бытовых помещений
+         (см. калькулятор численности).
+      3. Хватит ли кранов (см. калькулятор крана).
+      4. Не упрётся ли наращивание в технологию:
+         набор прочности, выдержка бетона,
+         последовательность монтажа.
+      5. Согласовано ли изменение сроков
+         с заказчиком ПИСЬМЕННО.
+    </div>
+  </details>
 </div>
 
 <!-- исполнительная документация -->
@@ -4122,7 +4272,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 13:50';
+const BOARD_VER='2026-11-29 13:52';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -16853,6 +17003,386 @@ if(el('idAll')) el('idAll').addEventListener('click',()=>{
   save(); buildUI(); calc();
 });
 buildUI();
+
+})();
+
+</script>
+
+<script>
+/* ============ ОТСТАВАНИЕ ОТ ГРАФИКА И ЦЕНА ВОПРОСА ============
+
+   ЭТО НЕ НОРМАТИВНЫЙ РАСЧЁТ. Здесь нет нормы, которая говорит
+   «сколько людей нужно добавить». Это арифметика по вашим же данным:
+   темп, требуемый темп, разница, стоимость содержания площадки.
+   В отчёте это сказано прямо, чтобы результат не выдавался за норму.
+
+   ЧТО БЕРЁТСЯ ИЗ НОРМАТИВОВ:
+     - Нормативная продолжительность строительства — СНиП 1.04.03-85*
+       (отдельный калькулятор доски, п. 7 и коэффициенты пп. 11–19).
+     - Неустойка за просрочку — 44-ФЗ ст. 34 ч. 7, 214-ФЗ ст. 6 ч. 2, 2.1
+       или договор (отдельный калькулятор доски).
+     Здесь эти величины только подставляются, сами не считаются.
+
+   ЧТО СЧИТАЕТСЯ ЗДЕСЬ:
+     отставание в днях и процентах;
+     фактический и требуемый темп;
+     сколько людей нужно добавить, чтобы догнать к сроку;
+     цена отставания: содержание площадки за дни просрочки + неустойка;
+     цена догоняния: дополнительные люди за оставшиеся дни.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('dgpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.delay={panel:pan, name:'Отставание от графика'};
+
+const KEY='board.delay.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+const ceil=v=>Math.ceil(v-1e-9);
+/* деньги: разряды через пробел, копейки не показываем при крупных суммах */
+function money(v){
+  if(v==null||!isFinite(v)) return '—';
+  const neg=v<0;
+  const a=Math.abs(v);
+  const s=(a>=1000?Math.round(a).toString():a.toFixed(2));
+  const parts=s.split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return (neg?'−':'')+parts.join(',');
+}
+
+function calc(){
+  const out=el('dgOut');
+  LAST=null;
+
+  const V=num(el('dgVol').value);          /* общий объём, млн ₽ */
+  const done=num(el('dgDone').value);      /* выполнено, % */
+  const Tplan=num(el('dgPlan').value);     /* плановый срок, дней */
+  const Telapsed=num(el('dgElapsed').value); /* прошло, дней */
+  const Nfact=num(el('dgNfact').value);    /* фактическая численность */
+  const costDay=num(el('dgCostDay').value);/* содержание площадки, ₽/день */
+  const penDay=num(el('dgPenDay').value);  /* неустойка, ₽/день */
+  const costMan=num(el('dgCostMan').value);/* стоимость человека, ₽/день */
+
+  const warns=[];
+  const steps=[];
+
+  if(!(V>0)){ out.innerHTML='<div class="dgV bad">Укажите общий объём работ.</div>'; return; }
+  if(!(Tplan>0)){ out.innerHTML='<div class="dgV bad">Укажите плановый срок в днях.</div>'; return; }
+  if(done<0||done>100){ out.innerHTML='<div class="dgV bad">Процент выполнения должен быть от 0 до 100.</div>'; return; }
+  if(Telapsed<0){ out.innerHTML='<div class="dgV bad">Прошедшие дни не могут быть отрицательными.</div>'; return; }
+  if(Nfact<0||costDay<0||penDay<0||costMan<0){
+    out.innerHTML='<div class="dgV bad">Численность и стоимости не могут быть отрицательными.</div>';
+    return;
+  }
+
+  const Vfact=V*done/100;          /* выполнено, млн ₽ */
+  const Vleft=V-Vfact;             /* осталось, млн ₽ */
+  const Tleft=Tplan-Telapsed;      /* осталось дней */
+
+  /* --- темпы --- */
+  const rateFact=(Telapsed>0)?(Vfact/Telapsed):0;       /* млн ₽/день факт */
+  const rateNeed=(Tleft>0)?(Vleft/Tleft):null;          /* млн ₽/день нужно */
+
+  steps.push('Объём работ: '+fmtr(V,2)+' млн ₽; выполнено '+fmtr(done,1)+
+    ' % = '+fmtr(Vfact,3)+' млн ₽; осталось '+fmtr(Vleft,3)+' млн ₽.');
+  steps.push('Срок: плановый '+fmtr(Tplan,0)+' дн., прошло '+fmtr(Telapsed,0)+
+    ' дн., осталось '+fmtr(Tleft,0)+' дн.');
+
+  if(Telapsed>0){
+    steps.push('Фактический темп: '+fmtr(Vfact,3)+' / '+fmtr(Telapsed,0)+
+      ' = '+fmtr(rateFact,5)+' млн ₽/день.');
+  }else{
+    warns.push('Прошедших дней ноль — фактический темп не определён.');
+  }
+
+  /* --- отставание --- */
+  /* сколько должно было быть выполнено к сегодняшнему дню по плану */
+  const planToday=V*(Telapsed/Tplan);
+  const lagMoney=planToday-Vfact;              /* отставание в деньгах */
+  /* отставание в днях: на сколько дней фактический объём отстаёт от плана */
+  const lagDays=(rateFact>0)?(lagMoney/rateFact):null;
+
+  steps.push('По плану к '+fmtr(Telapsed,0)+' дн. должно быть выполнено '+
+    fmtr(V*(Telapsed/Tplan),3)+' млн ₽ ('+fmtr(Telapsed/Tplan*100,1)+' %).');
+  steps.push('Фактически '+fmtr(Vfact,3)+' млн ₽ ('+fmtr(done,1)+' %).');
+  steps.push('Отставание: '+fmtr(lagMoney,3)+' млн ₽ = '+
+    fmtr((Telapsed/Tplan*100)-done,2)+' процентных пункта.');
+
+  let lagDaysText='—';
+  if(lagDays!=null&&isFinite(lagDays)){
+    lagDaysText=fmtr(lagDays,1);
+    steps.push('В днях при текущем темпе: '+fmtr(lagMoney,3)+' / '+
+      fmtr(rateFact,5)+' = '+fmtr(lagDays,1)+' дн. отставания.');
+  }
+
+  /* --- требуемый темп и люди --- */
+  let Nneed=null, addMen=null, rateRatio=null;
+  if(rateNeed!=null&&rateNeed>0){
+    steps.push('Требуемый темп на остаток: '+fmtr(Vleft,3)+' / '+fmtr(Tleft,0)+
+      ' = '+fmtr(rateNeed,5)+' млн ₽/день.');
+    if(rateFact>0&&Nfact>0){
+      rateRatio=rateNeed/rateFact;
+      Nneed=Nfact*rateRatio;
+      addMen=Math.max(0,ceil(Nneed)-Nfact);
+      steps.push('Отношение требуемого темпа к фактическому: '+fmtr(rateNeed,5)+
+        ' / '+fmtr(rateFact,5)+' = '+fmtr(rateRatio,3)+'.');
+      steps.push('Нужная численность при той же выработке: '+fmtr(Nfact,0)+' · '+
+        fmtr(rateRatio,3)+' = '+fmtr(Nneed,1)+' → '+ceil(Nneed)+' чел.');
+      steps.push('Добавить: '+ceil(Nneed)+' − '+fmtr(Nfact,0)+' = '+addMen+' чел.');
+    }else{
+      warns.push('Не хватает данных для расчёта численности: нужны прошедшие дни '+
+        'больше нуля и фактическая численность больше нуля.');
+    }
+  }else if(Tleft<=0){
+    warns.push('Плановый срок уже истёк (осталось '+fmtr(Tleft,0)+
+      ' дн.). Догонять нечем — речь идёт только о цене просрочки.');
+  }
+
+  if(addMen!=null&&Nfact>0&&addMen>Nfact*2){
+    warns.push('Чтобы догнать, нужно добавить '+addMen+' чел. при фактических '+
+      fmtr(Nfact,0)+' — это больше чем втрое. Такое наращивание ресурсов '+
+      'обычно физически невозможно: нет фронта работ, бытовых помещений, '+
+      'кранов. Реалистичнее пересмотреть срок или объём.');
+  }
+
+  /* --- цена отставания --- */
+  const lagCost=lagMoney*1e6;                  /* в рублях */
+  const daysOver=Math.max(0,Telapsed-Tplan);
+  const holdCost=daysOver*costDay;             /* содержание за просрочку */
+  const penCost=daysOver*penDay;
+  const totalCost=lagCost+holdCost+penCost;
+
+  steps.push('Цена отставания в деньгах: '+fmtr(lagMoney,3)+' млн ₽ = '+
+    money(lagCost)+' ₽.');
+  if(daysOver>0){
+    steps.push('Дней просрочки: '+fmtr(daysOver,0)+'. Содержание площадки: '+
+      fmtr(daysOver,0)+' · '+money(costDay)+' = '+money(holdCost)+' ₽.');
+    steps.push('Неустойка: '+fmtr(daysOver,0)+' · '+money(penDay)+' = '+
+      money(penCost)+' ₽.');
+  }
+
+  /* --- цена догоняния --- */
+  let catchCost=null;
+  if(addMen!=null&&costMan>0&&Tleft>0){
+    catchCost=addMen*costMan*Tleft;
+    steps.push('Цена догоняния: '+addMen+' чел. · '+money(costMan)+' ₽/день · '+
+      fmtr(Tleft,0)+' дн. = '+money(catchCost)+' ₽.');
+  }
+
+  /* --- вывод --- */
+  let h='';
+  h+='<div class="dgChips">';
+  h+='<span class="dgChip">Выполнено <b>'+fmtr(done,1)+' %</b></span>';
+  h+='<span class="dgChip">Отставание <b>'+lagDaysText+' дн.</b></span>';
+  if(addMen!=null) h+='<span class="dgChip">Добавить <b>'+addMen+' чел.</b></span>';
+  h+='<span class="dgChip">Цена <b>'+money(totalCost)+' ₽</b></span>';
+  h+='</div>';
+
+  h+='<div class="dgSect">ТЕМПЫ</div>';
+  h+='<div class="dgKv"><span>Фактический темп</span><b>'+fmtr(rateFact,4)+' млн ₽/день</b></div>';
+  if(rateNeed!=null)
+    h+='<div class="dgKv"><span>Требуемый темп</span><b class="dgBig">'+
+       fmtr(rateNeed,4)+' млн ₽/день</b></div>';
+  if(rateRatio!=null)
+    h+='<div class="dgKv"><span>Нужно ускориться</span><b class="'+
+       (rateRatio>1.3?'bad':'ok')+'">в '+fmtr(rateRatio,2)+' раза</b></div>';
+
+  h+='<div class="dgSect">ОТСТАВАНИЕ</div>';
+  h+='<div class="dgKv"><span>По плану к сегодня</span><b>'+
+     fmtr(V*(Telapsed/Tplan),3)+' млн ₽</b></div>';
+  h+='<div class="dgKv"><span>Фактически</span><b>'+fmtr(Vfact,3)+' млн ₽</b></div>';
+  h+='<div class="dgKv"><span>Отставание в деньгах</span><b class="dgBig">'+
+     fmtr(lagMoney,3)+' млн ₽</b></div>';
+  h+='<div class="dgKv"><span>Отставание в днях</span><b class="dgBig">'+
+     lagDaysText+' дн.</b></div>';
+
+  if(addMen!=null){
+    h+='<div class="dgSect">ЛЮДИ</div>';
+    h+='<div class="dgKv"><span>Фактически</span><b>'+fmtr(Nfact,0)+' чел.</b></div>';
+    h+='<div class="dgKv"><span>Нужно для темпа</span><b>'+ceil(Nneed)+' чел.</b></div>';
+    h+='<div class="dgKv"><span>Добавить</span><b class="dgBig">'+addMen+' чел.</b></div>';
+  }
+
+  h+='<div class="dgSect">ЦЕНА ВОПРОСА</div>';
+  h+='<div class="dgKv"><span>Невыполненные работы</span><b>'+money(lagCost)+' ₽</b></div>';
+  if(daysOver>0){
+    h+='<div class="dgKv"><span>Содержание за '+fmtr(daysOver,0)+' дн. просрочки</span><b>'+
+       money(holdCost)+' ₽</b></div>';
+    h+='<div class="dgKv"><span>Неустойка за '+fmtr(daysOver,0)+' дн.</span><b>'+
+       money(penCost)+' ₽</b></div>';
+  }
+  h+='<div class="dgKv"><span>Итого</span><b class="dgBig">'+money(totalCost)+' ₽</b></div>';
+  if(catchCost!=null)
+    h+='<div class="dgKv"><span>Стоимость догоняния</span><b class="warn">'+
+       money(catchCost)+' ₽</b></div>';
+
+  if(warns.length){
+    h+='<div class="dgSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="dgV bad">'+w+'</div>'; });
+  }
+
+  h+='<div class="dgV warn">Это арифметика по вашим данным, а не норматив. '+
+     'Норматива «сколько людей добавить» не существует. Проверьте, есть ли '+
+     'фронт работ и ресурсы: наращивание численности упирается в бытовые '+
+     'помещения, краны и технологию.</div>';
+
+  h+='<button class="dgCopy" id="dgCopy">Скопировать в докладную</button>';
+  out.innerHTML=h;
+  LAST={V:V, done:done, Tplan:Tplan, Telapsed:Telapsed, Nfact:Nfact,
+        costDay:costDay, penDay:penDay, costMan:costMan,
+        Vfact:Vfact, Vleft:Vleft, Tleft:Tleft,
+        rateFact:rateFact, rateNeed:rateNeed, rateRatio:rateRatio,
+        lagMoney:lagMoney, lagDays:lagDays, Nneed:Nneed, addMen:addMen,
+        lagCost:lagCost, daysOver:daysOver, holdCost:holdCost,
+        penCost:penCost, totalCost:totalCost, catchCost:catchCost,
+        steps:steps, warns:warns};
+  const cp=document.getElementById('dgCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ ОТСТАВАНИЯ ОТ ГРАФИКА И ЦЕНЫ ВОПРОСА');
+  P.push('');
+  P.push('ОГОВОРКА О СТАТУСЕ РАСЧЁТА');
+  P.push('  Это не нормативный расчёт. Норматива, который устанавливает,');
+  P.push('  сколько людей нужно добавить, чтобы догнать график, не существует.');
+  P.push('  Здесь арифметика по фактическим данным объекта.');
+  P.push('  Нормативными являются только подставляемые величины:');
+  P.push('  нормативная продолжительность (СНиП 1.04.03-85*) и неустойка');
+  P.push('  (44-ФЗ ст. 34 ч. 7, 214-ФЗ ст. 6 ч. 2 и 2.1, либо договор).');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Общий объём работ: '+f(L.V,2)+' млн ₽');
+  P.push('  Выполнено: '+f(L.done,1)+' %');
+  P.push('  Плановый срок: '+f(L.Tplan,0)+' дн.');
+  P.push('  Прошло: '+f(L.Telapsed,0)+' дн.');
+  P.push('  Фактическая численность: '+f(L.Nfact,0)+' чел.');
+  P.push('  Содержание площадки: '+money(L.costDay)+' ₽/день');
+  P.push('  Неустойка: '+money(L.penDay)+' ₽/день');
+  P.push('  Стоимость человека: '+money(L.costMan)+' ₽/день');
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Выполнено '+f(L.done,1)+' % при плане '+
+         f(L.Telapsed/L.Tplan*100,1)+' %.');
+  P.push('  Отставание: '+f(L.lagMoney,3)+' млн ₽'+
+         (L.lagDays!=null?', в днях — '+f(L.lagDays,1)+' дн.':'')+'.');
+  if(L.addMen!=null)
+    P.push('  Для выхода в срок нужно '+Math.ceil(L.Nneed)+' чел., добавить '+
+           L.addMen+' чел.');
+  P.push('  Цена вопроса: '+money(L.totalCost)+' ₽.');
+  if(L.catchCost!=null) P.push('  Стоимость догоняния: '+money(L.catchCost)+' ₽.');
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: отставание '+f(L.lagMoney,3)+' млн ₽'+
+         (L.lagDays!=null?' ('+f(L.lagDays,1)+' дн.)':'')+
+         ', цена вопроса '+money(L.totalCost)+' ₽'+
+         (L.addMen!=null?'; для выхода в срок требуется '+L.addMen+
+          ' дополнительных человек':'')+'.');
+  P.push('');
+  P.push('ЧТО ПРОВЕРИТЬ ПЕРЕД ДОКЛАДОМ');
+  P.push('  1. Есть ли фронт работ для дополнительных людей.');
+  P.push('  2. Хватит ли бытовых помещений и кранов (см. калькуляторы доски).');
+  P.push('  3. Не упрётся ли наращивание в технологию: набор прочности,');
+  P.push('     выдержка бетона, последовательность монтажа.');
+  P.push('  4. Согласовано ли изменение сроков с заказчиком письменно.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('dgCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      vol:el('dgVol').value, done:el('dgDone').value,
+      plan:el('dgPlan').value, elapsed:el('dgElapsed').value,
+      nfact:el('dgNfact').value, costday:el('dgCostDay').value,
+      penday:el('dgPenDay').value, costman:el('dgCostMan').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.delay.open=openPan;
+window.TOOLS.delay.close=closePan;
+
+if(el('dgclose')) el('dgclose').addEventListener('click',closePan);
+if(el('dgGo')) el('dgGo').addEventListener('click',calc);
+if(el('dgClear')) el('dgClear').addEventListener('click',()=>{
+  ['dgVol','dgDone','dgPlan','dgElapsed','dgNfact','dgCostDay','dgPenDay','dgCostMan']
+    .forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('dgOut')) el('dgOut').innerHTML='';
+  save();
+});
+['dgVol','dgDone','dgPlan','dgElapsed','dgNfact','dgCostDay','dgPenDay','dgCostMan']
+  .forEach(id=>{
+    if(!el(id)) return;
+    el(id).addEventListener('input',save);
+    el(id).addEventListener('keydown',ev=>{
+      if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+    });
+  });
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('dgVol',d.vol); set('dgDone',d.done); set('dgPlan',d.plan);
+    set('dgElapsed',d.elapsed); set('dgNfact',d.nfact);
+    set('dgCostDay',d.costday); set('dgPenDay',d.penday);
+    set('dgCostMan',d.costman);
+  }catch(e){}
+})();
 
 })();
 
