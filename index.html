@@ -246,9 +246,16 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 /* раскрывающийся список инструментов: новые калькуляторы добавляются
    одной строкой в разметку, больше нигде править не нужно */
 #tmenu{position:absolute;left:0;top:calc(100% + 7px);min-width:210px;display:none;
+  max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  scrollbar-color:#33415a transparent;
   background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:12px;
   padding:5px;box-shadow:0 18px 46px rgba(0,0,0,.68);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#tmenu::-webkit-scrollbar{width:7px}
+#tmenu::-webkit-scrollbar-track{background:transparent}
+#tmenu::-webkit-scrollbar-thumb{background:#33415a;border-radius:4px}
+#tmenu::-webkit-scrollbar-thumb:hover{background:#44567a}
 #tmenu.show{display:block}
 #tmenu .tmi{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;
   font-size:12.5px;color:var(--tx);cursor:pointer;white-space:nowrap}
@@ -4833,7 +4840,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 14:05';
+const BOARD_VER='2026-11-29 20:00';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -10529,13 +10536,43 @@ function hideAll(){
   items.forEach(el=>el.classList.remove('on'));
 }
 
+/* safe-area снизу (индикатор «Домой» на iPhone) в пикселях.
+   Читать env() через getPropertyValue нельзя — вернёт неразрешённую
+   строку «env(safe-area-inset-bottom,0px)». Поэтому измеряем пробным
+   элементом один раз и запоминаем. */
+let _sab=null;
+function safeBottom(){
+  if(_sab!==null) return _sab;
+  try{
+    const p=document.createElement('div');
+    p.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;'+
+      'padding-bottom:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
+    document.body.appendChild(p);
+    _sab=p.getBoundingClientRect().height||0;
+    p.remove();
+  }catch(e){ _sab=0; }
+  return _sab;
+}
+
 btn.addEventListener('click',ev=>{
   ev.stopPropagation();
   const open=menu.classList.contains('show');
   if(open){ closeMenu(); }
   else{
+    /* Высоту считаем ПО ФАКТУ: список из 20 пунктов на телефоне выше
+       экрана, и без ограничения нижние пункты недостижимы.
+       Сбрасываем прошлое значение, показываем, измеряем реальный top
+       и оставляем снизу запас 12 px плюс safe-area (индикатор «Домой»). */
+    menu.style.maxHeight='';
     menu.classList.add('show');
     btn.classList.add('on');
+    const r=menu.getBoundingClientRect();
+    /* Высоту вьюпорта берём по layout-вьюпорту: на iOS в standalone
+       innerHeight врёт после поворота, а clientHeight — нет. */
+    const vh=document.documentElement.clientHeight || window.innerHeight;
+    const avail=vh - r.top - 12 - safeBottom();
+    if(avail>140) menu.style.maxHeight=avail+'px';
+    menu.scrollTop=0;
   }
 });
 
@@ -10582,6 +10619,17 @@ document.addEventListener('pointerdown',ev=>{
     items.forEach(el=>el.classList.remove('on'));
   }
 },true);
+
+/* поворот экрана или изменение вьюпорта — пересчитать высоту списка */
+window.addEventListener('resize',()=>{
+  if(!menu.classList.contains('show')) return;
+  _sab=null;
+  menu.style.maxHeight='';
+  const r=menu.getBoundingClientRect();
+  const vh=document.documentElement.clientHeight || window.innerHeight;
+  const avail=vh - r.top - 12 - safeBottom();
+  if(avail>140) menu.style.maxHeight=avail+'px';
+});
 
 window.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){ closeMenu(); hideAll(); }
