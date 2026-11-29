@@ -1078,6 +1078,51 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   .vimg{max-height:calc(100vh - 150px)}
   .vpdf{height:calc(100vh - 150px)}
 }
+
+#ndpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(392px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#ndpanel.show{display:block}
+#ndclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#ndclose:hover{color:var(--tx)}
+#ndpanel .ndrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#ndpanel .ndrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#ndpanel .ndrow input,#ndpanel .ndrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#ndpanel .ndrow input[type=text]{font-family:inherit;font-size:11.5px}
+#ndpanel .ndrow input:focus,#ndpanel .ndrow select:focus{border-color:var(--acc)}
+#ndpanel .ndrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:34px}
+#ndpanel .go{display:flex;gap:6px;margin-top:10px}
+#ndpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#ndpanel .go button:hover{border-color:var(--acc)}
+#ndpanel .ndChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#ndpanel .ndChip{font-size:10.5px;color:var(--tx3);background:#0f1620;border:1px solid var(--line);
+  border-radius:7px;padding:4px 8px}
+#ndpanel .ndChip b{color:var(--tx);font-weight:700}
+#ndpanel .ndKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#ndpanel .ndKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#ndpanel .ndKv b.ok{color:#7fe0a3}
+#ndpanel .ndKv b.bad{color:#ff9a9d}
+#ndpanel .ndKv b.warn{color:#e0a35c}
+#ndpanel .ndKv b.ndBig{font-size:14px;color:#9fd0ff}
+#ndpanel .ndSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+#ndpanel .ndStep{font-size:11px;color:var(--tx3);line-height:1.5;padding:2px 2px 2px 8px;
+  border-left:2px solid #1e2938;margin-bottom:3px}
+#ndpanel .ndV{font-size:11px;line-height:1.5;border-radius:8px;padding:7px 9px;margin-top:7px}
+#ndpanel .ndV.ok{background:#12291c;border:1px solid #2f9e57;color:#7fe0a3}
+#ndpanel .ndV.bad{background:#241a10;border:1px solid #7a4a12;color:#e0a35c}
+#ndpanel .ndCopy{width:100%;margin-top:8px;border:1px solid var(--line2);background:#1a2434;
+  color:var(--tx2);border-radius:8px;padding:8px;font-size:11.5px;cursor:pointer;
+  font-family:inherit}
+#ndpanel .ndCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
+
 </style>
 </head>
 <body>
@@ -1181,7 +1226,194 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="strength"><span class="tmi-ic">📈</span>Набор прочности</div>
     <div class="tmi" data-tool="formwork"><span class="tmi-ic">🧱</span>Опалубка и цикл этажа</div>
     <div class="tmi" data-tool="rebar"><span class="tmi-ic">🔗</span>Проверка армирования</div>
+    <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
   </div>
+</div>
+
+<!-- нормативная продолжительность строительства -->
+<div id="ndpanel">
+  <div class="chead"><span>ПРОДОЛЖИТЕЛЬНОСТЬ СТРОИТЕЛЬСТВА</span><span id="ndclose">✕</span></div>
+
+  <div class="sect">КАК ЗАДАНА НОРМА</div>
+  <div class="ndrow">
+    <label>Способ</label>
+    <select id="ndMode">
+      <option value="interp" selected>Две точки из таблицы СНиП</option>
+      <option value="norm">Прямая норма из таблицы</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Показатель измеряется в</label>
+    <input id="ndUnit" type="text" value="м² общей площади">
+  </div>
+  <div class="ndrow">
+    <label>Норма, мес</label>
+    <input id="ndBase" type="number" step="0.1" min="0" placeholder="например 18"><span class="u">мес</span>
+  </div>
+
+  <div class="sect">ДВЕ ТОЧКИ ИЗ ТАБЛИЦЫ</div>
+  <div class="ndrow">
+    <label>Точка 1: показатель</label>
+    <input id="ndM1" type="number" step="0.01" min="0" placeholder="например 5000"><span class="u">ед.</span>
+  </div>
+  <div class="ndrow">
+    <label>Точка 1: срок</label>
+    <input id="ndT1" type="number" step="0.1" min="0" placeholder="например 12"><span class="u">мес</span>
+  </div>
+  <div class="ndrow">
+    <label>Точка 2: показатель</label>
+    <input id="ndM2" type="number" step="0.01" min="0" placeholder="например 20000"><span class="u">ед.</span>
+  </div>
+  <div class="ndrow">
+    <label>Точка 2: срок</label>
+    <input id="ndT2" type="number" step="0.1" min="0" placeholder="например 24"><span class="u">мес</span>
+  </div>
+  <div class="ndrow">
+    <label>Показатель объекта</label>
+    <input id="ndM" type="number" step="0.01" min="0" placeholder="ваш объект"><span class="u">ед.</span>
+  </div>
+
+  <div class="sect">УСЛОВИЯ ПЛОЩАДКИ</div>
+  <div class="ndrow">
+    <label>Природно-климатический район (п. 11)</label>
+    <select id="ndRegion">
+      <option value="1" selected>обычные условия</option>
+      <option value="1.2">1,2 — Амурская, Архангельская (кроме Архангельска и Северодвинска), Бурятия, Карелия, Коми, Мурманск, Иркутская, Новосибирская, Омская, Томская, Красноярский край севернее Транссиба, Приморский край, Тува, Хабаровский край, Читинская</option>
+      <option value="1.4">1,4 — Мурманская (кроме Мурманска), Дудинка, Игарка, Норильск, Туруханский р-н, Якутия южнее 60-й параллели</option>
+      <option value="1.6">1,6 — Магаданская, побережье и острова Северного Ледовитого океана, Ненецкий АО, Камчатка, Таймыр, Эвенкия, Чукотка, Сахалинская, ХМАО севернее 60-й параллели, ЯНАО, Охотский р-н, Якутия севернее 60-й параллели</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Пустыни и полупустыни (п. 14)</label>
+    <select id="ndDesert">
+      <option value="1" selected>нет</option>
+      <option value="1.1">да — июль выше 27 °C, осадков менее 300 мм/год</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Горная местность (п. 13)</label>
+    <select id="ndMount">
+      <option value="1" selected>нет</option>
+      <option value="1.3">да — высота 1500 м и более</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Сейсмичность 7 баллов и выше (п. 15)</label>
+    <select id="ndSeismo">
+      <option value="1" selected>нет</option>
+      <option value="1.1">да, жилищно-гражданский объект — 1,1</option>
+      <option value="1.05">да, производственный объект — 1,05</option>
+    </select>
+  </div>
+
+  <div class="sect">ТЕХНОЛОГИЯ</div>
+  <div class="ndrow">
+    <label>Лёгкие металлоконструкции (п. 17)</label>
+    <select id="ndLMK">
+      <option value="1" selected>нет</option>
+      <option value="0.75">да — коэффициент 0,75</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Комплектно-блочный метод (п. 18)</label>
+    <select id="ndBlock">
+      <option value="1" selected>нет</option>
+      <option value="0.5">да — коэффициент 0,5</option>
+    </select>
+  </div>
+  <div class="ndrow">
+    <label>Сменность работ (п. 19)</label>
+    <select id="ndShift">
+      <option value="1" selected>как в нормах (машины 2 смены)</option>
+      <option value="0.9">все работы в две смены — 0,9</option>
+      <option value="0.8">работа в три смены — 0,8</option>
+    </select>
+  </div>
+
+  <div class="sect">СРАВНЕНИЕ С ДОГОВОРОМ</div>
+  <div class="ndrow">
+    <label>Договорный срок</label>
+    <input id="ndContract" type="number" step="0.1" min="0" placeholder="необязательно"><span class="u">мес</span>
+  </div>
+
+  <div class="go">
+    <button type="button" id="ndGo">Рассчитать</button>
+    <button type="button" id="ndClear">Очистить</button>
+  </div>
+
+  <div id="ndOut"></div>
+
+  <details class="bhelp ndhelp">
+    <summary>Формулы и норматив</summary>
+    <div class="bh">
+      <i>НОРМАТИВ</i>
+      СНиП 1.04.03-85* «Нормы продолжительности
+      строительства и задела в строительстве
+      предприятий, зданий и сооружений».
+      Утв. постановлением Госстроя СССР и Госплана
+      СССР от 17.04.1985 № 51/90, ред. от 17.07.1989
+      (Изменения № 1–4). Часть I введена в действие
+      с 01.01.1991, взамен СН 440-79. Включён
+      в перечень по 384-ФЗ (приказ Росстандарта
+      от 02.04.2020 № 687, ред. от 05.09.2024) —
+      применение добровольное.
+
+      <i>ОГОВОРКА, КОТОРУЮ НАДО ЗНАТЬ</i>
+      Нормы продолжительности строительства
+      используются при заключении договора
+      строительного подряда и носят СПРАВОЧНЫЙ
+      характер (письмо Госстроя РФ от 24.03.2000
+      № 10-98). Это ориентир для договора,
+      а не императивный срок.
+
+      <i>ИНТЕРПОЛЯЦИЯ (п. 7)</i>
+      T = T₁ + (T₂ − T₁)/(M₂ − M₁) · (M − M₁)
+      Между табличными значениями — линейно.
+
+      <i>ЭКСТРАПОЛЯЦИЯ (п. 7, прил. 1)</i>
+      За пределами таблицы срок меняется НЕ по
+      наклону прямой, а на 0,3 от относительного
+      изменения показателя:
+      выше максимума
+        T = T_max · (1 + 0,3 · (M/M_max − 1))
+      ниже минимума
+        T = T_min · (1 − 0,3 · (1 − M/M_min))
+      Так в примерах прил. 1: 150/90 даёт прирост
+      мощности 66,7 %, срок 30 · 1,2 = 36 мес;
+      15/20 даёт снижение 25 %, срок 18 · 0,925.
+      Экстраполяция допустима НЕ ДАЛЕЕ удвоенного
+      максимума и НЕ МЕНЕЕ половины минимума.
+      Иначе — только ПОС или объект-аналог.
+
+      <i>КОЭФФИЦИЕНТЫ</i>
+      п. 11 — районные: 1,2 / 1,4 / 1,6.
+      п. 13 — горы от 1500 м: устанавливается ПОС
+        и не более +30 % к обычным условиям.
+        Это НЕ коэффициент, а предел.
+      п. 14 — пустыни: 1,1.
+      п. 15 — сейсмичность 7 баллов и выше:
+        1,1 жилищно-гражданское, 1,05 производственное.
+      п. 16 — из коэффициентов пп. 11–14
+        принимается ТОЛЬКО ОДИН. Сейсмичность
+        (п. 15) в этот перечень НЕ входит
+        и применяется ДОПОЛНИТЕЛЬНО к нему.
+      п. 17 — лёгкие металлоконструкции: 0,75.
+      п. 18 — комплектно-блочный метод: 0,5.
+      п. 19 — все работы в две смены: 0,9;
+        в три смены: 0,8.
+      п. 20 — свыше 48 мес решение подлежит
+        экспертизе.
+
+      <i>ЧЕГО ЗДЕСЬ НЕТ</i>
+      Таблиц норм по конкретным объектам — их сотни
+      страниц. Норму по своей таблице вводите вы,
+      калькулятор делает интерполяцию, коэффициенты
+      и сравнение с договором.
+      Приложение 3 (расчёт по стоимости СМР)
+      НЕ реализовано: оно построено на ценах
+      1984 года и к текущим сметам неприменимо.
+    </div>
+  </details>
 </div>
 
 <!-- цикл этажа и потребность в опалубке -->
@@ -3056,7 +3288,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 11:59';
+const BOARD_VER='2026-11-29 12:54';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -13290,6 +13522,519 @@ if(el('arClear')) el('arClear').addEventListener('click',()=>{
 })();
 
 })();
+</script>
+
+<script>
+/* ============ НОРМАТИВНАЯ ПРОДОЛЖИТЕЛЬНОСТЬ СТРОИТЕЛЬСТВА ============
+   СНиП 1.04.03-85* «Нормы продолжительности строительства и задела
+   в строительстве предприятий, зданий и сооружений».
+
+   СТАТУС (проверено 29.11.2026):
+     Утв. постановлением Госстроя СССР и Госплана СССР от 17.04.1985
+     № 51/90, ред. от 17.07.1989 (Изменения № 1–4).
+     Часть I введена в действие с 01.01.1991, взамен СН 440-79.
+     Включён в перечень документов, в результате применения которых
+     на добровольной основе обеспечивается соблюдение требований
+     384-ФЗ (приказ Росстандарта от 02.04.2020 № 687, ред. от 05.09.2024).
+
+   ВАЖНАЯ ОГОВОРКА — прямо из источника:
+     «нормы продолжительности строительства используются при заключении
+      договора строительного подряда и носят справочный характер»
+      (письмо Госстроя РФ от 24.03.2000 № 10-98).
+   То есть это НЕ императивный срок. Это ориентир для договора.
+
+   ЧТО СЧИТАЕТСЯ ЗДЕСЬ:
+     п. 7  — интерполяция и экстраполяция по основному показателю;
+     п. 7  — предел экстраполяции: не более удвоенной максимальной
+             и не менее половины минимальной мощности из норм;
+     п. 11 — районные коэффициенты (1,2 / 1,4 / 1,6);
+     п. 13 — горные местности от 1500 м (не более +30 %);
+     п. 14 — пустыни и полупустыни (1,1);
+     п. 15 — сейсмичность 7 баллов и выше (1,1 жильё, 1,05 производство);
+     п. 16 — из повышающих коэффициентов пп. 11–14 принимается ТОЛЬКО ОДИН;
+     п. 17 — лёгкие металлические конструкции (0,75);
+     п. 18 — комплектно-блочный метод (0,5);
+     п. 19 — две смены (0,9), три смены (0,8);
+     п. 20 — свыше 48 мес — решение подлежит экспертизе.
+
+   ЧЕГО ЗДЕСЬ НЕТ:
+     Таблиц норм по конкретным объектам — их сотни страниц. Норму
+     по своей таблице вводит пользователь (две точки или прямое значение),
+     а калькулятор делает интерполяцию, коэффициенты и сравнение.
+     Приложение 3 (расчётный метод по стоимости СМР) НЕ реализовано:
+     оно построено на ценах 1984 года и к текущим сметам неприменимо.
+   -------------------------------------------------------------------- */
+(function(){
+'use strict';
+
+const pan=document.getElementById('ndpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.duration={panel:pan, name:'Продолжительность строительства'};
+
+const KEY='board.duration.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>v==null||!isFinite(v)?'—'
+  :(d==null?v.toFixed(2):v.toFixed(d));
+const fmtr=(v,d)=>fmt(v,d).replace('.',',');
+
+/* п. 11 — районные коэффициенты */
+const REGIONS=[
+  {v:1.0, n:'обычные условия'},
+  {v:1.2, n:'Амурская, Архангельская (кроме Архангельска и Северодвинска), '+
+          'Бурятия (кроме Улан-Удэ), Карелия (кроме Петрозаводска), Коми, '+
+          'Мурманск, Иркутская, Новосибирская, Омская, Томская обл., '+
+          'Красноярский край севернее Транссиба'},
+  {v:1.4, n:'Мурманская обл. (кроме Мурманска), Дудинка, Игарка, Норильск, '+
+          'Туруханский р-н, Якутия южнее 60-й параллели'},
+  {v:1.6, n:'Магаданская обл., побережье и острова Северного Ледовитого '+
+          'океана, Ненецкий АО, Камчатка, Таймыр, Эвенкия, Чукотка, '+
+          'Сахалинская обл., Ханты-Мансийский АО севернее 60-й параллели, '+
+          'Ямало-Ненецкий АО'}
+];
+
+function calc(){
+  const out=el('ndOut');
+  LAST=null;
+
+  const mode=el('ndMode').value;          /* norm | interp */
+  const unit=el('ndUnit').value.trim()||'ед.';
+
+  let M1=0, T1=0, M2=0, T2=0, M=0, base=0, method='';
+  const warns=[];
+  const steps=[];
+
+  if(mode==='norm'){
+    base=num(el('ndBase').value);
+    if(!base||base<=0){
+      out.innerHTML='<div class="ndV bad">Укажите нормативную продолжительность по таблице СНиП, мес.</div>';
+      return;
+    }
+    method='прямая норма из таблицы';
+    steps.push('Нормативная продолжительность по таблице: '+fmtr(base,1)+' мес.');
+  }else{
+    M1=num(el('ndM1').value); T1=num(el('ndT1').value);
+    M2=num(el('ndM2').value); T2=num(el('ndT2').value);
+    M =num(el('ndM').value);
+    if(!M1||!T1||!M2||!T2){
+      out.innerHTML='<div class="ndV bad">Заполните обе точки из таблицы СНиП: показатель и продолжительность.</div>';
+      return;
+    }
+    if(!M||M<=0){
+      out.innerHTML='<div class="ndV bad">Укажите показатель вашего объекта.</div>';
+      return;
+    }
+    if(Math.abs(M2-M1)<1e-9){
+      out.innerHTML='<div class="ndV bad">Показатели двух точек должны различаться.</div>';
+      return;
+    }
+    /* приводим к возрастанию */
+    let a1=M1, b1=T1, a2=M2, b2=T2;
+    if(a1>a2){ const tm=a1; a1=a2; a2=tm; const tt=b1; b1=b2; b2=tt; }
+
+    const k=(b2-b1)/(a2-a1);
+    /* Коэффициент экстраполяции из приложения 1 СНиП 1.04.03-85*.
+       Задача 2: 150/90 → прирост мощности 66,7 %, прирост нормы
+       66,7 · 0,3 = 20 %, T = 30 · 1,2 = 36 мес.
+       Задача 3: 15/20 → снижение мощности 25 %, снижение нормы
+       25 · 0,3 = 7,5 %, T = 18 · 0,925 = 16,65 мес.
+       То есть за пределами таблицы срок меняется НЕ по наклону
+       прямой, а на 0,3 от ОТНОСИТЕЛЬНОГО изменения показателя. */
+    const KEX=0.3;
+
+    if(M>a1 && M<a2){
+      base=b1+k*(M-a1);
+      method='линейная интерполяция (п. 7)';
+      steps.push('Интерполяция между '+fmtr(a1,2)+' → '+fmtr(b1,1)+' мес и '+
+        fmtr(a2,2)+' → '+fmtr(b2,1)+' мес.');
+      steps.push('Наклон: ('+fmtr(b2,1)+' − '+fmtr(b1,1)+') / ('+fmtr(a2,2)+' − '+
+        fmtr(a1,2)+') = '+fmtr(k,4)+' мес на единицу показателя.');
+      steps.push('T = '+fmtr(b1,1)+' + '+fmtr(k,4)+' · ('+fmtr(M,2)+' − '+
+        fmtr(a1,2)+') = '+fmtr(base,2)+' мес.');
+    }else if(M>a2){
+      method='экстраполяция вверх (п. 7, прил. 1)';
+      const limit=2*a2;
+      const rel=M/a2-1;
+      base=b2*(1+KEX*rel);
+      steps.push('Показатель выше максимального табличного: '+fmtr(M,2)+' > '+
+        fmtr(a2,2)+' '+unit+' (норма на максимуме '+fmtr(b2,1)+' мес).');
+      steps.push('Относительный прирост показателя: '+fmtr(M,2)+' / '+
+        fmtr(a2,2)+' − 1 = '+fmtr(rel*100,2)+' %.');
+      steps.push('Прирост нормы: '+fmtr(rel*100,2)+' % · '+fmtr(KEX,1)+' = '+
+        fmtr(rel*KEX*100,2)+' %.');
+      steps.push('T = '+fmtr(b2,1)+' · (1 + '+fmtr(rel*KEX,4)+') = '+
+        fmtr(base,2)+' мес.');
+      if(M>limit+1e-9){
+        warns.push('Показатель '+fmtr(M,2)+' '+unit+' больше удвоенного '+
+          'максимального значения норм ('+fmtr(limit,2)+'). По п. 7 СНиП '+
+          '1.04.03-85* экстраполяция в этом случае НЕ ДОПУСКАЕТСЯ — '+
+          'продолжительность определяется в ПОС, в том числе по объектам-аналогам.');
+      }
+    }else if(M<a1){
+      method='экстраполяция вниз (п. 7, прил. 1)';
+      const limit=a1/2;
+      const rel=1-M/a1;
+      base=b1*(1-KEX*rel);
+      steps.push('Показатель ниже минимального табличного: '+fmtr(M,2)+' < '+
+        fmtr(a1,2)+' '+unit+' (норма на минимуме '+fmtr(b1,1)+' мес).');
+      steps.push('Относительное снижение показателя: 1 − '+fmtr(M,2)+' / '+
+        fmtr(a1,2)+' = '+fmtr(rel*100,2)+' %.');
+      steps.push('Снижение нормы: '+fmtr(rel*100,2)+' % · '+fmtr(KEX,1)+' = '+
+        fmtr(rel*KEX*100,2)+' %.');
+      steps.push('T = '+fmtr(b1,1)+' · (1 − '+fmtr(rel*KEX,4)+') = '+
+        fmtr(base,2)+' мес.');
+      if(M<limit-1e-9){
+        warns.push('Показатель '+fmtr(M,2)+' '+unit+' меньше половины '+
+          'минимального значения норм ('+fmtr(limit,2)+'). По п. 7 СНиП '+
+          '1.04.03-85* экстраполяция НЕ ДОПУСКАЕТСЯ — нужен расчёт в ПОС '+
+          'или по объекту-аналогу.');
+      }
+    }else{
+      base=b1;
+      method='точное совпадение с нормой';
+      steps.push('Показатель совпал с табличным значением.');
+    }
+    if(base<=0){
+      warns.push('Расчёт дал неположительную продолжительность — проверьте '+
+        'исходные данные. Такого быть не может.');
+      base=0;
+    }
+  }
+
+  /* ---- повышающие коэффициенты, пп. 11–14: только ОДИН (п. 16) ---- */
+  const reg=num(el('ndRegion').value)||1;
+  const seis=num(el('ndSeismo').value)||1;
+  const des=num(el('ndDesert').value)||1;
+  const mnt=num(el('ndMount').value)||1;
+
+  /* п. 16: из коэффициентов пп. 11–14 принимается ТОЛЬКО ОДИН.
+     Сейсмичность (п. 15) в этот перечень НЕ входит — она отдельная. */
+  const grpA=[];
+  if(reg>1) grpA.push({v:reg, n:'районный коэффициент (п. 11)'});
+  if(des>1) grpA.push({v:des, n:'пустыни и полупустыни (п. 14)'});
+
+  let upCoef=1, upName='';
+  if(grpA.length){
+    let best=grpA[0];
+    grpA.forEach(u=>{ if(u.v>best.v) best=u; });
+    upCoef=best.v; upName=best.n;
+    if(grpA.length>1){
+      const others=grpA.filter(u=>u!==best).map(u=>u.n).join('; ');
+      warns.push('Выбрано несколько повышающих коэффициентов из пп. 11–14. '+
+        'По п. 16 СНиП 1.04.03-85* принимается ТОЛЬКО ОДИН — принят '+
+        'наибольший: '+fmtr(best.v,2)+' ('+best.n+'). Не учтены: '+others+'.');
+    }
+  }
+
+  /* п. 15 — сейсмичность применяется ДОПОЛНИТЕЛЬНО к пп. 11–14 */
+  const seisCoef=(seis>1)?seis:1;
+
+  /* п. 13 — горы: это НЕ коэффициент, а верхний предел +30 % */
+  const mountains=(mnt>1);
+  const capMount=mountains?base*1.3:null;
+
+  /* ---- технологические коэффициенты, пп. 17–19 ---- */
+  const lmk=num(el('ndLMK').value)||1;
+  const blk=num(el('ndBlock').value)||1;
+  const shf=num(el('ndShift').value)||1;
+  const tech=lmk*blk*shf;
+
+  const Tnorm=base*upCoef*seisCoef*tech;
+
+  if(mountains){
+    warns.push('Горная местность от 1500 м над уровнем моря (п. 13). '+
+      'Продолжительность устанавливается ПРОЕКТОМ ОРГАНИЗАЦИИ СТРОИТЕЛЬСТВА '+
+      'и не должна превышать продолжительность аналогичного объекта в обычных '+
+      'условиях более чем на 30 %. Верхний предел: '+fmtr(base,1)+' × 1,3 = '+
+      fmtr(capMount,1)+' мес. Коэффициентом это НЕ является — в расчёт не '+
+      'подставляется, нужно обоснование в ПОС.');
+    if(Tnorm>capMount+1e-9){
+      warns.push('Расчётное значение '+fmtr(Tnorm,1)+' мес ПРЕВЫШАЕТ предел '+
+        'п. 13 ('+fmtr(capMount,1)+' мес). Такое решение недопустимо без '+
+        'пересмотра ПОС.');
+    }
+  }
+
+  /* ---- п. 20 ---- */
+  if(Tnorm>48){
+    warns.push('Нормативная продолжительность '+fmtr(Tnorm,1)+' мес превышает '+
+      '48 мес. По п. 20 СНиП 1.04.03-85* принятое решение по продолжительности '+
+      'подлежит экспертизе.');
+  }
+
+  /* ---- сравнение с договорным сроком ---- */
+  const Tcon=num(el('ndContract').value);
+  let diff=null, verdict=null;
+  if(Tcon>0){
+    diff=Tcon-Tnorm;
+    if(diff<-1e-9){
+      verdict='короткий';
+      warns.push('Договорный срок '+fmtr(Tcon,1)+' мес КОРОЧЕ нормативного на '+
+        fmtr(-diff,1)+' мес ('+fmtr(Math.abs(diff)/Tnorm*100,0)+' %). Это риск: '+
+        'подрядчик принял срок ниже справочной нормы. Либо он подтверждает его '+
+        'ПОС и технологией, либо срок изначально нереалистичен — а значит '+
+        'неустойка за просрочку ляжет на объективные причины.');
+    }else if(diff>1e-9){
+      verdict='длинный';
+      warns.push('Договорный срок '+fmtr(Tcon,1)+' мес ДЛИННЕЕ нормативного на '+
+        fmtr(diff,1)+' мес ('+fmtr(diff/Tnorm*100,0)+' %). Заказчику стоит '+
+        'обосновать, зачем больше нормы: это либо реальные условия площадки, '+
+        'либо резерв времени, который оплачивается простоем.');
+    }else{
+      verdict='совпадает';
+    }
+  }
+
+  /* ---- вывод ---- */
+  let h='';
+  h+='<div class="ndChips">';
+  h+='<span class="ndChip">Норматив <b>'+fmtr(Tnorm,1)+' мес</b></span>';
+  if(Tcon>0) h+='<span class="ndChip">Договор <b>'+fmtr(Tcon,1)+' мес</b></span>';
+  h+='<span class="ndChip">Метод <b>'+(mode==='norm'?'прямая норма':'расчёт')+'</b></span>';
+  h+='</div>';
+
+  h+='<div class="ndSect">РАСЧЁТ</div>';
+  h+='<div class="ndKv"><span>Метод определения</span><b>'+method+'</b></div>';
+  if(mode==='interp'){
+    h+='<div class="ndKv"><span>Показатель объекта</span><b>'+fmtr(M,2)+' '+unit+'</b></div>';
+  }
+  steps.forEach(s=>{ h+='<div class="ndStep">'+s+'</div>'; });
+
+  h+='<div class="ndSect">КОЭФФИЦИЕНТЫ</div>';
+  h+='<div class="ndKv"><span>Повышающий (пп. 11–14, только один)</span><b>'+
+     fmtr(upCoef,2)+(upName?' — '+upName:'')+'</b></div>';
+  if(seisCoef!==1)
+    h+='<div class="ndKv"><span>Сейсмичность 7 баллов и выше (п. 15)</span><b>'+
+       fmtr(seisCoef,2)+'</b></div>';
+  if(lmk!==1) h+='<div class="ndKv"><span>Лёгкие металлоконструкции (п. 17)</span><b>'+fmtr(lmk,2)+'</b></div>';
+  if(blk!==1) h+='<div class="ndKv"><span>Комплектно-блочный метод (п. 18)</span><b>'+fmtr(blk,2)+'</b></div>';
+  if(shf!==1) h+='<div class="ndKv"><span>Сменность (п. 19)</span><b>'+fmtr(shf,2)+'</b></div>';
+  h+='<div class="ndKv"><span>Итого коэффициент</span><b>'+
+     fmtr(upCoef*seisCoef*tech,3)+'</b></div>';
+  if(mountains)
+    h+='<div class="ndKv"><span>Верхний предел по п. 13 (горы)</span><b class="warn">'+
+       fmtr(capMount,1)+' мес</b></div>';
+
+  h+='<div class="ndSect">ИТОГ</div>';
+  h+='<div class="ndKv"><span>Базовая норма</span><b>'+fmtr(base,2)+' мес</b></div>';
+  h+='<div class="ndKv"><span>Нормативная продолжительность</span><b class="ndBig">'+
+     fmtr(Tnorm,1)+' мес</b></div>';
+  if(Tcon>0){
+    const cls=verdict==='совпадает'?'ok':(verdict==='короткий'?'bad':'warn');
+    const txt=verdict==='совпадает'?'совпадает с нормой'
+      :(verdict==='короткий'?'короче нормы на '+fmtr(-diff,1)+' мес'
+        :'длиннее нормы на '+fmtr(diff,1)+' мес');
+    h+='<div class="ndKv"><span>Договорный срок</span><b class="'+cls+'">'+
+       fmtr(Tcon,1)+' мес — '+txt+'</b></div>';
+  }
+
+  if(warns.length){
+    h+='<div class="ndSect">ЗАМЕЧАНИЯ</div>';
+    warns.forEach(w=>{ h+='<div class="ndV bad">'+w+'</div>'; });
+  }
+
+  const hard=(Tnorm<=0)||warns.some(w=>w.includes('НЕ ДОПУСКАЕТСЯ'))||
+             (mountains&&capMount!=null&&Tnorm>capMount+1e-9);
+  h+='<div class="ndV '+(hard?'bad':'ok')+'">'+
+     (hard?'НОРМАТИВНАЯ ПРОДОЛЖИТЕЛЬНОСТЬ НЕ ОПРЕДЕЛЕНА — см. замечания'
+          :'Нормативная продолжительность определена')+
+     '</div>';
+
+  h+='<button class="ndCopy" id="ndCopy">Скопировать расчёт в заключение</button>';
+
+  out.innerHTML=h;
+  LAST={mode:mode, unit:unit, M1:M1, T1:T1, M2:M2, T2:T2, M:M,
+        base:base, method:method, steps:steps,
+        upCoef:upCoef, upName:upName, seisCoef:seisCoef,
+        mountains:mountains, capMount:capMount,
+        lmk:lmk, blk:blk, shf:shf, tech:tech,
+        Tnorm:Tnorm, Tcon:Tcon, diff:diff, verdict:verdict,
+        warns:warns, hard:hard};
+  const cp=document.getElementById('ndCopy');
+  if(cp) cp.addEventListener('click',copyReport);
+  save();
+}
+
+function reportText(){
+  const L=LAST;
+  if(!L) return '';
+  const f=(v,d)=>v==null||!isFinite(v)?'—'
+    :(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+  const P=[];
+  P.push('РАСЧЁТ НОРМАТИВНОЙ ПРОДОЛЖИТЕЛЬНОСТИ СТРОИТЕЛЬСТВА');
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СНиП 1.04.03-85* «Нормы продолжительности строительства и задела');
+  P.push('  в строительстве предприятий, зданий и сооружений».');
+  P.push('  Утв. постановлением Госстроя СССР и Госплана СССР от 17.04.1985');
+  P.push('  № 51/90, ред. от 17.07.1989 (Изменения № 1–4).');
+  P.push('  Часть I введена в действие с 01.01.1991, взамен СН 440-79.');
+  P.push('  Включён в перечень по 384-ФЗ (приказ Росстандарта от 02.04.2020');
+  P.push('  № 687, ред. от 05.09.2024) — применение добровольное.');
+  P.push('');
+  P.push('  ОГОВОРКА: нормы продолжительности строительства используются');
+  P.push('  при заключении договора строительного подряда и носят');
+  P.push('  СПРАВОЧНЫЙ характер (письмо Госстроя РФ от 24.03.2000 № 10-98).');
+  P.push('  Это ориентир для договора, а не императивный срок.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Метод: '+L.method);
+  if(L.mode==='interp'){
+    P.push('  Точка 1 из таблицы: '+f(L.M1,2)+' '+L.unit+' → '+f(L.T1,1)+' мес');
+    P.push('  Точка 2 из таблицы: '+f(L.M2,2)+' '+L.unit+' → '+f(L.T2,1)+' мес');
+    P.push('  Показатель объекта: '+f(L.M,2)+' '+L.unit);
+  }
+  P.push('');
+  P.push('РАСЧЁТ');
+  L.steps.forEach((s,i)=>{ P.push('  '+(i+1)+'. '+s); });
+  P.push('');
+  P.push('КОЭФФИЦИЕНТЫ');
+  P.push('  Повышающий (пп. 11–14, по п. 16 принимается только один): '+
+         f(L.upCoef,2)+(L.upName?' — '+L.upName:''));
+  if(L.seisCoef!==1) P.push('  Сейсмичность 7 баллов и выше (п. 15): '+
+         f(L.seisCoef,2)+' (применяется дополнительно к пп. 11–14)');
+  if(L.lmk!==1) P.push('  Лёгкие металлоконструкции (п. 17): '+f(L.lmk,2));
+  if(L.blk!==1) P.push('  Комплектно-блочный метод (п. 18): '+f(L.blk,2));
+  if(L.shf!==1) P.push('  Сменность (п. 19): '+f(L.shf,2));
+  P.push('  Итого коэффициент: '+f(L.upCoef*L.seisCoef*L.tech,3));
+  if(L.mountains) P.push('  Верхний предел по п. 13 (горы от 1500 м): '+
+         f(L.capMount,1)+' мес — коэффициент не применяется');
+  P.push('');
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Базовая норма: '+f(L.base,2)+' мес');
+  P.push('  Нормативная продолжительность: '+f(L.Tnorm,1)+' мес');
+  if(L.Tcon>0){
+    P.push('  Договорный срок: '+f(L.Tcon,1)+' мес');
+    if(L.verdict==='короткий'){
+      P.push('  Договорный срок КОРОЧЕ нормы на '+f(-L.diff,1)+' мес.');
+    }else if(L.verdict==='длинный'){
+      P.push('  Договорный срок ДЛИННЕЕ нормы на '+f(L.diff,1)+' мес.');
+    }else{
+      P.push('  Договорный срок совпадает с нормой.');
+    }
+  }
+  P.push('');
+  if(L.warns.length){
+    P.push('ЗАМЕЧАНИЯ');
+    L.warns.forEach((w,i)=>{ P.push('  '+(i+1)+'. '+w); });
+    P.push('');
+  }
+  P.push('ВЫВОД: '+(L.hard
+    ? 'нормативная продолжительность не определена — см. замечания.'
+    : 'нормативная продолжительность '+f(L.Tnorm,1)+' мес.'));
+  P.push('');
+  P.push('ПРИМЕЧАНИЯ');
+  P.push('  Норма по таблице СНиП принимается пользователем по своему');
+  P.push('  объекту; калькулятор выполняет интерполяцию и экстраполяцию');
+  P.push('  по п. 7, применяет коэффициенты и сравнивает с договорным сроком.');
+  P.push('  Приложение 3 СНиП (расчёт по стоимости СМР) НЕ применялось:');
+  P.push('  оно построено на ценах 1984 года и к текущим сметам неприменимо.');
+  P.push('  Норматив проверен 29.11.2026.');
+  return P.join('\n');
+}
+
+function copyReport(){
+  const txt=reportText();
+  if(!txt) return;
+  const btn=document.getElementById('ndCopy');
+  const done=ok=>{
+    if(!btn) return;
+    btn.classList.add('ok');
+    const old=btn.textContent;
+    btn.textContent=ok?'Скопировано в буфер':'Не удалось скопировать';
+    setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=old; },1800);
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+      return;
+    }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(ok);
+  }catch(e){ done(false); }
+}
+
+function syncMode(){
+  const m=el('ndMode').value;
+  const rows=document.querySelectorAll?document.querySelectorAll('.ndInterp'):[];
+  ['ndM1','ndT1','ndM2','ndT2','ndM'].forEach(id=>{
+    const e=el(id); if(!e) return;
+    const row=e.parentNode;
+    if(row) row.style.display=(m==='interp')?'':'none';
+  });
+  const b=el('ndBase');
+  if(b&&b.parentNode) b.parentNode.style.display=(m==='norm')?'':'none';
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      mode:el('ndMode').value, unit:el('ndUnit').value,
+      base:el('ndBase').value, m1:el('ndM1').value, t1:el('ndT1').value,
+      m2:el('ndM2').value, t2:el('ndT2').value, m:el('ndM').value,
+      region:el('ndRegion').value, seismo:el('ndSeismo').value,
+      desert:el('ndDesert').value, mount:el('ndMount').value,
+      lmk:el('ndLMK').value, block:el('ndBlock').value, shift:el('ndShift').value,
+      contract:el('ndContract').value
+    }));
+  }catch(e){}
+}
+
+function openPan(){ pan.classList.add('show'); syncMode(); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.duration.open=openPan;
+window.TOOLS.duration.close=closePan;
+
+if(el('ndclose')) el('ndclose').addEventListener('click',closePan);
+if(el('ndGo')) el('ndGo').addEventListener('click',calc);
+if(el('ndClear')) el('ndClear').addEventListener('click',()=>{
+  ['ndBase','ndM1','ndT1','ndM2','ndT2','ndM','ndContract'].forEach(id=>{
+    if(el(id)) el(id).value='';
+  });
+  if(el('ndOut')) el('ndOut').innerHTML='';
+  save();
+});
+['ndMode','ndRegion','ndSeismo','ndDesert','ndMount','ndLMK','ndBlock','ndShift']
+  .forEach(id=>{
+    if(!el(id)) return;
+    el(id).addEventListener('change',()=>{ save(); if(id==='ndMode') syncMode(); calc(); });
+  });
+['ndUnit','ndBase','ndM1','ndT1','ndM2','ndT2','ndM','ndContract'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('ndMode',d.mode); set('ndUnit',d.unit); set('ndBase',d.base);
+    set('ndM1',d.m1); set('ndT1',d.t1); set('ndM2',d.m2); set('ndT2',d.t2);
+    set('ndM',d.m); set('ndRegion',d.region); set('ndSeismo',d.seismo);
+    set('ndDesert',d.desert); set('ndMount',d.mount);
+    set('ndLMK',d.lmk); set('ndBlock',d.block); set('ndShift',d.shift);
+    set('ndContract',d.contract);
+  }catch(e){}
+})();
+
+})();
+
 </script>
 </body>
 </html>
