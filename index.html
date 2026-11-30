@@ -818,13 +818,29 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #tpanel .frow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:52px}
 #tpanel .sect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
   margin:11px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
-#tpanel .lay{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+#tpanel .lay{display:block;margin-bottom:6px;padding-bottom:6px;
+  border-bottom:1px dashed #1e2938}
+#tpanel .lay:last-child{border-bottom:none;padding-bottom:0}
+#tpanel .lay .ltop{display:flex;align-items:center;gap:5px}
 #tpanel .lay select{flex:1;min-width:0;background:#0f1620;border:1px solid var(--line2);
   border-radius:7px;color:var(--tx);padding:6px 6px;outline:none;
   font:11.5px -apple-system,sans-serif}
 #tpanel .lay input{width:62px;flex:0 0 auto;background:#0f1620;border:1px solid var(--line2);
   border-radius:7px;color:var(--tx);padding:6px 6px;outline:none;color-scheme:dark;
   font:11.5px ui-monospace,monospace;text-align:right}
+/* нижняя строка слоя: толщина и теплопроводность */
+#tpanel .lay .lbot{display:flex;align-items:center;gap:10px;margin-top:5px;
+  padding-left:1px}
+#tpanel .lay .lbot label{display:flex;align-items:center;gap:4px;font-size:10.5px;
+  color:var(--tx3);flex:0 0 auto}
+#tpanel .lay .lbot label b{font-weight:700;color:var(--tx2);font-size:11px}
+#tpanel .lay .lbot input{width:66px;text-align:right;padding:4px 6px;font-size:11px}
+#tpanel .lay .lbot .u2{font-size:9.5px;color:var(--tx3);margin-left:-5px}
+/* λ введена вручную — поле помечено, чтобы это не потерялось */
+#tpanel .lay .lbot input.man{border-color:#7a4a12;background:#1e1709;color:#e0a35c}
+#tpanel .lay .lbot input::placeholder{color:#5a6a80;opacity:1}
+#tpanel .lay .lbot .src{font-size:9px;color:var(--tx3);margin-left:auto;white-space:nowrap}
+#tpanel .lay .lbot .src.man{color:#e0a35c}
 #tpanel .lay .ins{flex:0 0 auto;font-size:10px;color:var(--tx3);cursor:pointer;
   padding:5px 6px;border:1px solid var(--line2);border-radius:6px;user-select:none}
 #tpanel .lay .ins.on{background:#1f4d33;border-color:#2f9e57;color:#7fe0a3}
@@ -3453,7 +3469,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <input id="hZot" type="number" step="1" value="214"><span class="u">сут</span>
   </div>
   <div class="frow">
-    <label>t coldest пятидневки</label>
+    <label>t холодной пятидневки</label>
     <input id="hTn" type="number" step="0.1" value="-25"><span class="u">°C</span>
   </div>
   <div class="frow">
@@ -3474,6 +3490,19 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   <div class="frow">
     <label>Коэффициент m<sub>р</sub></label>
     <input id="hMr" type="number" step="0.01" value="1"><span class="u"></span>
+  </div>
+  <div class="frow">
+    <label>Что за конструкцией</label>
+    <select id="hOut2">
+      <option value="outdoor" selected>Наружный воздух → α_н = 23</option>
+      <option value="coldbasement">Холодный подвал, сообщающийся с воздухом → 17</option>
+      <option value="attic">Чердак, подвал со световыми проёмами → 12</option>
+      <option value="unvented">Невентилируемое подполье → 6</option>
+    </select>
+  </div>
+  <div class="frow">
+    <label>Коэффициент k слоя</label>
+    <input id="hKexp" type="number" step="0.01" min="0" value="1"><span class="u">доли</span>
   </div>
 
   <div class="sect">СЛОИ КОНСТРУКЦИИ — от внутренней к наружной · ▲▼ меняют порядок</div>
@@ -3539,8 +3568,45 @@ q      удельные потери теплоты, Вт/м²
     m_р = 0,80 — для остальных конструкций.
 
 <i>СЛОЙ И КОНСТРУКЦИЯ — ф. (Г.7) и (Г.6)</i>
-  <b>R_s = δ / λ</b>
+  <b>R_s = δ / (λ · k)</b>
   <b>R_усл = 1/α_в + Σ R_s + 1/α_н</b>, м²·°C/Вт
+
+  k — коэффициент условий эксплуатации слоя,
+  доли ед. (ф. Г.7). Для теплоизоляционных
+  материалов принимается по СП 345.1325800.2017
+  (приложение Е), для остальных при отсутствии
+  данных k = 1.
+
+  λ берётся по приложению М настоящего свода
+  для условий эксплуатации А или Б. Для
+  теплоизоляционных материалов норматив
+  отправляет к СП 345.1325800.2017 (прил. Д).
+  Если у вас есть паспорт или протокол
+  испытаний — впишите λ вручную в поле слоя,
+  это точнее справочника.
+
+<i>ТЕПЛОПРОВОДНОСТЬ ВРУЧНУЮ</i>
+  В каждом слое рядом с толщиной есть поле λ.
+  Пусто — берётся справочная по приложению М
+  (видна серым в подсказке). Введено число —
+  используется оно, поле подсвечивается
+  и подписано «своя λ».
+  При смене материала ручная λ СБРАСЫВАЕТСЯ:
+  цифра относилась к другому материалу.
+
+<i>КОЭФФИЦИЕНТ α_н — таблица 6</i>
+  Зависит не только от вида конструкции,
+  но и от того, что за ней:
+  <b>23</b> — наружные стены, покрытия,
+       перекрытия над проездами;
+  <b>17</b> — перекрытия над холодными подвалами,
+       сообщающимися с наружным воздухом;
+  <b>12</b> — чердачные перекрытия, перекрытия
+       над подвалами со световыми проёмами;
+  <b>6</b>  — перекрытия над невентилируемыми
+       подвалами и техподпольями.
+  Для стен и покрытий всегда 23 — выбор
+  «что за конструкцией» на них не влияет.
 
   ВНИМАНИЕ: в редакции 2024 года сопротивление
   теплопередаче задано формулами (Г.6) и (Г.7)
@@ -3565,6 +3631,21 @@ q      удельные потери теплоты, Вт/м²
 
   Дополнительно нормируется перепад:
   <b>t_в − τ_в ≤ Δt_н</b> (таблица 5)
+
+  Таблица 5, жилые (стр. 1) и общественные
+  (стр. 2) — фиксированные значения:
+    стены 4,0 / 4,5; покрытия 3,0 / 4,0;
+    перекрытия 2,0 / 2,5; фонари — t_в − t_р.
+
+  Таблица 5, производственные (стр. 3) —
+  НЕ константы, а выражения через точку росы:
+    стены:    t_в − t_р, но не более 7;
+    покрытия: 0,8·(t_в − t_р), но не более 6;
+    перекрытия над проездами и подвалами: 2,5;
+    зенитные фонари: t_в − t_р.
+  При влажном воздухе (высокая φ) t_в − t_р мала,
+  и допустимый перепад получается меньше 7 и 6.
+  Жёсткие 7 и 6 — это только верхняя граница.
 
 <i>УДЕЛЬНЫЕ ПОТЕРИ</i>
   <b>q = ( t_в − t_н ) / R_усл</b>, Вт/м²
@@ -4840,7 +4921,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-29 20:00';
+const BOARD_VER='2026-11-30 10:10';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -10690,12 +10771,59 @@ const NODES={
 
 /* табл. 4 и 6 */
 const ALPHA_IN={wall:8.7, roof:8.7, floor:8.7, win:8.0, lantern:9.9};
+/* Таблица 6 — коэффициент теплоотдачи наружной поверхности α_н, Вт/(м²·°C).
+   Значение зависит не только от вида конструкции, но и от того, что за
+   ней: наружный воздух, холодный подвал, чердак или невентилируемое
+   подполье. Раньше для всех перекрытий жёстко стояло 6 — это верно
+   ТОЛЬКО для невентилируемых техподполий и подвалов, а для чердачного
+   перекрытия норматив даёт 12. Выбор вынесен в отдельное поле. */
+const ALPHA_OUT_BY={
+  outdoor:23,   /* наружные стены, покрытия, перекрытия над проездами */
+  coldbasement:17, /* перекрытия над холодными подвалами, сообщающимися с воздухом */
+  attic:12,     /* чердачные перекрытия, над подвалами со световыми проёмами */
+  unvented:6    /* над невентилируемыми подвалами и техподпольями */
+};
 const ALPHA_OUT={wall:23, roof:23, floor:6, win:23, lantern:23};
-/* табл. 5 */
-const DT={'1.1':{wall:4.0,roof:3.0,floor:2.0},
-          '1.2':{wall:4.0,roof:3.0,floor:2.0},
-          '2'  :{wall:4.5,roof:4.0,floor:2.5},
-          '3'  :{wall:7.0,roof:6.0,floor:2.5}};
+/* Таблица 5 — нормируемый температурный перепад Δt_н, °C.
+   ВАЖНО: для производственных зданий (категория 3, строка 3 таблицы 5)
+   норматив задаёт НЕ константы, а выражения через точку росы:
+     наружные стены        — t_в − t_р, но не более 7;
+     покрытия и чердачные  — 0,8·(t_в − t_р), но не более 6;
+     перекрытия над проездами, подвалами, подпольями — 2,5;
+     зенитные фонари       — t_в − t_р.
+   Раньше здесь стояли жёсткие 7,0 и 6,0 — при влажном режиме это
+   завышало допустимый перепад и пропускало конструкцию, которая
+   на самом деле не проходит. */
+const DT={'1.1':{wall:4.0,roof:3.0,floor:2.0,lantern:'dew'},
+          '1.2':{wall:4.0,roof:3.0,floor:2.0,lantern:'dew'},
+          '2'  :{wall:4.5,roof:4.0,floor:2.5,lantern:'dew'},
+          '3'  :{wall:'dew7',roof:'dew8_6',floor:2.5,lantern:'dew'}};
+
+/* Δt_н по таблице 5 с учётом выражений через точку росы.
+   dTr = t_в − t_р. Возвращает число или null, если не нормируется. */
+function dtNormFor(cat, kind, dTr){
+  const row=DT[cat];
+  if(!row) return undefined;
+  const v=row[kind];
+  if(v===undefined) return undefined;
+  if(typeof v==='number') return v;
+  if(v==='dew') return dTr;
+  if(v==='dew7') return Math.min(dTr, 7);
+  if(v==='dew8_6') return Math.min(0.8*dTr, 6);
+  return undefined;
+}
+
+/* Минимумы коэффициента m_р по п. 5.2 СП 50.13330.2024.
+   1,00 — светопрозрачные конструкции, а также покрытия и перекрытия
+          для зданий второй и третьей категорий;
+   0,63 — стены;
+   0,80 — остальные ограждающие конструкции. */
+function mrMin(cat, kind){
+  if(kind==='win') return 1.0;
+  if((kind==='roof'||kind==='floor') && (cat==='2'||cat==='3')) return 1.0;
+  if(kind==='wall') return 0.63;
+  return 0.80;
+}
 
 /* приложение М, табл. М.1: [поз., название, λ_А, λ_Б, μ] */
 const MAT=[
@@ -11002,6 +11130,8 @@ const elPhi=document.getElementById('hPhi');
 const elPhiOut=document.getElementById('hPhiOut');
 const elCond=document.getElementById('hCond');
 const elMr=document.getElementById('hMr');
+const elOut2=document.getElementById('hOut2');
+const elKexp=document.getElementById('hKexp');
 const elLays=document.getElementById('hLays');
 const elOut=document.getElementById('hOut');
 
@@ -11019,6 +11149,12 @@ function rBase(cat,kind,g){
   const nd=(NODES[cat]||{})[kind];
   if(!nd) return null;
   if(g<=GSOPS[0]) return nd[0];
+  /* Примечание 1 к таблице 3: для окон и светопрозрачных конструкций
+     при ГСОП свыше 12000 принимается значение для 12000 — это прямо
+     написано. Для покрытий и перекрытий категорий 2 и 3 (тоже узловые
+     кривые) норматив такого указания не даёт; здесь принято то же
+     ограничение сверху как единственно разумное — экстраполяция
+     вверх нормативом не предусмотрена. */
   if(g>=GSOPS[GSOPS.length-1]) return nd[nd.length-1];
   for(let i=1;i<GSOPS.length;i++){
     if(g<=GSOPS[i]){
@@ -11035,6 +11171,31 @@ function dewPoint(t,phi){
   const rh=Math.max(1,Math.min(100,phi))/100;
   const g=(a*t)/(b+t)+Math.log(rh);
   return (b*g)/(a-g);
+}
+
+/* ---------- ТЕПЛОПРОВОДНОСТЬ СЛОЯ ----------
+   По умолчанию λ берётся из приложения М СП 50.13330.2024 по номеру
+   материала и условиям эксплуатации А/Б. Но приложение М даёт λ для
+   типовых материалов; для конкретной партии, для материала не из списка
+   или при наличии протокола испытаний нужна своя цифра. Поэтому λ можно
+   задать вручную — она хранится в поле lam слоя.
+   lam === null или отсутствует  →  λ из справочника (приложение М). */
+function refLam(mi){
+  const m=MAT[mi];
+  if(!m) return null;
+  return (elCond && elCond.value==='B') ? m[3] : m[2];
+}
+
+/* действующая λ слоя: ручная, если задана, иначе справочная */
+function layLam(L){
+  if(!L) return null;
+  if(typeof L.lam==='number' && isFinite(L.lam) && L.lam>0) return L.lam;
+  return refLam(L.m);
+}
+
+/* задана ли λ вручную */
+function lamManual(L){
+  return !!(L && typeof L.lam==='number' && isFinite(L.lam) && L.lam>0);
 }
 
 /* Перемещение слоя на одну позицию: -1 вверх (к внутренней поверхности),
@@ -11064,6 +11225,10 @@ function renderLays(){
     const row=document.createElement('div');
     row.className='lay';
 
+    /* верхняя строка: материал и кнопки */
+    const top=document.createElement('div');
+    top.className='ltop';
+
     const sel=document.createElement('select');
     /* материалы сгруппированы, иначе список из 140 позиций нечитаем */
     let curGrp=null, curOpt=null;
@@ -11081,13 +11246,55 @@ function renderLays(){
       if(j===L.m) o.selected=true;
       curOpt.appendChild(o);
     });
-    sel.addEventListener('change',()=>{ L.m=parseInt(sel.value,10)||0; save(); });
-
     const inp=document.createElement('input');
     inp.type='number'; inp.step='1'; inp.min='0';
     inp.value=String(L.d);
     inp.title='Толщина, мм';
     inp.addEventListener('input',()=>{ L.d=parseFloat(inp.value)||0; save(); });
+
+    /* поле теплопроводности: пусто = взять из справочника (приложение М).
+       Справочное значение видно серым placeholder'ом, поэтому не теряется. */
+    const lamInp=document.createElement('input');
+    lamInp.type='number'; lamInp.step='0.001'; lamInp.min='0';
+    lamInp.classList.toggle('man', lamManual(L));
+    lamInp.value=lamManual(L)?String(L.lam):'';
+    const rl=refLam(L.m);
+    lamInp.placeholder=rl==null?'—':fmt(rl,3);
+    lamInp.title='Теплопроводность λ, Вт/(м·°C). Пусто — из приложения М '+
+      'СП 50.13330.2024. Своя цифра — из протокола испытаний.';
+    lamInp.addEventListener('input',()=>{
+      const v=parseFloat(String(lamInp.value).replace(',','.'));
+      if(lamInp.value.trim()==='' || !isFinite(v) || v<=0){
+        L.lam=null;
+        lamInp.classList.remove('man');
+      }else{
+        L.lam=v;
+        lamInp.classList.add('man');
+      }
+      srcLbl.textContent=lamManual(L)?'своя λ':'из прил. М';
+      srcLbl.classList.toggle('man',lamManual(L));
+      save();
+    });
+
+    const srcLbl=document.createElement('span');
+    srcLbl.className='src';
+    srcLbl.classList.toggle('man', lamManual(L));
+    srcLbl.textContent=lamManual(L)?'своя λ':'из прил. М';
+    srcLbl.title='Откуда взята теплопроводность этого слоя';
+
+    /* смена материала сбрасывает ручную λ: цифра относилась к другому
+       материалу, оставлять её было бы ошибкой */
+    sel.addEventListener('change',()=>{
+      L.m=parseInt(sel.value,10)||0;
+      L.lam=null;
+      lamInp.value='';
+      lamInp.classList.remove('man');
+      const r2=refLam(L.m);
+      lamInp.placeholder=r2==null?'—':fmt(r2,3);
+      srcLbl.textContent='из прил. М';
+      srcLbl.classList.remove('man');
+      save();
+    });
 
     const ins=document.createElement('span');
     ins.className='ins'+(L.ins?' on':'');
@@ -11119,8 +11326,35 @@ function renderLays(){
     del.title='Удалить слой';
     del.addEventListener('click',()=>{ lays.splice(i,1); renderLays(); save(); });
 
-    row.appendChild(sel); row.appendChild(inp); row.appendChild(ins);
-    row.appendChild(mv); row.appendChild(del);
+    top.appendChild(sel); top.appendChild(ins);
+    top.appendChild(mv); top.appendChild(del);
+
+    /* нижняя строка: δ и λ с подписями */
+    const bot=document.createElement('div');
+    bot.className='lbot';
+
+    const dLab=document.createElement('label');
+    const dB=document.createElement('b');
+    dB.textContent='δ';
+    dLab.appendChild(dB);
+    dLab.appendChild(inp);
+    const dU=document.createElement('span');
+    dU.className='u2'; dU.textContent='мм';
+
+    const lLab=document.createElement('label');
+    const lB=document.createElement('b');
+    lB.textContent='λ';
+    lLab.appendChild(lB);
+    lLab.appendChild(lamInp);
+    const lU=document.createElement('span');
+    lU.className='u2'; lU.textContent='Вт/(м·°C)';
+
+    bot.appendChild(dLab); bot.appendChild(dU);
+    bot.appendChild(lLab); bot.appendChild(lU);
+    bot.appendChild(srcLbl);
+
+    row.appendChild(top);
+    row.appendChild(bot);
     elLays.appendChild(row);
   });
 }
@@ -11131,7 +11365,9 @@ function save(){
       cat:elCat.value, kind:elKind.value,
       tv:elTv.value, tot:elTot.value, zot:elZot.value, tn:elTn.value,
       phi:elPhi.value, phiOut:elPhiOut.value,
-      cond:elCond.value, mr:elMr.value, lays:lays
+      cond:elCond.value, mr:elMr.value, lays:lays,
+      out2:elOut2?elOut2.value:'outdoor',
+      kexp:elKexp?elKexp.value:'1'
     }));
   }catch(e){}
 }
@@ -11361,7 +11597,6 @@ function calc(){
   const tv=parseFloat(elTv.value), tot=parseFloat(elTot.value);
   const zot=parseFloat(elZot.value), tn=parseFloat(elTn.value);
   const phi=parseFloat(elPhi.value), mr=parseFloat(elMr.value);
-  const lamCol=elCond.value==='B'?3:2;
 
   if(![tv,tot,zot,tn,phi,mr].every(v=>isFinite(v))){
     elOut.innerHTML='<div class="warn">Заполни климат: t внутреннего воздуха, t отопительного периода, длительность, t холодной пятидневки и влажность.</div>';
@@ -11383,20 +11618,37 @@ function calc(){
     return;
   }
   const rNorm=rTr*mr;
-  const aIn=ALPHA_IN[kind], aOut=ALPHA_OUT[kind];
+  const aIn=ALPHA_IN[kind];
+  /* α_н по таблице 6: для перекрытий зависит от того, что за конструкцией */
+  let aOut=ALPHA_OUT[kind];
+  if(kind==='floor' && elOut2 && ALPHA_OUT_BY[elOut2.value]!=null){
+    aOut=ALPHA_OUT_BY[elOut2.value];
+  }
 
-  let rk=0;
-  lays.forEach(L=>{
+  /* коэффициент условий эксплуатации слоя по (Г.7), доли ед. */
+  const kExpRaw=elKexp?parseFloat(elKexp.value):1;
+  const kExp=(isFinite(kExpRaw)&&kExpRaw>0)?kExpRaw:1;
+
+  let rk=0, badLam=null;
+  lays.forEach((L,i)=>{
     const m=MAT[L.m];
     if(!m) return;
-    const lam=lamCol===2?m[2]:m[3];
-    rk+=(L.d/1000)/lam;
+    const lam=layLam(L);
+    if(!(lam>0)){ if(badLam===null) badLam=i; return; }
+    /* (Г.7): R_s = δ/(λ·k) */
+    rk+=(L.d/1000)/(lam*kExp);
   });
+  if(badLam!==null){
+    elOut.innerHTML='<div class="warn">У слоя №'+(badLam+1)+' не задана '+
+      'теплопроводность. Впиши λ вручную или выбери материал из списка.</div>';
+    return;
+  }
   const r0=1/aIn+rk+1/aOut;
 
   const tauIn=tv-(tv-tn)/(r0*aIn);
   const dew=dewPoint(tv,phi);
-  const dtNorm=(DT[cat]||{})[kind];
+  /* Δt_н по таблице 5: для категории 3 зависит от точки росы */
+  const dtNorm=dtNormFor(cat, kind, tv-dew);
   const dtFact=tv-tauIn;
 
   const okR=r0>=rNorm-1e-9;
@@ -11414,8 +11666,8 @@ function calc(){
   lays.forEach(L=>{
     const m=MAT[L.m];
     if(!m) return;
-    const lam=lamCol===2?m[2]:m[3];
-    const Rs=(L.d/1000)/lam;
+    const lam=layLam(L);
+    const Rs=(L.d/1000)/(lam*kExp);
     const x0=xcum, x1=xcum+L.d;
     Rcum+=Rs;
     const t1=tv-dtn*Rcum/r0;
@@ -11462,18 +11714,21 @@ function calc(){
     const i=insIdx[0];
     const m=MAT[lays[i].m];
     if(m){
-      const lam=lamCol===2?m[2]:m[3];
+      const lam=layLam(lays[i]);
       let rkOther=0;
       lays.forEach((L,j)=>{
         if(j===i) return;
         const mm=MAT[L.m];
         if(!mm) return;
-        const l2=lamCol===2?mm[2]:mm[3];
-        rkOther+=(L.d/1000)/l2;
+        const l2=layLam(L);
+        if(!(l2>0)) return;
+        rkOther+=(L.d/1000)/(l2*kExp);
       });
       const needR=rNorm-(1/aIn+rkOther+1/aOut);
-      const needD=needR>0 ? needR*lam*1000 : 0;
-      need={mm:Math.ceil(needD/10)*10, lam:lam, name:m[1], now:lays[i].d};
+      /* толщина с учётом k: R = δ/(λ·k) → δ = R·λ·k */
+      const needD=needR>0 ? needR*lam*kExp*1000 : 0;
+      need={mm:Math.ceil(needD/10)*10, lam:lam, name:m[1], now:lays[i].d,
+            manual:lamManual(lays[i])};
     }
   }
 
@@ -11496,6 +11751,25 @@ function calc(){
      (dtNorm!==undefined?' / норма '+fmt(dtNorm):'')+' °C</b></div>';
   h+='<div class="kv"><span>Удельные потери теплоты q</span><b>'+fmt((tv-tn)/r0)+' Вт/м²</b></div>';
 
+  /* m_р ниже минимума по п. 5.2 — это ошибка, а не «оптимизация» */
+  const mrFloor=mrMin(cat,kind);
+  if(mr<mrFloor-1e-9){
+    h+='<div class="warn">Коэффициент m<sub>р</sub> = '+fmt(mr,2)+
+       ' ниже допустимого минимума '+fmt(mrFloor,2)+' для этой конструкции '+
+       '(п. 5.2 СП 50.13330.2024). Снижать m<sub>р</sub> можно только при '+
+       'выполнении комплексного требования по удельной теплозащитной '+
+       'характеристике здания (приложение Б, п. 10.1).</div>';
+  }
+  if(kExp!==1){
+    h+='<div class="kv"><span>Коэффициент условий эксплуатации k</span><b>'+
+       fmt(kExp,2)+'</b></div>';
+  }
+  if(kind==='floor'){
+    const OUTTXT2={outdoor:'наружный воздух',coldbasement:'холодный подвал',
+                   attic:'чердак',unvented:'невентилируемое подполье'};
+    h+='<div class="kv"><span>α<sub>н</sub> по табл. 6</span><b>'+fmt(aOut)+
+       ' · '+(OUTTXT2[elOut2?elOut2.value:'outdoor']||'—')+'</b></div>';
+  }
   if(!okTau){
     h+='<div class="warn">Конденсат: температура внутренней поверхности '+fmt(tauIn)+
        ' °C ниже точки росы '+fmt(dew)+' °C. Нужно утепление или вентиляция.</div>';
@@ -11560,8 +11834,10 @@ function calc(){
   LAST={cat:cat, kind:kind, tv:tv, tot:tot, zot:zot, tn:tn, phi:phi, mr:mr,
         g:g, rTr:rTr, rNorm:rNorm, rk:rk, r0:r0, aIn:aIn, aOut:aOut,
         tauIn:tauIn, dew:dew, dtNorm:dtNorm, dtFact:dtFact,
+        kExp:kExp, out2:(elOut2?elOut2.value:'outdoor'),
+        mrMin:mrMin(cat,kind),
         okR:okR, okTau:okTau, okDt:okDt, need:need, cond:elCond.value,
-        lays:lays.map(L=>({m:L.m, d:L.d, ins:!!L.ins})),
+        lays:lays.map(L=>({m:L.m, d:L.d, ins:!!L.ins, lam:L.lam==null?null:L.lam})),
         bands:bands, ifaces:ifaces, tauOut:tauOut,
         mIfaces:mIfaces, eIn:eIn, eOut:eOut, phiOut:phiOutOk,
         okMoist:okMoist, xCond:xCond, xCross:xCrossMarker(ifaces, dew)};
@@ -11585,6 +11861,11 @@ function reportText(){
              '1.2':'1.2 Детские, школы, медицинские организации',
              '2':'2 Общественные, административные и бытовые',
              '3':'3 Производственные'};
+  /* подписи для таблицы 6 — объявлены ДО использования в отчёте */
+  const OUTTXT={outdoor:'наружный воздух',
+                coldbasement:'холодный подвал, сообщающийся с воздухом',
+                attic:'чердак или подвал со световыми проёмами',
+                unvented:'невентилируемое подполье'};
   const P=[];
   P.push('ТЕПЛОТЕХНИЧЕСКИЙ РАСЧЁТ ОГРАЖДАЮЩЕЙ КОНСТРУКЦИИ');
   P.push('');
@@ -11608,25 +11889,53 @@ function reportText(){
   P.push('  Коэффициент m_р: '+f(L.mr,2));
   P.push('');
   P.push('СЛОИ КОНСТРУКЦИИ (от внутренней поверхности к наружной)');
+  let anyManual=false;
   L.lays.forEach((lay,i)=>{
     const m=MAT[lay.m];
     if(!m) return;
-    const lam=L.cond==='B'?m[3]:m[2];
+    const manual=(typeof lay.lam==='number'&&isFinite(lay.lam)&&lay.lam>0);
+    const lam=manual?lay.lam:(L.cond==='B'?m[3]:m[2]);
+    if(manual) anyManual=true;
     const R=(lay.d/1000)/lam;
     P.push('  '+(i+1)+'. '+m[1]+(lay.ins?' [утеплитель]':''));
-    P.push('     δ = '+f(lay.d,0)+' мм; λ = '+f(lam,3)+' Вт/(м·°C); R = '+f(R,3)+' м²·°C/Вт');
+    P.push('     δ = '+f(lay.d,0)+' мм; λ = '+f(lam,3)+' Вт/(м·°C)'+
+           (manual?' — ВВЕДЕНА ВРУЧНУЮ':' — приложение М')+
+           '; R = '+f(R,3)+' м²·°C/Вт');
   });
   P.push('');
   P.push('РАСЧЁТ');
   P.push('  (5.2) ГСОП = ('+f(L.tv,1)+' − '+f(L.tot,1)+') · '+f(L.zot,0)+
          ' = '+f(L.g,0)+' °C·сут/год');
   P.push('  Табл. 3: R_тр = '+f(L.rTr)+' м²·°C/Вт');
+  if(L.kind==='floor'){
+    P.push('  α_н принят по таблице 6 для варианта: '+(OUTTXT[L.out2]||'—')+'.');
+  }
   P.push('  (5.1) R_норм = '+f(L.rTr)+' · '+f(L.mr,2)+' = '+f(L.rNorm)+' м²·°C/Вт');
-  P.push('  (Г.7) Σ R_s = '+f(L.rk)+' м²·°C/Вт');
+  P.push('  (Г.7) Σ R_s = '+f(L.rk)+' м²·°C/Вт'+
+         (L.kExp!==1?' (с коэффициентом условий эксплуатации k = '+f(L.kExp,2)+')':''));
+  P.push('  Табл. 4: α_в = '+f(L.aIn)+' Вт/(м²·°C)');
+  P.push('  Табл. 6: α_н = '+f(L.aOut)+' Вт/(м²·°C)'+
+         (L.kind==='floor'?' ('+(OUTTXT[L.out2]||'—')+')':''));
   P.push('  (Г.6) R_усл = 1/'+f(L.aIn)+' + '+f(L.rk)+' + 1/'+f(L.aOut)+
          ' = '+f(L.r0)+' м²·°C/Вт');
   P.push('  q = ('+f(L.tv,1)+' − '+f(L.tn,1)+') / '+f(L.r0)+' = '+
          f((L.tv-L.tn)/L.r0)+' Вт/м²');
+  if(L.dtNorm!==undefined){
+    if(L.cat==='3' && (L.kind==='wall'||L.kind==='roof'||L.kind==='lantern')){
+      const dTr=L.tv-L.dew;
+      if(L.kind==='wall'){
+        P.push('  Табл. 5 (стр. 3): Δt_н = t_в − t_р = '+f(dTr,2)+
+               ' °C, но не более 7 → '+f(L.dtNorm,2)+' °C');
+      }else if(L.kind==='roof'){
+        P.push('  Табл. 5 (стр. 3): Δt_н = 0,8·(t_в − t_р) = '+
+               f(0.8*dTr,2)+' °C, но не более 6 → '+f(L.dtNorm,2)+' °C');
+      }else{
+        P.push('  Табл. 5 (стр. 3): Δt_н = t_в − t_р = '+f(L.dtNorm,2)+' °C');
+      }
+    }else{
+      P.push('  Табл. 5: Δt_н = '+f(L.dtNorm,2)+' °C');
+    }
+  }
   P.push('');
   P.push('РАСПРЕДЕЛЕНИЕ ТЕМПЕРАТУРЫ ПО СЕЧЕНИЮ');
   P.push('  (t_k = t_в − (t_в − t_н) · R_нак / R_о)');
@@ -11688,6 +11997,12 @@ function reportText(){
   P.push('  фрагмента) и требуют расчёта температурных полей.');
   P.push('  Температура точки росы вычислена по формуле Магнуса;');
   P.push('  СП 50.13330 собственной формулы не даёт.');
+  if(anyManual){
+    P.push('  Часть значений λ введена ВРУЧНУЮ и не взята из приложения М');
+    P.push('  СП 50.13330.2024. Такие значения должны опираться на протокол');
+    P.push('  испытаний или паспорт материала; за них отвечает тот, кто их');
+    P.push('  ввёл, а не норматив.');
+  }
   P.push('  Норматив проверен 28.11.2026.');
   return P.join('\n');
 }
@@ -11721,7 +12036,7 @@ function copyReport(){
 document.getElementById('hAdd').addEventListener('click',()=>{
   const hasIns=lays.some(L=>L.ins);
   /* по умолчанию — минвата каменная 80–125 (индекс 6 в MAT) */
-  lays.push({m:6, d:100, ins:!hasIns});
+  lays.push({m:6, d:100, ins:!hasIns, lam:null});
   renderLays(); save();
 });
 document.getElementById('hClear').addEventListener('click',()=>{
@@ -11729,10 +12044,17 @@ document.getElementById('hClear').addEventListener('click',()=>{
 });
 document.getElementById('hGo').addEventListener('click',()=>{ save(); calc(); });
 
-[elCat,elKind,elCond].forEach(e=>e.addEventListener('change',()=>{ save(); calc(); }));
+[elCat,elKind,elCond].forEach(e=>e.addEventListener('change',()=>{
+  /* у А и Б разные λ в приложении М — placeholder'ы надо обновить */
+  if(e===elCond) renderLays();
+  save(); calc();
+}));
 /* filter(Boolean) — если какого-то поля нет в разметке (устаревший
    кэш), панель не должна падать целиком */
-[elTv,elTot,elZot,elTn,elPhi,elPhiOut,elMr].filter(Boolean).forEach(e=>{
+[elOut2,elKexp].filter(Boolean).forEach(e=>{
+  e.addEventListener('change',()=>{ save(); calc(); });
+});
+[elTv,elTot,elZot,elTn,elPhi,elPhiOut,elMr,elKexp].filter(Boolean).forEach(e=>{
   e.addEventListener('input',save);
   e.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
@@ -11759,7 +12081,17 @@ document.getElementById('tclose').addEventListener('click',closePan);
     if(c.phiOut!==undefined) elPhiOut.value=c.phiOut;
     if(c.cond) elCond.value=c.cond;
     if(c.mr!==undefined) elMr.value=c.mr;
-    if(Array.isArray(c.lays)) lays=c.lays.map(x=>({m:x.m|0,d:x.d||0,ins:!!x.ins}));
+    if(c.out2 && elOut2) elOut2.value=c.out2;
+    if(c.kexp!==undefined && elKexp) elKexp.value=c.kexp;
+    if(Array.isArray(c.lays)){
+      /* lam может отсутствовать в старых записях — тогда λ из справочника */
+      lays=c.lays.map(x=>({
+        m:x.m|0,
+        d:x.d||0,
+        ins:!!x.ins,
+        lam:(typeof x.lam==='number'&&isFinite(x.lam)&&x.lam>0)?x.lam:null
+      }));
+    }
   }else{
     /* первый запуск: минвата 100 плюс кирпич 380 — типовая стена.
        Индексы в MAT: 6 — минвата каменная 80–125, 25 — кирпич глиняный */
