@@ -94,6 +94,79 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
 
+/* ---------- приёмка окон: панель ---------- */
+#wnpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(430px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#wnpanel.show{display:block}
+#wnclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#wnclose:hover{color:var(--tx)}
+#wnpanel .wnrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#wnpanel .wnrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:178px;line-height:1.3}
+#wnpanel .wnrow input,#wnpanel .wnrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#wnpanel .wnrow input:focus,#wnpanel .wnrow select:focus{border-color:var(--acc)}
+#wnpanel .wnrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#wnpanel .go{display:flex;gap:6px;margin-top:10px}
+#wnpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#wnpanel .go button:hover{border-color:var(--acc)}
+#wnpanel .ok,#wnpanel .bad,#wnpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#wnpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#wnpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#wnpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#wnpanel .wnH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#wnpanel .wnT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#wnpanel .wnT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#wnpanel .wnT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#wnpanel .wnT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#wnpanel .wnNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
+/* ---------- исполнительная геодезия: панель ---------- */
+#gdpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(430px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#gdpanel.show{display:block}
+#gdclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#gdclose:hover{color:var(--tx)}
+#gdpanel .gdrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#gdpanel .gdrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:172px;line-height:1.3}
+#gdpanel .gdrow input,#gdpanel .gdrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#gdpanel .gdrow input:focus,#gdpanel .gdrow select:focus{border-color:var(--acc)}
+#gdpanel .gdrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#gdpanel .go{display:flex;gap:6px;margin-top:10px}
+#gdpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#gdpanel .go button:hover{border-color:var(--acc)}
+#gdpanel .ok,#gdpanel .bad,#gdpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#gdpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#gdpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#gdpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#gdpanel .gdH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#gdpanel .gdT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#gdpanel .gdT td,#gdpanel .gdT th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+#gdpanel .gdT th{font-size:10px;color:var(--tx3);font-weight:600}
+#gdpanel .gdT td:last-child,#gdpanel .gdT th:last-child{text-align:right}
+#gdpanel .gdT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#gdpanel .gdNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
 /* ---------- приёмка сборных ж/б: панель ---------- */
 #pcpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(430px,calc(100vw - 32px));
@@ -2055,6 +2128,8 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="steelmont"><span class="tmi-ic">🏗</span>Монтаж стальных конструкций</div>
     <div class="tmi" data-tool="roof"><span class="tmi-ic">🏠</span>Кровля и фасады</div>
     <div class="tmi" data-tool="precast"><span class="tmi-ic">🧱</span>Приёмка сборных ж/б</div>
+    <div class="tmi" data-tool="geod"><span class="tmi-ic">📐</span>Исполнительная геодезия</div>
+    <div class="tmi" data-tool="windows"><span class="tmi-ic">🪟</span>Приёмка окон</div>
 
     <div class="tmg">Приёмка работ</div>
     <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
@@ -2435,6 +2510,127 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </div>
 
   <div id="btOut"></div>
+</div>
+
+<!-- приёмка окон, ГОСТ 30971-2012 -->
+<div id="wnpanel">
+  <div class="chead"><span>ПРИЁМКА ОКОН</span><span id="wnclose">✕</span></div>
+
+  <div class="wnrow">
+    <label>Что проверяем</label>
+    <select id="wnWhat">
+      <option value="gap">монтажный зазор (табл. 2)</option>
+      <option value="fasten">шаг крепёжных элементов (табл. Г.1)</option>
+      <option value="dev">отклонение от вертикали / горизонтали</option>
+      <option value="defect">дефекты проёма и шва</option>
+    </select>
+  </div>
+
+  <div class="wnrow">
+    <label>Материал профиля</label>
+    <select id="wnMat">
+      <option value="pvcW">ПВХ белый</option>
+      <option value="pvcC">ПВХ цветной</option>
+      <option value="wood">древесина</option>
+      <option value="alu">алюминиевый сплав</option>
+    </select>
+  </div>
+
+  <div class="wnrow">
+    <label>Габарит блока / ширина коробки</label>
+    <input id="wnSize" type="text" inputmode="decimal" value="1500">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="wnrow">
+    <label>Длина проверяемого участка</label>
+    <input id="wnLen" type="text" inputmode="decimal" value="1000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="wnrow">
+    <label>Факт: зазор a / шаг / откл.</label>
+    <input id="wnA" type="text" inputmode="decimal" value="30">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="wnrow">
+    <label>Факт: зазор b (только зазор)</label>
+    <input id="wnB" type="text" inputmode="decimal" value="12">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="wnrow">
+    <label>Что именно (для откл./дефекта)</label>
+    <select id="wnKind">
+      <option value="opening">стороны проёма / кромка проёма</option>
+      <option value="block">смонтированный блок / шов</option>
+    </select>
+  </div>
+
+  <div class="go">
+    <button id="wnGo">Проверить</button>
+    <button id="wnClear">Очистить</button>
+  </div>
+
+  <div id="wnOut"></div>
+</div>
+
+<!-- исполнительная геодезия, СП 126.13330.2017 -->
+<div id="gdpanel">
+  <div class="chead"><span>ИСПОЛНИТЕЛЬНАЯ ГЕОДЕЗИЯ</span><span id="gdclose">✕</span></div>
+
+  <div class="gdrow">
+    <label>Что проверяем</label>
+    <select id="gdWhat">
+      <option value="accuracy">хватает ли точности прибора на допуск</option>
+      <option value="axes">передача осей по высоте (табл. 7.2)</option>
+      <option value="marks">передача отметок на монтажный горизонт (табл. 7.3)</option>
+      <option value="ref">справочник СКП по видам работ (табл. 7.1)</option>
+    </select>
+  </div>
+
+  <div class="gdrow">
+    <label>Допуск по проекту</label>
+    <input id="gdTol" type="text" inputmode="decimal" value="10">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="gdrow">
+    <label>Коэффициент t</label>
+    <select id="gdT">
+      <option value="2">2</option>
+      <option value="2.5">2,5</option>
+      <option value="3">3</option>
+    </select>
+  </div>
+
+  <div class="gdrow">
+    <label>СКП прибора по паспорту</label>
+    <input id="gdM" type="text" inputmode="decimal" value="2">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="gdrow">
+    <label>Высота передачи</label>
+    <input id="gdH" type="text" inputmode="decimal" value="90">
+    <span class="u">м</span>
+  </div>
+
+  <div class="gdrow">
+    <label>Способ переноса отметок</label>
+    <select id="gdWay">
+      <option value="tape">стальная рулетка</option>
+      <option value="laser">лазерная рулетка / тахеометр</option>
+    </select>
+  </div>
+
+  <div class="go">
+    <button id="gdGo">Проверить</button>
+    <button id="gdClear">Очистить</button>
+  </div>
+
+  <div id="gdOut"></div>
 </div>
 
 <!-- приёмка сборных ж/б, СП 70.13330.2012 табл. 6.1 и 6.5 -->
@@ -6392,7 +6588,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 18:17';
+const BOARD_VER='2026-12-03 18:27';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20927,6 +21123,560 @@ if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
 
 const pan=document.getElementById('impanel');
 if(!pan) return;
+/* ================= ПРИЁМКА ОКОН =================
+   Источник: ГОСТ 30971-2012 «Швы монтажные узлов примыкания оконных
+   блоков к стеновым проёмам. Общие технические условия»
+   (с Поправкой; проверено 03.12.2026).
+
+   ПОЧЕМУ ИМЕННО ЭТОТ СТАНДАРТ. В СП 70.13330.2012 допусков на монтаж
+   оконных блоков нет вообще: там в перечне ссылок стоит ГОСТ 30971,
+   и нормирование отдано ему. Поэтому окна считаются по ГОСТ 30971,
+   а не «по СП 70».
+
+   Что проверяется:
+     • таблица 2 — размеры монтажного зазора (a и b) по материалу
+       профиля и габариту блока;
+     • таблица Г.1 — расстояния между крепёжными элементами;
+     • п. 5.2.3 — отклонение сторон проёма от вертикали и горизонтали:
+       не более 4,0 мм на 1 м;
+     • п. 5.2.4 — отклонение смонтированного блока: не более 1,5 мм
+       на 1 м длины, но не более 3 мм на высоту изделия;
+     • п. 5.3.1 — выколы и раковины на кромках проёма не более 10 мм;
+     • раковины и сквозные щели в шве более 6 мм не допускаются.
+
+   Предел по блоку двойной: 1,5 мм/м И 3 мм на высоту изделия.
+   Оба условия должны выполняться одновременно — на высоком блоке
+   ограничение 3 мм срабатывает раньше.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('wnpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.windows={panel:pan, name:'Приёмка окон'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+const f2=v=>v.toFixed(2).replace('.',',');
+
+/* Таблица 2 — размеры монтажного зазора.
+   [материал, нижняя граница габарита, верхняя, a_min, a_max, b_min, b_max] */
+const GAP=[
+  ['wood','over2000',2000,Infinity,10,45,5,20],
+  ['alu','over2000',2000,Infinity,15,60,5,20],
+  ['pvcW','lt2000',0,2000,20,60,10,20],
+  ['pvcW','2000to3500',2000,3500,25,60,10,20],
+  ['pvcC','lt2000',0,2000,15,65,10,20],
+  ['pvcC','2000to3500',2000,3500,15,60,15,20]
+];
+
+/* Таблица Г.1 — расстояния между крепёжными элементами, мм */
+const FASTEN={
+  pvcW:[[62,700],[Infinity,600]],
+  pvcC:[[62,600],[Infinity,500]],
+  wood:[[78,800],[Infinity,700]],
+  alu: [[48,600],[Infinity,600]]
+};
+
+const MATNAME={pvcW:'ПВХ белый',pvcC:'ПВХ цветной',wood:'древесина',alu:'алюминиевый сплав'};
+
+let LAST=null;
+
+function gapRow(mat,size){
+  for(const r of GAP){
+    if(r[0]!==mat) continue;
+    if(size>r[2]-1e-9 && size<=r[3]+1e-9) return r;
+    /* «свыше 2000» — верхняя граница не ограничена */
+    if(r[3]===Infinity && size>r[2]) return r;
+  }
+  return null;
+}
+
+function fastenLimit(mat,width){
+  const rows=FASTEN[mat];
+  if(!rows) return null;
+  for(const [hi,val] of rows){
+    if(width<=hi+1e-9) return {mm:val, band:'до '+hi+' мм'};
+  }
+  return {mm:rows[rows.length-1][1], band:'свыше '+rows[rows.length-2][0]+' мм'};
+}
+
+function calc(){
+  const what=el('wnWhat').value;
+  const mat=el('wnMat').value;
+  const size=num(el('wnSize').value);
+  const len=num(el('wnLen').value);
+  const a=num(el('wnA').value);
+  const b=num(el('wnB').value);
+  const kind=el('wnKind').value;
+
+  let ok=null, detail={};
+
+  if(what==='gap'){
+    const r=gapRow(mat,size);
+    if(r){
+      const aOK = a>=r[4]-1e-9 && a<=r[5]+1e-9;
+      const bOK = b>=r[6]-1e-9 && b<=r[7]+1e-9;
+      ok = aOK && bOK;
+      detail={aMin:r[4],aMax:r[5],bMin:r[6],bMax:r[7],aOK,bOK,
+              band:(r[3]===Infinity?'свыше '+r[2]+' мм':(r[2]+'–'+r[3]+' мм'))};
+    }
+  }else if(what==='fasten'){
+    const L=fastenLimit(mat,size);
+    if(L){
+      ok = a<=L.mm+1e-9;
+      detail={limit:L.mm,band:L.band};
+    }
+  }else if(what==='dev'){
+    /* проём — 4,0 мм/м (п. 5.2.3);
+       блок — 1,5 мм/м, но не более 3 мм на высоту изделия (п. 5.2.4) */
+    const isBlock = (kind==='block');
+    const perM = isBlock ? 1.5 : 4.0;
+    const need = perM*(len/1000);
+    const capOnHeight = isBlock ? 3 : null;
+    const limit = capOnHeight!=null ? Math.min(need,capOnHeight) : need;
+    ok = Math.abs(a)<=limit+1e-9;
+    detail={perM,need,cap:capOnHeight,limit,isBlock};
+  }else{
+    const isEdge = (kind==='opening');
+    const lim = isEdge ? 10 : 6;
+    ok = a<=lim+1e-9;
+    detail={limit:lim,isEdge};
+  }
+
+  LAST={what,mat,size,len,a,b,kind,ok,detail};
+  render();
+}
+
+function render(){
+  const out=el('wnOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST, D=L.detail;
+
+  let h='<div class="wnH">Норматив</div>';
+
+  if(L.what==='gap'){
+    h+='<table class="wnT">';
+    h+='<tr><td>Материал</td><td>'+MATNAME[L.mat]+'</td></tr>';
+    h+='<tr><td>Габарит блока</td><td>'+f1(L.size)+' мм</td></tr>';
+    h+='<tr><td>Диапазон по таблице 2</td><td>'+D.band+'</td></tr>';
+    h+='<tr><td>Зазор a: норма / факт</td><td>'+D.aMin+'–'+D.aMax+' / '+f1(L.a)+' мм</td></tr>';
+    h+='<tr><td>Зазор b: норма / факт</td><td>'+D.bMin+'–'+D.bMax+' / '+f1(L.b)+' мм</td></tr>';
+    h+='<tr class="sum"><td>Вывод</td><td>'+(L.ok?'годно':'брак')+'</td></tr>';
+    h+='</table>';
+
+    if(L.ok){
+      h+='<div class="ok"><b>ЗАЗОРЫ В НОРМЕ.</b> a = '+f1(L.a)+' мм при '+D.aMin+'–'+D.aMax+
+         ', b = '+f1(L.b)+' мм при '+D.bMin+'–'+D.bMax+'.</div>';
+    }else{
+      let why=[];
+      if(!D.aOK) why.push('a = '+f1(L.a)+' мм вне '+D.aMin+'–'+D.aMax);
+      if(!D.bOK) why.push('b = '+f1(L.b)+' мм вне '+D.bMin+'–'+D.bMax);
+      h+='<div class="bad"><b>ЗАЗОР ВНЕ НОРМЫ.</b> '+why.join('; ')+'.<br>'+
+         'Слишком узкий зазор не даёт блоку температурного расширения — '+
+         'его зажмёт, появится трещина или перекос створки. Слишком широкий '+
+         'не заполняется пеной по сечению и продувается.</div>';
+    }
+    h+='<div class="warn"><b>Максимальный размер зазора — не более 60 мм</b> '+
+       '(примечание к таблице 2), независимо от того, что верхняя граница '+
+       'в строке может быть больше. Для ленточного остекления свыше 6 м и '+
+       'остекления фасадов зазор принимают расчётом или по рекомендациям '+
+       'производителя профильной системы.</div>';
+
+  }else if(L.what==='fasten'){
+    h+='<table class="wnT">';
+    h+='<tr><td>Материал</td><td>'+MATNAME[L.mat]+'</td></tr>';
+    h+='<tr><td>Ширина коробки</td><td>'+f1(L.size)+' мм ('+D.band+')</td></tr>';
+    h+='<tr><td>Предельный шаг по таблице Г.1</td><td>'+D.limit+' мм</td></tr>';
+    h+='<tr><td>Фактический шаг</td><td>'+f1(L.a)+' мм</td></tr>';
+    h+='<tr class="sum"><td>Вывод</td><td>'+(L.ok?'годно':'брак')+'</td></tr>';
+    h+='</table>';
+    if(L.ok){
+      h+='<div class="ok"><b>ШАГ В НОРМЕ.</b> '+f1(L.a)+' мм при пределе '+D.limit+
+         ' мм. Запас '+f1(D.limit-L.a)+' мм.</div>';
+    }else{
+      h+='<div class="bad"><b>ШАГ ПРЕВЫШЕН.</b> '+f1(L.a)+' мм при пределе '+D.limit+
+         ' мм — на '+f1(L.a-D.limit)+' мм больше. Блок слабее закреплён, '+
+         'чем допускает стандарт: при ветровой нагрузке возможен отрыв по краю.</div>';
+    }
+    h+='<div class="warn"><b>Кроме шага проверяются края:</b> от внутреннего угла '+
+       'коробки до крепёжного элемента — не более 150–180 мм; от узла импостного '+
+       'соединения — 120–180 мм (п. Г.1.3). Выбор крепежа и глубину заделки '+
+       'устанавливают в рабочей документации на основании расчёта несущей способности.</div>';
+
+  }else if(L.what==='dev'){
+    const isBlock = D.isBlock;
+    h+='<table class="wnT">';
+    h+='<tr><td>Что проверяется</td><td>'+(isBlock?'смонтированный блок':'стороны проёма')+'</td></tr>';
+    h+='<tr><td>Длина участка</td><td>'+f1(L.len)+' мм</td></tr>';
+    h+='<tr><td>Норма</td><td>'+f1(D.perM)+' мм на 1 м</td></tr>';
+    h+='<tr><td>Расчётный предел</td><td>'+f2(D.need)+' мм</td></tr>';
+    if(D.cap!=null){
+      h+='<tr><td>Ограничение на высоту изделия</td><td>'+D.cap+' мм</td></tr>';
+    }
+    h+='<tr class="sum"><td>Принимаемый предел</td><td>'+f2(D.limit)+' мм</td></tr>';
+    h+='<tr><td>Фактическое отклонение</td><td>'+f1(L.a)+' мм</td></tr>';
+    h+='</table>';
+    if(L.ok){
+      h+='<div class="ok"><b>В ПРЕДЕЛАХ.</b> Отклонение '+f1(L.a)+' мм при пределе '+
+         f2(D.limit)+' мм.</div>';
+    }else{
+      h+='<div class="bad"><b>СВЕРХ ДОПУСКА.</b> Отклонение '+f1(L.a)+' мм при пределе '+
+         f2(D.limit)+' мм.<br>'+
+         (isBlock
+           ? 'По п. 5.2.4 такой блок подлежит переустановке. Обратите внимание: '+
+             'на высоком изделии ограничение 3 мм срабатывает раньше, чем 1,5 мм/м.'
+           : 'По п. 5.2.4 установка блока в проём с такими отклонениями '+
+             'не допускается — сначала рихтуется проём.')+'</div>';
+    }
+    if(isBlock){
+      h+='<div class="warn"><b>Предел по блоку двойной:</b> не более 1,5 мм на 1 м длины '+
+         'И не более 3 мм на высоту изделия (п. 5.2.4). Оба условия должны '+
+         'выполняться одновременно.</div>';
+    }else{
+      h+='<div class="warn"><b>Проём:</b> отклонение от вертикали и горизонтали сторон '+
+         'не более 4,0 мм на 1 м (п. 5.2.3). Проверяют тремя способами: строительным '+
+         'уровнем (ширина и высота не менее трёх раз), измерением диагоналей, '+
+         'лазерным построителем плоскостей.</div>';
+    }
+
+  }else{
+    const isEdge = D.isEdge;
+    h+='<table class="wnT">';
+    h+='<tr><td>Вид дефекта</td><td>'+(isEdge?'кромка проёма':'монтажный шов')+'</td></tr>';
+    h+='<tr><td>Предел</td><td>'+D.limit+' мм</td></tr>';
+    h+='<tr><td>Фактический размер</td><td>'+f1(L.a)+' мм</td></tr>';
+    h+='<tr class="sum"><td>Вывод</td><td>'+(L.ok?'допустимо':'не допускается')+'</td></tr>';
+    h+='</table>';
+    if(L.ok){
+      h+='<div class="ok"><b>ДОПУСТИМО.</b> '+f1(L.a)+' мм при пределе '+D.limit+' мм.</div>';
+    }else{
+      h+='<div class="bad"><b>НЕ ДОПУСКАЕТСЯ.</b> '+f1(L.a)+' мм при пределе '+D.limit+
+         ' мм.<br>'+
+         (isEdge
+           ? 'По п. 5.3.1 кромки и поверхности проёмов не должны иметь выколов, '+
+             'раковин и наплывов раствора глубиной более 10 мм. Дефектные места '+
+             'шпаклюют водостойкими составами до монтажа блока.'
+           : 'Расслоения, сквозные зазоры, щели и раковины размером более 6 мм '+
+             'в монтажном шве не допускаются. Шов переделывается.')+'</div>';
+    }
+    h+='<div class="warn"><b>Шов проверяют не только на раковины:</b> по п. 6 '+
+       'проверяют глубину заполнения и размер шва, отсутствие пустот, щелей '+
+       'и отслоений, размер раковин. Заполнение теплоизоляционным материалом '+
+       'должно быть сплошным по сечению.</div>';
+  }
+
+  h+='<div class="wnNote"><b>Источник.</b> ГОСТ 30971-2012 «Швы монтажные узлов '+
+     'примыкания оконных блоков к стеновым проёмам. Общие технические условия» '+
+     '(с Поправкой). Таблицы 2 и Г.1, пункты 5.2.3, 5.2.4, 5.3.1, 6. '+
+     'Проверено 03.12.2026.<br><br>'+
+     '<b>Почему не СП 70.</b> В СП 70.13330.2012 допусков на монтаж оконных '+
+     'блоков нет: там стоит ссылка на этот ГОСТ, и нормирование отдано ему. '+
+     'Ссылаться на СП 70 по окнам — значит ссылаться на документ, который '+
+     'этот вопрос не регулирует.<br><br>'+
+     'Проверяется <b>один</b> параметр за раз. При приёмке окон контролируют '+
+     'ещё влажность утеплителя, паропроницаемость и температурный режим узла — '+
+     'это отдельные проверки по приложениям А, Д и Е.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.windows.v1', JSON.stringify({
+    what:el('wnWhat').value, mat:el('wnMat').value, size:el('wnSize').value,
+    len:el('wnLen').value, a:el('wnA').value, b:el('wnB').value, kind:el('wnKind').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.windows.v1')||'null');
+    if(!s) return;
+    el('wnWhat').value=s.what||'gap';
+    el('wnMat').value=s.mat||'pvcW';
+    el('wnSize').value=s.size||'1500';
+    el('wnLen').value=s.len||'1000';
+    el('wnA').value=s.a||'0';
+    el('wnB').value=s.b||'0';
+    el('wnKind').value=s.kind||'opening';
+  }catch(e){}
+}
+
+el('wnGo').addEventListener('click',()=>{ calc(); save(); });
+el('wnClear').addEventListener('click',()=>{
+  LAST=null; el('wnOut').innerHTML='';
+  try{ localStorage.removeItem('board.windows.v1'); }catch(e){}
+});
+el('wnclose').addEventListener('click',()=>pan.classList.remove('show'));
+['wnWhat','wnMat','wnKind'].forEach(id=>el(id).addEventListener('change',()=>{ calc(); }));
+load();
+calc();
+})();
+
+/* ================= ИСПОЛНИТЕЛЬНАЯ ГЕОДЕЗИЯ =================
+   Источник: СП 126.13330.2017 «Геодезические работы в строительстве»
+   (с Изменениями № 1, 2; дата введения 2018-04-25; проверено 03.12.2026).
+
+   ГЛАВНОЕ, ЧТО НАДО ЗНАТЬ ПРО ЭТОТ СП: он НЕ задаёт числовые допуски
+   на конструкции. По п. 8.4 исполнительной съёмке подлежат только те
+   геометрические параметры, «для которых установлены допуски
+   в нормативно-технической и (или) проектной документации». Сами
+   допуски — в СП 70 и в проекте. СП 126 задаёт МЕТОДИКУ контроля
+   и ТОЧНОСТЬ, с которой этот контроль надо выполнять.
+
+   Поэтому калькулятор считает три вещи:
+     1) хватает ли точности прибора, чтобы вообще контролировать
+        заданный проектом допуск;
+     2) предельную погрешность передачи осей по высоте (табл. 7.2);
+     3) предельную погрешность переноса отметок (табл. 7.3).
+
+   Формула (7.1) из п. 7.7: δ = t·m, где t = 2; 2,5; 3 — задаётся
+   в проекте производства геодезических работ, m — СКП по табл. 7.1.
+   Отсюда требуемая СКП m = δ/t.
+
+   ЧЕСТНАЯ ОГОВОРКА. В п. 8.6 есть своё условие (формула 8.1) о выборе
+   метода и средства измерений, но она в PDF вставлена картинкой и не
+   читается. Поэтому расчёт ведётся по формуле (7.1) и коэффициенту t
+   из п. 8.7 — это то, что в тексте читается однозначно.
+
+   Отдельно: по п. 8.11 застройщик (технический заказчик) при приёмке
+   работ по подземным сетям ОБЯЗАН провести контрольную геодезическую
+   съёмку. Это обязанность заказчика, а не подрядчика.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('gdpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.geod={panel:pan, name:'Исполнительная геодезия'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+const f2=v=>v.toFixed(2).replace('.',',');
+
+/* Таблица 7.2 — предельная погрешность взаимного положения осей.
+   Шаг передачи 30 м, до 300 м. */
+const AXES=[
+  [30,1],[60,1],[90,1],[120,2],[150,2],
+  [180,2],[210,3],[240,3],[270,3],[300,4]
+];
+
+/* Таблица 7.3 — предельные погрешности переноса отметок.
+   [верх диапазона, стальная рулетка, лазерная рулетка/тахеометр] */
+const MARKS=[
+  [30,3,2],[60,5,2],[90,7,2],[120,8,3],[150,9,3],
+  [180,10,3],[210,11,3],[240,12,4],[270,13,4],[300,14,6]
+];
+
+/* Таблица 7.1 — СКП при измерениях по видам работ */
+const REF=[
+  ['1. Вынос в натуру габаритов зданий и трасс от пунктов ГГС',
+   'линейные 1/5000; углы 10″; отметки реперов 2 или 5 мм/км', '5 / 10'],
+  ['2. Взаимное положение смежных осей, превышения на станции нивелирования',
+   '2 мм', '—'],
+  ['4. Передача отметок шаговым методом на высоту 15 / 30 / 75 м',
+   '1 / 2 / 3 мм', '—'],
+  ['6. Разметка ориентирных рисок для монтажа сборных ж/б (секция до 30 м)',
+   '1,0 мм', '—'],
+  ['7. Определение отметок на монтажном горизонте (секция до 30 м)',
+   '2,0 мм', '—'],
+  ['8. Положение осей сетей инженерно-технического обеспечения в плане',
+   '20 мм', '—'],
+  ['9. Поперечные и продольные уклоны сетей от проектного значения',
+   '5 мм', '—'],
+  ['10. Вынос знаков при земляных работах (планировка, траншеи, насыпи)',
+   'в плане 50 мм; по высоте 20 мм', '—']
+];
+
+let LAST=null;
+
+function calc(){
+  const what=el('gdWhat').value;
+  const tol=num(el('gdTol').value);
+  const tv=num(el('gdT').value);
+  const m=num(el('gdM').value);
+  const H=num(el('gdH').value);
+  const way=el('gdWay').value;
+
+  const mReq = tv>0 ? tol/tv : 0;
+  const delta = tv*m;              /* предельное отклонение при данной СКП */
+
+  /* табл. 7.2 */
+  let axes=null, axesRange='';
+  for(const [hi,val] of AXES){
+    if(H<=hi+1e-9){ axes=val; axesRange='до '+hi+' м'; break; }
+  }
+  if(axes==null && H>300) axesRange='свыше 300 м — по проекту ПОС и ППГР';
+
+  /* табл. 7.3 */
+  let marks=null, marksRange='';
+  for(const [hi,tape,laser] of MARKS){
+    if(H<=hi+1e-9){
+      marks = (way==='tape') ? tape : laser;
+      marksRange='до '+hi+' м';
+      break;
+    }
+  }
+  if(marks==null && H>300) marksRange='свыше 300 м — по проекту ПОС и ППГР';
+
+  LAST={what,tol,tv,m,H,way,mReq,delta,axes,axesRange,marks,marksRange};
+  render();
+}
+
+function render(){
+  const out=el('gdOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST;
+
+  if(L.what==='accuracy'){
+    let h='<div class="gdH">Условие по п. 7.7, формула (7.1)</div>';
+    h+='<table class="gdT">';
+    h+='<tr><td>Допуск по проекту δ</td><td>'+f1(L.tol)+' мм</td></tr>';
+    h+='<tr><td>Коэффициент t</td><td>'+String(L.tv).replace('.',',')+'</td></tr>';
+    h+='<tr><td>Предельное отклонение t·m</td><td>'+f1(L.delta)+' мм</td></tr>';
+    h+='<tr class="sum"><td>Требуемая СКП m = δ/t</td><td>'+f2(L.mReq)+' мм</td></tr>';
+    h+='<tr><td>СКП прибора по паспорту</td><td>'+f2(L.m)+' мм</td></tr>';
+    h+='</table>';
+
+    if(L.tol<=0 || L.tv<=0){
+      h+='<div class="warn"><b>Не задан допуск или коэффициент t.</b> '+
+         'Считать нечего: допуск берётся из проекта, t — из ППГР.</div>';
+    }else if(L.m<=L.mReq+1e-9){
+      h+='<div class="ok"><b>ПРИБОР ГОДИТСЯ.</b> Его СКП '+f2(L.m)+
+         ' мм не превышает требуемых '+f2(L.mReq)+' мм. '+
+         'Запас '+f2(L.mReq-L.m)+' мм.</div>';
+    }else{
+      h+='<div class="bad"><b>ПРИБОР НЕ ГОДИТСЯ.</b> СКП '+f2(L.m)+
+         ' мм больше требуемых '+f2(L.mReq)+' мм на '+f2(L.m-L.mReq)+' мм.<br>'+
+         'При таком приборе предельное отклонение выйдет t·m = '+f1(L.delta)+
+         ' мм вместо допуска '+f1(L.tol)+' мм. Нужен прибор точнее '+
+         f2(L.mReq)+' мм либо снижение t по ППГР (но t не произвольный: 2; 2,5; 3).</div>';
+    }
+
+    h+='<div class="warn"><b>Это проверка инструмента, а не конструкции.</b> '+
+       'Она отвечает только на вопрос «увидит ли прибор брак». '+
+       'Сам допуск δ задаётся проектом и СП 70 — СП 126 числовых допусков '+
+       'на конструкции не содержит (п. 8.4).</div>';
+
+    h+='<div class="gdNote">Формула (7.1): δ = t·m, п. 7.7. Коэффициент t = 2; 2,5; 3 '+
+       'указывается при разработке проекта производства геодезических работ (п. 7.7, 8.7).<br><br>'+
+       '<b>Оговорка:</b> в п. 8.6 есть отдельное условие выбора метода и средства '+
+       'измерений (формула 8.1), но она в PDF вставлена картинкой и не читается. '+
+       'Расчёт ведётся по формуле (7.1) — она в тексте читается однозначно.<br><br>'+
+       'Проверено 03.12.2026.</div>';
+    out.innerHTML=h;
+    return;
+  }
+
+  if(L.what==='axes'){
+    let h='<div class="gdH">Таблица 7.2 — взаимное положение осей</div>';
+    h+='<table class="gdT">';
+    h+='<tr><td>Высота передачи</td><td>'+f1(L.H)+' м</td></tr>';
+    h+='<tr><td>Диапазон</td><td>'+L.axesRange+'</td></tr>';
+    h+='<tr class="sum"><td>Предельная погрешность</td><td>'+
+       (L.axes!=null?L.axes+' мм':'по проекту')+'</td></tr>';
+    h+='</table>';
+    if(L.axes==null){
+      h+='<div class="warn"><b>Свыше 300 м норма не задана.</b> '+
+         'Таблица 7.2 заканчивается на 300 м; для больших высот предельные '+
+         'погрешности определяются проектами ПОС и ППГР.</div>';
+    }else{
+      h+='<div class="ok">При высоте '+f1(L.H)+' м взаимное положение осей после '+
+         'уравнивания не должно отклоняться более чем на <b>'+L.axes+' мм</b>.</div>';
+    }
+    h+='<div class="gdNote">Таблица 7.2 СП 126.13330.2017. Шаг передачи осей по вертикали '+
+       'и шаг уравнивания принят равным 30 м. Это точность ГЕОДЕЗИЧЕСКОЙ РАБОТЫ '+
+       '(выноса осей), а не допуск на конструкцию: у СП 70 на колонну те же '+
+       'величины другого порядка.<br><br>Проверено 03.12.2026.</div>';
+    out.innerHTML=h;
+    return;
+  }
+
+  if(L.what==='marks'){
+    let h='<div class="gdH">Таблица 7.3 — перенос отметок</div>';
+    h+='<table class="gdT">';
+    h+='<tr><td>Высота передачи</td><td>'+f1(L.H)+' м</td></tr>';
+    h+='<tr><td>Способ</td><td>'+(L.way==='tape'?'стальная рулетка':'лазерная рулетка / тахеометр')+'</td></tr>';
+    h+='<tr><td>Диапазон</td><td>'+L.marksRange+'</td></tr>';
+    h+='<tr class="sum"><td>Предельная погрешность</td><td>'+
+       (L.marks!=null?f1(L.marks)+' мм':'по проекту')+'</td></tr>';
+    h+='</table>';
+    if(L.marks==null){
+      h+='<div class="warn"><b>Свыше 300 м норма не задана</b> — по проектам ПОС и ППГР.</div>';
+    }else{
+      h+='<div class="ok">При переносе отметок на высоту '+f1(L.H)+' м способом «'+
+         (L.way==='tape'?'стальная рулетка':'лазерная рулетка / тахеометр')+
+         '» предельная погрешность — <b>'+f1(L.marks)+' мм</b>.</div>';
+    }
+    h+='<div class="gdNote">Таблица 7.3 СП 126.13330.2017. Обратите внимание: '+
+       'лазерная рулетка или электронный тахеометр дают вдвое-втрое меньшую '+
+       'погрешность, чем стальная рулетка, и разрыв растёт с высотой '+
+       '(на 270–300 м: 14 мм против 6 мм).<br><br>Проверено 03.12.2026.</div>';
+    out.innerHTML=h;
+    return;
+  }
+
+  /* справочник */
+  let h='<div class="gdH">Таблица 7.1 — СКП по видам работ</div>';
+  h+='<table class="gdT">';
+  h+='<tr><th>Вид работ</th><th>СКП</th></tr>';
+  REF.forEach(r=>{
+    h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';
+  });
+  h+='</table>';
+  h+='<div class="gdNote">Таблица 7.1 СП 126.13330.2017 (выборка). Значения даны для работ '+
+     'на пунктах внутренней разбивочной сети в условиях городской застройки; '+
+     'на незастроенной территории допуски указываются в ППГР.<br><br>'+
+     'По п. 7.7 правильность разбивочных работ проверяют контрольными ходами '+
+     'в направлениях, не совпадающих с принятыми при разбивке, с точностью '+
+     'не ниже, чем при разбивке.<br><br>'+
+     '<b>Обязанность заказчика:</b> по п. 8.11 при приёмке работ по подземным '+
+     'сетям застройщик (технический заказчик), осуществляющий технический надзор, '+
+     'должен провести контрольную геодезическую съёмку — проверить, соответствует ли '+
+     'построенное тому, что подрядчик показал на исполнительных чертежах.<br><br>'+
+     'Проверено 03.12.2026.</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.geod.v1', JSON.stringify({
+    what:el('gdWhat').value, tol:el('gdTol').value, t:el('gdT').value,
+    m:el('gdM').value, h:el('gdH').value, way:el('gdWay').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.geod.v1')||'null');
+    if(!s) return;
+    el('gdWhat').value=s.what||'accuracy';
+    el('gdTol').value=s.tol||'10';
+    el('gdT').value=s.t||'2';
+    el('gdM').value=s.m||'2';
+    el('gdH').value=s.h||'90';
+    el('gdWay').value=s.way||'tape';
+  }catch(e){}
+}
+
+el('gdGo').addEventListener('click',()=>{ calc(); save(); });
+el('gdClear').addEventListener('click',()=>{
+  LAST=null; el('gdOut').innerHTML='';
+  try{ localStorage.removeItem('board.geod.v1'); }catch(e){}
+});
+el('gdclose').addEventListener('click',()=>pan.classList.remove('show'));
+['gdWhat','gdT','gdWay'].forEach(id=>el(id).addEventListener('change',()=>{ calc(); }));
+load();
+calc();
+})();
+
 /* ================= ПРИЁМКА СБОРНЫХ Ж/Б КОНСТРУКЦИЙ =================
    Источник: СП 70.13330.2012 «Несущие и ограждающие конструкции»,
    таблица 6.1 (монтаж сборных бетонных и железобетонных конструкций)
