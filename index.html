@@ -94,6 +94,150 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
 
+/* ---------- приёмка сборных ж/б: панель ---------- */
+#pcpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(430px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#pcpanel.show{display:block}
+#pcclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#pcclose:hover{color:var(--tx)}
+#pcpanel .pcrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#pcpanel .pcrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:176px;line-height:1.3}
+#pcpanel .pcrow input,#pcpanel .pcrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#pcpanel .pcrow input:focus,#pcpanel .pcrow select:focus{border-color:var(--acc)}
+#pcpanel .pcrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#pcpanel .go{display:flex;gap:6px;margin-top:10px}
+#pcpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#pcpanel .go button:hover{border-color:var(--acc)}
+#pcpanel .ok,#pcpanel .bad,#pcpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#pcpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#pcpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#pcpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#pcpanel .pcH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#pcpanel .pcT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#pcpanel .pcT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#pcpanel .pcT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#pcpanel .pcT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#pcpanel .pcNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
+/* ---------- кровля и фасады: панель ---------- */
+#rfpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(424px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#rfpanel.show{display:block}
+#rfclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#rfclose:hover{color:var(--tx)}
+#rfpanel .rfrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#rfpanel .rfrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:170px;line-height:1.3}
+#rfpanel .rfrow input,#rfpanel .rfrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#rfpanel .rfrow input:focus,#rfpanel .rfrow select:focus{border-color:var(--acc)}
+#rfpanel .rfrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#rfpanel .go{display:flex;gap:6px;margin-top:10px}
+#rfpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#rfpanel .go button:hover{border-color:var(--acc)}
+#rfpanel .ok,#rfpanel .bad,#rfpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#rfpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#rfpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#rfpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#rfpanel .rfH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#rfpanel .rfT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#rfpanel .rfT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#rfpanel .rfT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#rfpanel .rfT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#rfpanel .rfNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
+/* ---------- монтаж стальных конструкций: панель ---------- */
+#smpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(424px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#smpanel.show{display:block}
+#smclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#smclose:hover{color:var(--tx)}
+#smpanel .smrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#smpanel .smrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:170px;line-height:1.3}
+#smpanel .smrow input,#smpanel .smrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#smpanel .smrow input:focus,#smpanel .smrow select:focus{border-color:var(--acc)}
+#smpanel .smrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#smpanel .go{display:flex;gap:6px;margin-top:10px}
+#smpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#smpanel .go button:hover{border-color:var(--acc)}
+#smpanel .ok,#smpanel .bad,#smpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#smpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#smpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#smpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#smpanel .smH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#smpanel .smT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#smpanel .smT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#smpanel .smT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#smpanel .smT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#smpanel .smNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
+/* ---------- приёмка свай: панель ---------- */
+#plpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(420px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#plpanel.show{display:block}
+#plclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#plclose:hover{color:var(--tx)}
+#plpanel .plrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#plpanel .plrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:162px;line-height:1.3}
+#plpanel .plrow input,#plpanel .plrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#plpanel .plrow input:focus,#plpanel .plrow select:focus{border-color:var(--acc)}
+#plpanel .plrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#plpanel .go{display:flex;gap:6px;margin-top:10px}
+#plpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#plpanel .go button:hover{border-color:var(--acc)}
+#plpanel .ok,#plpanel .bad,#plpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#plpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#plpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#plpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#plpanel .plH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#plpanel .plT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#plpanel .plT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#plpanel .plT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#plpanel .plT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#plpanel .plNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
 /* ---------- уплотнение грунта: панель ---------- */
 #cmpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(404px,calc(100vw - 32px));
@@ -1907,6 +2051,10 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="ks2"><span class="tmi-ic">🧾</span>Приёмка объёмов КС-2/КС-3</div>
     <div class="tmi" data-tool="estimate"><span class="tmi-ic">📊</span>Проверка сметы</div>
     <div class="tmi" data-tool="compaction"><span class="tmi-ic">🪨</span>Уплотнение грунта</div>
+    <div class="tmi" data-tool="piles"><span class="tmi-ic">📍</span>Приёмка свайных работ</div>
+    <div class="tmi" data-tool="steelmont"><span class="tmi-ic">🏗</span>Монтаж стальных конструкций</div>
+    <div class="tmi" data-tool="roof"><span class="tmi-ic">🏠</span>Кровля и фасады</div>
+    <div class="tmi" data-tool="precast"><span class="tmi-ic">🧱</span>Приёмка сборных ж/б</div>
 
     <div class="tmg">Приёмка работ</div>
     <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
@@ -2287,6 +2435,253 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </div>
 
   <div id="btOut"></div>
+</div>
+
+<!-- приёмка сборных ж/б, СП 70.13330.2012 табл. 6.1 и 6.5 -->
+<div id="pcpanel">
+  <div class="chead"><span>ПРИЁМКА СБОРНЫХ Ж/Б</span><span id="pcclose">✕</span></div>
+
+  <div class="pcrow">
+    <label>Что проверяем</label>
+    <select id="pcWhat">
+      <option value="blkAxis">п.1 — блоки и стаканы: совмещение с рисками осей</option>
+      <option value="cupBefore">п.2 — отметка дна стакана до выравнивающего слоя</option>
+      <option value="cupAfter">п.2 — отметка дна стакана после выравнивающего слоя</option>
+      <option value="lowCol">п.3 — колонны, панели несущих стен: нижнее сечение</option>
+      <option value="lowWall">п.3 — панели навесных стен: нижнее сечение</option>
+      <option value="lowBeam">п.3 — ригели, балки, фермы: нижнее сечение</option>
+      <option value="vert1">п.4 — оси колонн одноэтажных от вертикали</option>
+      <option value="vertMulti">п.5 — оси колонн многоэтажных в верхнем сечении</option>
+      <option value="markDiff">п.6 — разность отметок верха колонн одноэтажных</option>
+      <option value="tierDiff">п.7 — разность отметок яруса, контактная установка</option>
+      <option value="fndPlan">табл. 6.5 — размеры в плане</option>
+      <option value="fndCover">табл. 6.5 — толщина защитного слоя</option>
+      <option value="fndHeight">табл. 6.5 — положение по высоте</option>
+      <option value="fndAxis">табл. 6.5 — положение в плане от осей</option>
+    </select>
+  </div>
+
+  <div class="pcrow">
+    <label>Длина колонны</label>
+    <input id="pcLen" type="text" inputmode="decimal" value="6000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="pcrow">
+    <label>Номер яруса (для п.7)</label>
+    <input id="pcTier" type="text" inputmode="decimal" value="3">
+    <span class="u">шт</span>
+  </div>
+
+  <div class="pcrow">
+    <label>Фундамент / ростверк</label>
+    <select id="pcKind">
+      <option value="mono">монолитный</option>
+      <option value="precast">сборный</option>
+    </select>
+  </div>
+
+  <div class="pcrow">
+    <label>Фактическое отклонение</label>
+    <input id="pcFact" type="text" inputmode="decimal" value="5">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="go">
+    <button id="pcGo">Проверить</button>
+    <button id="pcClear">Очистить</button>
+  </div>
+
+  <div id="pcOut"></div>
+</div>
+
+<!-- кровля и фасады, СП 70.13330.2012 табл. 7.1-7.5 -->
+<div id="rfpanel">
+  <div class="chead"><span>КРОВЛЯ И ФАСАДЫ</span><span id="rfclose">✕</span></div>
+
+  <div class="rfrow">
+    <label>Что проверяем</label>
+    <select id="rfWhat">
+      <option value="sheetW">кровля: ширина профлиста</option>
+      <option value="sheetOver">кровля: торцевые свесы с гребёнками</option>
+      <option value="sheetBear">кровля: опирание профнастила на прогоны</option>
+      <option value="sandwich">кровля: укладка сэндвич-панелей</option>
+      <option value="panelStep">панели: уступ между смежными гранями</option>
+      <option value="panelSeam">панели: толщина шва по длине</option>
+      <option value="panelVert">панели: отклонение от вертикали</option>
+      <option value="guideDist">фасад: расстояние между направляющими</option>
+      <option value="guideAlign">фасад: соосность смежных направляющих</option>
+      <option value="guideStep">фасад: уступ направляющих по высоте</option>
+      <option value="cladGap">фасад: зазор между плитами облицовки</option>
+      <option value="sandwichZ">фасад: стык сэндвич Z-Lock</option>
+      <option value="sandwichS">фасад: стык сэндвич Secret-fix</option>
+      <option value="insCut">фасад: резка утеплителя в размер</option>
+      <option value="insGap">фасад: зазор между плитами утеплителя</option>
+      <option value="holeAxis">фасад: ось отверстия под дюбель</option>
+      <option value="holeDepth">фасад: глубина отверстия под дюбель</option>
+      <option value="holeDia">фасад: диаметр отверстия под дюбель</option>
+      <option value="holeEdge">фасад: от угла до отверстия</option>
+      <option value="cladVert">фасад: вертикальность облицовки</option>
+      <option value="facadePlane">фасад: плоскость фасада от вертикали</option>
+    </select>
+  </div>
+
+  <div class="rfrow">
+    <label>Длина элемента</label>
+    <input id="rfLen" type="text" inputmode="decimal" value="1000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="rfrow">
+    <label>Высота фасада</label>
+    <input id="rfHeight" type="text" inputmode="decimal" value="20000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="rfrow">
+    <label>Длина / диаметр дюбеля</label>
+    <input id="rfD" type="text" inputmode="decimal" value="60">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="rfrow">
+    <label>Фактическое значение</label>
+    <input id="rfFact" type="text" inputmode="decimal" value="3">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="go">
+    <button id="rfGo">Проверить</button>
+    <button id="rfClear">Очистить</button>
+  </div>
+
+  <div id="rfOut"></div>
+</div>
+
+<!-- монтаж стальных конструкций, СП 70.13330.2012 табл. 4.9 -->
+<div id="smpanel">
+  <div class="chead"><span>МОНТАЖ СТАЛЬНЫХ КОНСТРУКЦИЙ</span><span id="smclose">✕</span></div>
+
+  <div class="smrow">
+    <label>Что проверяем</label>
+    <select id="smWhat">
+      <option value="colTop">колонна: отметка опорной поверхности</option>
+      <option value="colNeigh">колонна: разность отметок соседних</option>
+      <option value="colAxis">колонна: смещение оси от разбивочной</option>
+      <option value="colVert">колонна: отклонение от вертикали</option>
+      <option value="colBow">колонна: стрела прогиба</option>
+      <option value="beamMark">ферма/балка: отметки опорных узлов</option>
+      <option value="beamShift">ферма/балка: смещение с оси из плоскости</option>
+      <option value="beamBow">ферма/балка: стрела прогиба сжатого пояса</option>
+      <option value="beamDist">ферма/балка: расстояние между осями</option>
+      <option value="beamSym">ферма/балка: симметричность установки</option>
+      <option value="purlin">расстояние между прогонами</option>
+      <option value="craneAxis">подкрановая балка: смещение оси</option>
+      <option value="craneRib">подкрановая балка: смещение опорного ребра</option>
+    </select>
+  </div>
+
+  <div class="smrow">
+    <label>Длина колонны / элемента</label>
+    <input id="smLen" type="text" inputmode="decimal" value="9000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="smrow">
+    <label>Высота фермы (для п.11)</label>
+    <input id="smTrussH" type="text" inputmode="decimal" value="3000">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="smrow">
+    <label>Фактическое отклонение</label>
+    <input id="smFact" type="text" inputmode="decimal" value="8">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="go">
+    <button id="smGo">Проверить</button>
+    <button id="smClear">Очистить</button>
+  </div>
+
+  <div id="smOut"></div>
+</div>
+
+<!-- приёмка свайных работ, СП 70.13330.2012 табл. 6.2 -->
+<div id="plpanel">
+  <div class="chead"><span>ПРИЁМКА СВАЙНЫХ РАБОТ</span><span id="plclose">✕</span></div>
+
+  <div class="plrow">
+    <label>Тип свайного элемента</label>
+    <select id="plType">
+      <option value="driven">свая ≤ 0,6 м (забивная, буровая)</option>
+      <option value="shell">свая-оболочка &gt; 0,6 до 3 м</option>
+    </select>
+  </div>
+
+  <div class="plrow">
+    <label>Размер стороны / диаметр</label>
+    <input id="plSize" type="text" inputmode="decimal" value="300">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="plrow">
+    <label>Тип ростверка / насадки</label>
+    <select id="plRaft">
+      <option value="mono">монолитный</option>
+      <option value="precastMono">сборный, выпуски арматуры омоноличены</option>
+      <option value="precastWeld">сборный, сварные / болтовые стыки</option>
+    </select>
+  </div>
+
+  <div class="plrow">
+    <label>Расположение свай</label>
+    <select id="plRows">
+      <option value="one">в один ряд по фасаду</option>
+      <option value="edge">два ряда и более — крайний ряд</option>
+      <option value="middle">два ряда и более — средний ряд</option>
+      <option value="across">два ряда и более — поперёк здания</option>
+    </select>
+  </div>
+
+  <div class="plrow">
+    <label>Направляющие устройства</label>
+    <select id="plGuides">
+      <option value="no">нет</option>
+      <option value="yes">есть (каркас, кондуктор, стрела)</option>
+    </select>
+  </div>
+
+  <div class="plrow">
+    <label>Смещение в плане, факт</label>
+    <input id="plShift" type="text" inputmode="decimal" value="45">
+    <span class="u">мм</span>
+  </div>
+
+  <div class="plrow">
+    <label>Всего свай в фундаменте</label>
+    <input id="plTotal" type="text" inputmode="decimal" value="40">
+    <span class="u">шт</span>
+  </div>
+
+  <div class="plrow">
+    <label>Из них на пределе допуска</label>
+    <input id="plAtLimit" type="text" inputmode="decimal" value="6">
+    <span class="u">шт</span>
+  </div>
+
+  <div class="plrow">
+    <label>Наклонные сваи, тангенс</label>
+    <input id="plTan" type="text" inputmode="decimal" value="0">
+    <span class="u">1:x</span>
+  </div>
+
+  <div class="go">
+    <button id="plGo">Проверить</button>
+    <button id="plClear">Очистить</button>
+  </div>
+
+  <div id="plOut"></div>
 </div>
 
 <!-- уплотнение грунта при обратной засыпке -->
@@ -5997,7 +6392,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 18:00';
+const BOARD_VER='2026-12-03 18:17';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20532,6 +20927,831 @@ if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
 
 const pan=document.getElementById('impanel');
 if(!pan) return;
+/* ================= ПРИЁМКА СБОРНЫХ Ж/Б КОНСТРУКЦИЙ =================
+   Источник: СП 70.13330.2012 «Несущие и ограждающие конструкции»,
+   таблица 6.1 (монтаж сборных бетонных и железобетонных конструкций)
+   и таблица 6.5 (фундаменты и ростверки). С Изменениями № 1, 3–8;
+   действует, проверено 03.12.2026.
+
+   Три вида нормы:
+     • «±N» — симметричный допуск;
+     • «−N» — односторонний, только вниз (отметка дна стакана до
+       устройства выравнивающего слоя: не ниже −20 мм);
+     • «+a / −b» — несимметричный интервал (толщина защитного слоя).
+
+   Пункты 4, 5, 6 таблицы 6.1 задают предел ПО ДЛИНЕ КОЛОННЫ, а пункт 7
+   для контактной установки — формулой 12 + 2·и, где и — порядковый номер
+   яруса. Эти зависимости реализованы как в норме, а не сведены к одному
+   числу.
+
+   ЧЕГО НЕТ. В пункте 7 таблицы 6.1 три строки, и две из них в PDF
+   не читаются (числа 10 и 7 стоят без привязки к строке). Поэтому
+   реализована только строка «контактная установка» с формулой 12 + 2·и;
+   остальные две в калькулятор не заведены.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('pcpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.precast={panel:pan, name:'Приёмка сборных ж/б'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+
+let LAST=null;
+
+const WHAT={
+  blkAxis:  {t:'6.1', p:'п. 1',  n:'Совмещение установочных ориентиров фундаментных блоков и стаканов с рисками разбивочных осей', sym:12},
+  cupBefore:{t:'6.1', p:'п. 2',  n:'Отметка дна стакана до устройства выравнивающего слоя', down:20},
+  cupAfter: {t:'6.1', p:'п. 2',  n:'Отметка дна стакана после устройства выравнивающего слоя', sym:5},
+  lowCol:   {t:'6.1', p:'п. 3',  n:'Совмещение ориентиров в нижнем сечении: колонны, панели несущих стен, объёмные блоки', sym:8},
+  lowWall:  {t:'6.1', p:'п. 3',  n:'Совмещение ориентиров в нижнем сечении: панели навесных стен', sym:10},
+  lowBeam:  {t:'6.1', p:'п. 3',  n:'Совмещение ориентиров в нижнем сечении: ригели, прогоны, балки, фермы', sym:8},
+  vert1:    {t:'6.1', p:'п. 4',  n:'Отклонение осей колонн одноэтажных зданий от вертикали в верхнем сечении', byLen:'v1'},
+  vertMulti:{t:'6.1', p:'п. 5',  n:'Совмещение ориентиров в верхнем сечении колонн многоэтажных зданий с рисками осей', byLen:'v2'},
+  markDiff: {t:'6.1', p:'п. 6',  n:'Разность отметок верха колонн одноэтажных зданий', byLen:'v3'},
+  tierDiff: {t:'6.1', p:'п. 7',  n:'Разность отметок верха колонн яруса, контактная установка', tier:true},
+  fndPlan:  {t:'6.5', p:'—',     n:'Отклонение размеров фундамента или ростверка в плане', fnd:'plan'},
+  fndCover: {t:'6.5', p:'—',     n:'Отклонение толщины защитного слоя', fnd:'cover'},
+  fndHeight:{t:'6.5', p:'—',     n:'Отклонение положения по высоте верха (обреза) фундамента или ростверка', fnd:'height'},
+  fndAxis:  {t:'6.5', p:'—',     n:'Отклонение положения в плане относительно разбивочных осей', fnd:'axis'}
+};
+
+/* длина колонны → предел. Три разных набора из пп. 4, 5, 6. */
+function byLen(which, len){
+  const bands=[4000,8000,16000,25000];
+  const sets={
+    v1:[20,25,30,40],   /* п. 4 — одноэтажные, от вертикали */
+    v2:[12,15,20,25],   /* п. 5 — многоэтажные, верхнее сечение */
+    v3:[14,16,20,24]    /* п. 6 — разность отметок верха колонн */
+  };
+  const arr=sets[which];
+  for(let i=0;i<bands.length;i++){
+    if(len<=bands[i]+1e-9){
+      const lo = i===0 ? 0 : bands[i-1];
+      return {mm:arr[i], range:(i===0?'до 4':('свыше '+lo/1000+' до '+bands[i]/1000))+' м'};
+    }
+  }
+  return {mm:null, range:'свыше 25 м — вне таблицы'};
+}
+
+function calc(){
+  const what=el('pcWhat').value;
+  const len=num(el('pcLen').value);
+  const tier=num(el('pcTier').value);
+  const kind=el('pcKind').value;
+  const fact=num(el('pcFact').value);
+  /* пустое или незнакомое значение select дало бы undefined и уронило панель */
+  const W=WHAT[what]||WHAT[Object.keys(WHAT)[0]];
+
+  let limit=null, mode='sym', lo=null, hi=null, formula='';
+
+  if(W.sym!=null){ limit=W.sym; mode='sym'; }
+  else if(W.down!=null){ limit=-W.down; mode='down'; }
+  else if(W.byLen){
+    const r=byLen(W.byLen,len);
+    limit=r.mm; mode='sym';
+    /* длина вне таблицы даёт limit = null: f1(null) уронил бы расчёт */
+    formula = (limit==null)
+      ? 'длина колонны '+r.range
+      : 'длина колонны '+r.range+' → '+f1(limit)+' мм';
+  }else if(W.tier){
+    limit=12+2*tier; mode='sym';
+    formula='12 + 2 · '+tier+' = '+f1(limit)+' мм (контактная установка)';
+  }else if(W.fnd){
+    if(W.fnd==='plan'){ lo = kind==='precast' ? -2 : -5; hi = kind==='precast' ? 2 : 5; mode='range';
+      formula = kind==='precast' ? 'сборный: ±2 мм (в скобках табл. 6.5)' : 'монолитный: ±5 мм'; }
+    if(W.fnd==='cover'){ lo = kind==='precast' ? -0.5 : -0.5; hi = kind==='precast' ? 1 : 2; mode='range';
+      formula = kind==='precast' ? 'сборный: +1 / −0,5 мм (в скобках табл. 6.5)' : 'монолитный: +2 / −0,5 мм'; }
+    if(W.fnd==='height'){ lo = kind==='precast' ? -1 : -2; hi = kind==='precast' ? 1 : 2; mode='range';
+      formula = kind==='precast' ? 'сборный: ±1 мм (в скобках табл. 6.5)' : 'монолитный: ±2 мм'; }
+    if(W.fnd==='axis'){ lo = kind==='precast' ? -1 : -2.5; hi = kind==='precast' ? 1 : 2.5; mode='range';
+      formula = kind==='precast' ? 'сборный: 1 мм (в скобках табл. 6.5)' : 'монолитный: 2,5 мм'; }
+  }
+
+  let ok;
+  if(mode==='range') ok = fact>=lo-1e-9 && fact<=hi+1e-9;
+  else if(mode==='down') ok = fact>=limit-1e-9;
+  else if(limit==null) ok = false;   /* нормы нет — «годно» сказать нельзя */
+  else ok = Math.abs(fact)<=limit+1e-9;
+
+  LAST={W,fact,limit,mode,lo,hi,formula,ok,len,tier,kind};
+  render();
+}
+
+function render(){
+  const out=el('pcOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST, W=L.W;
+
+  let h='<div class="pcH">Норматив</div>';
+  h+='<table class="pcT">';
+  h+='<tr><td>Таблица СП 70</td><td>'+W.t+'</td></tr>';
+  h+='<tr><td>Пункт</td><td>'+W.p+'</td></tr>';
+  h+='<tr><td>Параметр</td><td style="text-align:left;font-family:inherit">'+W.n+'</td></tr>';
+  if(L.formula){
+    h+='<tr><td>Расчёт допуска</td><td style="text-align:left;font-family:inherit">'+L.formula+'</td></tr>';
+  }
+  if(L.mode==='range'){
+    h+='<tr class="sum"><td>Допустимый интервал</td><td>от '+f1(L.lo)+' до '+f1(L.hi)+' мм</td></tr>';
+  }else if(L.mode==='down'){
+    h+='<tr class="sum"><td>Не ниже</td><td>'+f1(L.limit)+' мм</td></tr>';
+  }else if(L.limit!=null){
+    h+='<tr class="sum"><td>Предел по модулю</td><td>'+f1(L.limit)+' мм</td></tr>';
+  }else{
+    h+='<tr class="sum"><td>Предел</td><td>не нормирован</td></tr>';
+  }
+  h+='<tr><td>Факт</td><td>'+f1(L.fact)+' мм</td></tr>';
+  h+='</table>';
+
+  if(L.limit==null && L.mode==='sym'){
+    /* длина вне таблицы: предела нет, и «годно» сказать нельзя */
+    h+='<div class="warn"><b>Норма не задаёт значение.</b> '+L.formula+
+       ' — таблица 6.1 этот случай не покрывает. Нужен проект или отдельное указание.</div>';
+  }else if(L.ok){
+    h+='<div class="ok"><b>В ПРЕДЕЛАХ.</b> ';
+    if(L.mode==='range') h+='Значение '+f1(L.fact)+' мм в интервале.';
+    else if(L.mode==='down') h+='Отметка '+f1(L.fact)+' мм не ниже '+f1(L.limit)+' мм.';
+    else h+='Отклонение '+f1(L.fact)+' мм при пределе '+f1(L.limit)+' мм. Запас '+f1(L.limit-Math.abs(L.fact))+' мм.';
+    h+='</div>';
+  }else{
+    h+='<div class="bad"><b>СВЕРХ ДОПУСКА.</b> ';
+    if(L.mode==='range'){
+      h+='Значение '+f1(L.fact)+' мм вне интервала от '+f1(L.lo)+' до '+f1(L.hi)+' мм.';
+    }else if(L.mode==='down'){
+      h+='Отметка '+f1(L.fact)+' мм ниже предела '+f1(L.limit)+' мм на '+f1(L.limit-L.fact)+' мм.';
+    }else{
+      h+='Отклонение '+f1(Math.abs(L.fact))+' мм при пределе '+f1(L.limit)+' мм — превышение '+f1(Math.abs(L.fact)-L.limit)+' мм.';
+    }
+    h+='</div>';
+  }
+
+  if(W.fnd){
+    h+='<div class="warn"><b>Скобки в таблице 6.5 — это не «примерно».</b> '+
+       'Значения в скобках относятся к СБОРНЫМ фундаментам и ростверкам, '+
+       'без скобок — к монолитным. Переключатель «монолитный / сборный» '+
+       'переключает именно этот набор.</div>';
+  }
+
+  h+='<div class="pcNote"><b>Источник.</b> СП 70.13330.2012 «Несущие и ограждающие '+
+     'конструкции», таблица 6.1 и таблица 6.5; с Изменениями № 1, 3–8. '+
+     'Действует, проверено 03.12.2026.<br><br>'+
+     'Пункты 4, 5 и 6 таблицы 6.1 дают РАЗНЫЕ числа для одной и той же длины '+
+     'колонны: 20/25/30/40 (п. 4, одноэтажные, от вертикали), 12/15/20/25 '+
+     '(п. 5, многоэтажные, верхнее сечение) и 14/16/20/24 (п. 6, разность '+
+     'отметок). Перепутать их — типичная ошибка при приёмке.<br><br>'+
+     'Пункт 7 реализован только по строке «контактная установка» (12 + 2·и): '+
+     'две другие строки в PDF не читаются и не заведены.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.precast.v1', JSON.stringify({
+    what:el('pcWhat').value, len:el('pcLen').value, tier:el('pcTier').value,
+    kind:el('pcKind').value, fact:el('pcFact').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.precast.v1')||'null');
+    if(!s) return;
+    el('pcWhat').value=s.what||'blkAxis';
+    el('pcLen').value=s.len||'6000';
+    el('pcTier').value=s.tier||'3';
+    el('pcKind').value=s.kind||'mono';
+    el('pcFact').value=s.fact||'0';
+  }catch(e){}
+}
+
+el('pcGo').addEventListener('click',()=>{ calc(); save(); });
+el('pcClear').addEventListener('click',()=>{
+  LAST=null; el('pcOut').innerHTML='';
+  try{ localStorage.removeItem('board.precast.v1'); }catch(e){}
+});
+el('pcclose').addEventListener('click',()=>pan.classList.remove('show'));
+['pcWhat','pcKind'].forEach(id=>el(id).addEventListener('change',()=>{ calc(); }));
+load();
+calc();
+})();
+
+/* ================= КРОВЛЯ И ФАСАДЫ =================
+   Источник: СП 70.13330.2012 «Несущие и ограждающие конструкции»,
+   таблицы 7.1, 7.2, 7.3 и 7.5 (с Изменениями № 1, 3–8; действует,
+   проверено 03.12.2026).
+
+     • 7.1 — монтаж металлических ограждающих конструкций (панели);
+     • 7.2 — кровля полистовой сборки и из сэндвич-панелей;
+     • 7.3 — навесные фасадные системы с воздушным зазором;
+     • 7.5 — облицовка фасада, профили стенового каркаса.
+
+   ЧЕТЫРЕ ВИДА НОРМЫ, и их нельзя путать:
+     • «±N» — симметричный допуск, годно при |факт| ≤ N;
+     • «N» без знака — тоже предел по модулю (уступ, зазор);
+     • «не более N» — односторонний предел сверху;
+     • «не менее N» — односторонний предел снизу (отступ от угла,
+       расстояние между отверстиями).
+   Плюс три формулы: 2 мм на 1 м длины, 1/500 высоты фасада
+   (но не более 100 мм), глубина отверстия = длина дюбеля + 10 мм.
+
+   ЧЕГО ЗДЕСЬ НЕТ — ОКОН. В СП 70 допусков на монтаж оконных блоков
+   нет вообще: в перечне ссылок стоит ГОСТ 30971 (швы монтажных узлов
+   примыкания оконных блоков), и нормирование отдано ему. ГОСТ 30971
+   в доступных источниках отсутствует, поэтому окна в этот калькулятор
+   не включены — вместо выдумывания чисел.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('rfpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.roof={panel:pan, name:'Кровля и фасады'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+
+let LAST=null;
+
+/* mode: 'max' — |факт| не больше допуска; 'min' — факт не меньше;
+   'range' — факт в интервале. Формулы считаются в calc(). */
+const WHAT={
+  sheetW:    {t:'7.2', n:'Отклонение от расчётной ширины профилированного листа', fixed:5},
+  sheetOver: {t:'7.2', n:'То же при выходе торцевых свесов с установкой гребёнок', fixed:4},
+  sheetBear: {t:'7.2', n:'Отклонение длины опирания профнастила на прогоны и ригели', range:[-5,0]},
+  sandwich:  {t:'7.2', n:'Точность укладки сэндвич-панелей', fixed:2},
+  panelStep: {t:'7.1', n:'Уступ между смежными гранями панелей из их плоскости', fixed:4},
+  panelSeam: {t:'7.1', n:'Толщина шва между смежными панелями по длине', fixed:4},
+  panelVert: {t:'7.1', n:'Отклонение панелей от вертикали', fixed:5},
+  guideDist: {t:'7.3', n:'Отклонение расстояния между направляющими каркаса', fixed:2},
+  guideAlign:{t:'7.3', n:'Соосность смежных направляющих', fixed:2},
+  guideStep: {t:'7.3', n:'Уступ направляющих по высоте в стыках', fixed:4},
+  cladGap:   {t:'7.3', n:'Зазор между плитами облицовки', fixed:2},
+  sandwichZ: {t:'7.3', n:'Зазор между торцами сэндвич-панелей, стык Z-Lock', fixed:3},
+  sandwichS: {t:'7.3', n:'Зазор между торцами сэндвич-панелей, стык Secret-fix', fixed:1.5},
+  insCut:    {t:'7.3', n:'Резка утеплителя в размер', fixed:1},
+  insGap:    {t:'7.3', n:'Зазор между плитами утеплителя', fixed:2},
+  holeAxis:  {t:'7.3', n:'Отклонение оси отверстия от проектного', fixed:10},
+  holeDepth: {t:'7.3', n:'Глубина отверстия под дюбель', depth:true},
+  holeDia:   {t:'7.3', n:'Диаметр отверстия под дюбель', dia:true},
+  holeEdge:  {t:'7.3', n:'Расстояние от угла стены или кромки до отверстия', min:100},
+  cladVert:  {t:'7.3', n:'Вертикальность и горизонтальность облицовки', perM:true},
+  facadePlane:{t:'7.3, 7.5', n:'Отклонение плоскости фасада от вертикали', facade:true}
+};
+
+function calc(){
+  const what=el('rfWhat').value;
+  const len=num(el('rfLen').value);
+  const height=num(el('rfHeight').value);
+  const dowel=num(el('rfD').value);
+  const fact=num(el('rfFact').value);
+  /* пустое или незнакомое значение select дало бы undefined и уронило панель */
+  const W=WHAT[what]||WHAT[Object.keys(WHAT)[0]];
+
+  let limit=null, mode='max', formula='', note='';
+
+  if(W.fixed!=null){ limit=W.fixed; }
+  else if(W.range){ limit=null; mode='range'; }
+  else if(W.min!=null){ limit=W.min; mode='min'; }
+  else if(W.perM){
+    limit=2*(len/1000);
+    formula='2 мм на 1 м: 2 · '+f1(len/1000)+' = '+f1(limit)+' мм';
+  }else if(W.facade){
+    const raw=height/500;
+    limit=Math.min(raw,100);
+    formula='1/500 высоты: '+height+'/500 = '+f1(raw)+' мм, но не более 100 мм → '+f1(limit)+' мм';
+  }else if(W.depth){
+    limit=dowel+10;
+    formula='длина дюбеля '+f1(dowel)+' + 10 = '+f1(limit)+' мм (допуск односторонний, только в плюс)';
+  }else if(W.dia){
+    limit=dowel+0.2;
+    formula='диаметр дюбеля '+f1(dowel)+' + 0,2 = '+f1(limit)+' мм (односторонний, только в плюс)';
+  }
+
+  let ok;
+  if(mode==='range'){
+    ok = fact>=W.range[0]-1e-9 && fact<=W.range[1]+1e-9;
+  }else if(mode==='min'){
+    ok = fact>=limit-1e-9;
+  }else{
+    ok = Math.abs(fact)<=limit+1e-9;
+  }
+
+  LAST={what,W,fact,limit,mode,formula,ok,len,height,dowel};
+  render();
+}
+
+function render(){
+  const out=el('rfOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST, W=L.W;
+
+  let h='<div class="rfH">Норматив</div>';
+  h+='<table class="rfT">';
+  h+='<tr><td>Таблица СП 70</td><td>'+W.t+'</td></tr>';
+  h+='<tr><td>Параметр</td><td style="text-align:left;font-family:inherit">'+W.n+'</td></tr>';
+  if(L.formula){
+    h+='<tr><td>Расчёт</td><td style="text-align:left;font-family:inherit">'+L.formula+'</td></tr>';
+  }
+  if(L.mode==='range'){
+    h+='<tr class="sum"><td>Допустимый интервал</td><td>от '+f1(W.range[0])+' до '+f1(W.range[1])+' мм</td></tr>';
+  }else if(L.mode==='min'){
+    h+='<tr class="sum"><td>Не менее</td><td>'+f1(L.limit)+' мм</td></tr>';
+  }else{
+    h+='<tr class="sum"><td>Предел по модулю</td><td>'+f1(L.limit)+' мм</td></tr>';
+  }
+  h+='<tr><td>Факт</td><td>'+f1(L.fact)+' мм</td></tr>';
+  h+='</table>';
+
+  if(L.ok){
+    h+='<div class="ok"><b>В ПРЕДЕЛАХ.</b> ';
+    if(L.mode==='range'){
+      h+='Значение '+f1(L.fact)+' мм попадает в интервал.';
+    }else if(L.mode==='min'){
+      h+='Отступ '+f1(L.fact)+' мм при минимуме '+f1(L.limit)+' мм.';
+    }else{
+      h+='Отклонение '+f1(L.fact)+' мм при пределе '+f1(L.limit)+' мм. Запас '+f1(L.limit-Math.abs(L.fact))+' мм.';
+    }
+    h+='</div>';
+  }else{
+    h+='<div class="bad"><b>СВЕРХ ДОПУСКА.</b> ';
+    if(L.mode==='range'){
+      h+='Значение '+f1(L.fact)+' мм вне интервала от '+f1(W.range[0])+' до '+f1(W.range[1])+' мм.';
+    }else if(L.mode==='min'){
+      h+='Отступ '+f1(L.fact)+' мм меньше требуемых '+f1(L.limit)+' мм на '+f1(L.limit-L.fact)+' мм.';
+    }else{
+      h+='Отклонение '+f1(Math.abs(L.fact))+' мм при пределе '+f1(L.limit)+
+         ' мм — превышение '+f1(Math.abs(L.fact)-L.limit)+' мм.';
+    }
+    h+='</div>';
+  }
+
+  if(W.depth||W.dia){
+    h+='<div class="warn"><b>Допуск односторонний.</b> Таблица 7.3 задаёт глубину и диаметр '+
+       'отверстия как «размер дюбеля + добавка», то есть отклонение допускается только '+
+       'в плюс. Отверстие меньше нормы — это брак, а не «в пределах».</div>';
+  }
+
+  h+='<div class="rfNote"><b>Источник.</b> СП 70.13330.2012 «Несущие и ограждающие '+
+     'конструкции», таблицы 7.1, 7.2, 7.3, 7.5; с Изменениями № 1, 3–8. '+
+     'Действует, проверено 03.12.2026.<br><br>'+
+     '<b>Окон здесь нет.</b> В СП 70 допусков на монтаж оконных блоков не содержится: '+
+     'в перечне ссылок стоит ГОСТ 30971 (швы монтажных узлов примыкания оконных '+
+     'блоков к стеновым проёмам), и нормирование отдано ему. ГОСТ 30971 в доступных '+
+     'источниках отсутствует, поэтому окна в калькулятор не включены — '+
+     'вместо подстановки чисел по памяти.<br><br>'+
+     'Проверяется <b>один</b> параметр за раз; на объекте их одновременно несколько.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.roof.v1', JSON.stringify({
+    what:el('rfWhat').value, len:el('rfLen').value, height:el('rfHeight').value,
+    d:el('rfD').value, fact:el('rfFact').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.roof.v1')||'null');
+    if(!s) return;
+    el('rfWhat').value=s.what||'sheetW';
+    el('rfLen').value=s.len||'1000';
+    el('rfHeight').value=s.height||'20000';
+    el('rfD').value=s.d||'60';
+    el('rfFact').value=s.fact||'0';
+  }catch(e){}
+}
+
+el('rfGo').addEventListener('click',()=>{ calc(); save(); });
+el('rfClear').addEventListener('click',()=>{
+  LAST=null; el('rfOut').innerHTML='';
+  try{ localStorage.removeItem('board.roof.v1'); }catch(e){}
+});
+el('rfclose').addEventListener('click',()=>pan.classList.remove('show'));
+el('rfWhat').addEventListener('change',()=>{ calc(); });
+load();
+calc();
+})();
+
+/* ================= МОНТАЖ СТАЛЬНЫХ КОНСТРУКЦИЙ =================
+   Источник: СП 70.13330.2012 «Несущие и ограждающие конструкции»,
+   таблица 4.9 «Предельные отклонения при монтаже стальных конструкций»
+   (с Изменениями № 1, 3–8; действует, проверено 03.12.2026).
+
+   Таблица 4.9 разбита на группы:
+     А — колонны и опоры (пп. 1–6);
+     Б — фермы, ригели, балки, прогоны (пп. 7–14);
+     В — подкрановые балки (пп. 15–17).
+
+   Пять проверок нормированы НЕ абсолютным числом, а формулой от размера:
+     • п. 5 и п. 9 — стрела прогиба: 0,0013 от расстояния между точками
+       закрепления, но не более 15 мм;
+     • п. 6 — односторонний зазор в стыке колонн: 0,0007 поперечного
+       размера сечения (и площадь контакта не менее 65 %);
+     • п. 11 — совмещение осей поясов фермы: 0,004 высоты фермы.
+   Эти формулы реализованы как есть, а не заменены «типовыми» числами.
+
+   Таблица 4.1 — допуски линейных размеров и равенства диагоналей
+   конструктивного элемента по интервалам номинальных размеров.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('smpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.steelmont={panel:pan, name:'Монтаж стальных конструкций'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+
+let LAST=null;
+
+/* Предельные отклонения по таблице 4.9.
+   Формулы (пп. 5, 9, 11) даны как в норме. */
+const WHAT={
+  colTop:  {p:'А, п. 1',  name:'Отклонение отметок опорных поверхностей колонны и опор', fixed:5},
+  colNeigh:{p:'А, п. 2',  name:'Разность отметок опорных поверхностей соседних колонн по ряду и в пролёте', fixed:3},
+  colAxis: {p:'А, п. 3',  name:'Смещение осей колонн и опор от разбивочных осей в опорном сечении', fixed:5},
+  colVert: {p:'А, п. 4',  name:'Отклонение осей колонн от вертикали в верхнем сечении', byLen:true},
+  colBow:  {p:'А, п. 5',  name:'Стрела прогиба (кривизна) колонны', bow:true},
+  beamMark:{p:'Б, п. 7',  name:'Отметки опорных узлов ферм, балок, ригелей', fixed:10},
+  beamShift:{p:'Б, п. 8', name:'Смещение ферм, балок, ригелей с осей на оголовках колонн из плоскости рамы', fixed:15},
+  beamBow: {p:'Б, п. 9',  name:'Стрела прогиба сжатых участков пояса фермы и балки', bow:true},
+  beamDist:{p:'Б, п. 10', name:'Расстояние между осями ферм, балок, ригелей по верхним поясам', fixed:15},
+  beamSym: {p:'Б, п. 12', name:'Отклонение симметричности установки фермы, балки, ригеля, панели', fixed:10},
+  purlin:  {p:'Б, п. 14', name:'Расстояние между прогонами', fixed:5},
+  craneAxis:{p:'В, п. 15',name:'Смещение оси подкрановой балки с продольной разбивочной оси', fixed:5},
+  craneRib:{p:'В, п. 16', name:'Смещение опорного ребра балки с оси колонны', fixed:20}
+};
+
+/* п. 4 — отклонение от вертикали по длине колонны */
+function vertLimit(len){
+  if(len>4000 && len<=8000)  return {mm:10, range:'свыше 4000 до 8000'};
+  if(len>8000 && len<=16000) return {mm:12, range:'свыше 8000 до 16000'};
+  if(len>16000 && len<=25000)return {mm:15, range:'свыше 16000 до 25000'};
+  if(len>25000 && len<=40000)return {mm:20, range:'свыше 25000 до 40000'};
+  return {mm:null, range:'вне диапазона таблицы (до 4000 или свыше 40000)'};
+}
+
+/* таблица 4.1 — допуски по интервалам номинальных размеров */
+function tab41(L){
+  const R=[[500,2500,5,null],[2500,4000,6,16],[4000,8000,8,20],
+           [8000,16000,10,24],[16000,25000,12,30],[25000,40000,16,40]];
+  for(const r of R){
+    if(L>r[0] && L<=r[1]) return {lin:r[2], diag:r[3], range:r[0]+'–'+r[1]};
+  }
+  return null;
+}
+
+function calc(){
+  const what=el('smWhat').value;
+  const len=num(el('smLen').value);
+  const trussH=num(el('smTrussH').value);
+  const fact=num(el('smFact').value);
+  /* пустое или незнакомое значение select дало бы undefined и уронило панель */
+  const W=WHAT[what]||WHAT[Object.keys(WHAT)[0]];
+
+  let mm=null, formula='', basis=W.p+' — '+W.name, extra='';
+  if(W.fixed!=null){
+    mm=W.fixed;
+  }else if(W.byLen){
+    const v=vertLimit(len);
+    mm=v.mm; formula='по длине колонны: '+v.range;
+    if(mm==null) extra='Длина вне диапазона таблицы — норма не задаёт значение.';
+  }else if(W.bow){
+    /* п. 5 и п. 9: 0,0013 длины, но не более 15 мм */
+    const raw=0.0013*len;
+    mm=Math.min(raw,15);
+    formula='0,0013 · '+len+' = '+f1(raw)+' мм, но не более 15 мм → '+f1(mm)+' мм';
+  }
+
+  LAST={what,W,len,trussH,fact,mm,formula,basis,extra};
+  render();
+}
+
+function render(){
+  const out=el('smOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST;
+
+  let h='<div class="smH">Норматив</div>';
+  h+='<table class="smT">';
+  h+='<tr><td>Пункт</td><td style="text-align:left;font-family:inherit">'+L.W.p+'</td></tr>';
+  h+='<tr><td>Параметр</td><td style="text-align:left;font-family:inherit">'+L.W.name+'</td></tr>';
+  if(L.formula){
+    h+='<tr><td>Расчёт допуска</td><td style="text-align:left;font-family:inherit">'+L.formula+'</td></tr>';
+  }
+  h+='<tr class="sum"><td>Допуск</td><td>'+(L.mm!=null?f1(L.mm)+' мм':'не нормирован')+'</td></tr>';
+  h+='<tr><td>Факт</td><td>'+f1(L.fact)+' мм</td></tr>';
+  h+='</table>';
+
+  if(L.mm==null){
+    h+='<div class="warn"><b>Норма не задаёт значение.</b> '+L.extra+
+       ' Для такого случая таблица 4.9 пуста — нужен проект или отдельное указание.</div>';
+  }else if(L.fact<=L.mm+1e-9){
+    h+='<div class="ok"><b>В ПРЕДЕЛАХ.</b> Отклонение '+f1(L.fact)+' мм при допуске '+
+       f1(L.mm)+' мм. Запас '+f1(L.mm-L.fact)+' мм.</div>';
+  }else{
+    h+='<div class="bad"><b>СВЕРХ ДОПУСКА.</b> Отклонение '+f1(L.fact)+' мм при допуске '+
+       f1(L.mm)+' мм — превышение '+f1(L.fact-L.mm)+' мм.<br>'+
+       'По СП 70 п. 4.4 проектное закрепление конструкций выполняют только после '+
+       'инструментальной проверки точности; при превышении нужна выверка или '+
+       'решение проектировщика.</div>';
+  }
+
+  /* таблица 4.1 — справочно по размеру элемента */
+  if(L.len>0){
+    const r=tab41(L.len);
+    h+='<div class="smH">Таблица 4.1 — допуск на размер элемента</div>';
+    if(r){
+      h+='<table class="smT">';
+      h+='<tr><td>Интервал номинальных размеров</td><td>'+r.range+' мм</td></tr>';
+      h+='<tr><td>Допуск линейных размеров</td><td>±'+r.lin+' мм</td></tr>';
+      h+='<tr><td>Допуск равенства диагоналей</td><td>'+(r.diag!=null?r.diag+' мм':'—')+'</td></tr>';
+      h+='</table>';
+    }else{
+      h+='<div class="warn">Размер '+f1(L.len)+' мм вне интервалов таблицы 4.1 '+
+         '(от 500 до 40 000 мм).</div>';
+    }
+  }
+
+  h+='<div class="smNote"><b>Источник.</b> СП 70.13330.2012 «Несущие и ограждающие '+
+     'конструкции», таблица 4.9 (группы А, Б, В) и таблица 4.1; '+
+     'с Изменениями № 1, 3–8. Действует, проверено 03.12.2026.<br><br>'+
+     'Три проверки заданы формулой, а не числом: стрела прогиба — 0,0013 длины '+
+     'между точками закрепления (не более 15 мм); зазор в стыке колонн — 0,0007 '+
+     'поперечного размера сечения при площади контакта не менее 65 %; '+
+     'совмещение осей поясов фермы — 0,004 высоты фермы. Формулы применены как в норме.<br><br>'+
+     'Проверяется <b>одно</b> отклонение за раз. На объекте их несколько, и каждое '+
+     'нормируется отдельно: годный по вертикали узел может не пройти по отметке.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.steelmont.v1', JSON.stringify({
+    what:el('smWhat').value, len:el('smLen').value,
+    trussH:el('smTrussH').value, fact:el('smFact').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.steelmont.v1')||'null');
+    if(!s) return;
+    el('smWhat').value=s.what||'colTop';
+    el('smLen').value=s.len||'9000';
+    el('smTrussH').value=s.trussH||'3000';
+    el('smFact').value=s.fact||'0';
+  }catch(e){}
+}
+
+el('smGo').addEventListener('click',()=>{ calc(); save(); });
+el('smClear').addEventListener('click',()=>{
+  LAST=null; el('smOut').innerHTML='';
+  try{ localStorage.removeItem('board.steelmont.v1'); }catch(e){}
+});
+el('smclose').addEventListener('click',()=>pan.classList.remove('show'));
+el('smWhat').addEventListener('change',()=>{ calc(); });
+load();
+calc();
+})();
+
+/* ================= ПРИЁМКА СВАЙНЫХ РАБОТ =================
+   Источник: СП 70.13330.2012 «Несущие и ограждающие конструкции»,
+   таблица 6.2 (с Изменениями № 1, 3–8; действует, проверено 03.12.2026).
+
+   Смещение в плане центров свай и оболочек от проектного положения
+   в уровне низа ростверка или насадки — таблица 6.2, пункт 1.
+
+   Значения даны В ДОЛЯХ стороны (диаметра) сваи, поэтому миллиметры
+   получаются умножением доли на размер сваи. Это не пересчёт
+   «по-своему»: таблица прямо задаёт доли.
+
+   Дополнительно проверяются примечания к таблице 6.2:
+     • прим. 1 — тангенс отклонения наклонных свай от вертикали:
+       200:1 в один ряд, 100:1 в два ряда и более;
+     • прим. 2 — сборный ростверк с омоноличенными выпусками: до 5 см;
+       со сварными/болтовыми стыками — по проекту;
+     • прим. 3 — число свай с предельными отклонениями не должно
+       превышать 25 % для однорядных и 40 % для двух- и многорядных.
+
+   ЧЕГО НЕТ. Пункт 1б таблицы (сборный ростверк с направляющими
+   устройствами) и третье значение пункта 1в в PDF не читаются —
+   там дефект текстового слоя. Эти клетки не заполняются «по догадке»,
+   а помечаются как непрочитанные.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('plpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.piles={panel:pan, name:'Приёмка свайных работ'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const f1=v=>v.toFixed(1).replace('.',',');
+
+let LAST=null;
+
+/* Допуск по таблице 6.2. Возвращает долю стороны/диаметра ИЛИ
+   абсолютное значение в мм, плюс признак «не прочитано». */
+function allow(type,raft,rows,guides,size){
+  /* 1а — монолитный ростверк или насадка, сваи до 0,6 м */
+  if(type==='driven' && raft==='mono'){
+    if(rows==='one')      return {frac:0.2, mm:0.2*size, basis:'п. 1а, один ряд — вдоль здания'};
+    if(rows==='edge')     return {frac:0.2, mm:0.2*size, basis:'п. 1а, крайний ряд — вдоль здания'};
+    if(rows==='middle')   return {frac:0.3, mm:0.3*size, basis:'п. 1а, средний ряд — вдоль здания'};
+    return {frac:0.4, mm:0.4*size, basis:'п. 1а, поперёк здания'};
+  }
+  /* 1б — сборный ростверк с направляющими устройствами: значение не прочитано */
+  if(type==='driven' && raft==='precastMono'){
+    return {frac:null, mm:50, basis:'примечание 2 — сборный ростверк, выпуски арматуры омоноличены'};
+  }
+  if(type==='driven' && raft==='precastWeld'){
+    return {frac:null, mm:null, basis:'примечание 2 — сборный ростверк со сварными/болтовыми стыками: по проекту',
+            byProject:true};
+  }
+  /* 1в — сваи-оболочки более 0,6 до 3 м */
+  if(type==='shell'){
+    if(guides) return {frac:null, mm:null, basis:'п. 1в, с направляющими устройствами: значение в таблице не прочитано',
+                       unread:true};
+    if(rows==='one') return {frac:null, mm:50, basis:'п. 1в, одиночные и в один ряд — 5 см'};
+    return {frac:0.1, mm:0.1*size, basis:'п. 1в, два ряда и более — 0,1 диаметра'};
+  }
+  return {frac:null, mm:null, basis:'сочетание не покрыто таблицей', unread:true};
+}
+
+function calc(){
+  const type=el('plType').value;
+  const size=num(el('plSize').value);
+  const raft=el('plRaft').value;
+  const rows=el('plRows').value;
+  const guides=el('plGuides').value==='yes';
+  const shift=num(el('plShift').value);
+  const total=num(el('plTotal').value);
+  const atLimit=num(el('plAtLimit').value);
+  const tan=num(el('plTan').value);
+
+  const A=allow(type,raft,rows,guides,size);
+  const limitPct = (rows==='one') ? 25 : 40;
+  const limitCount = total>0 ? total*limitPct/100 : 0;
+  const countOK = total>0 ? atLimit<=limitCount+1e-9 : null;
+  /* наклонные: тангенс 1:x, допустимо не более 1/200 (один ряд) или 1/100 */
+  const tanLimitX = (rows==='one') ? 200 : 100;
+  const tanOK = tan>0 ? tan>=tanLimitX-1e-9 : null;
+
+  LAST={type,size,raft,rows,guides,shift,total,atLimit,tan,A,limitPct,limitCount,countOK,
+        tanLimitX,tanOK};
+  render();
+}
+
+function render(){
+  const out=el('plOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST, A=L.A;
+
+  let h='<div class="plH">Допуск по таблице 6.2</div>';
+  h+='<table class="plT">';
+  h+='<tr><td>Основание</td><td style="text-align:left;font-family:inherit">'+A.basis+'</td></tr>';
+  if(A.frac!=null){
+    h+='<tr><td>Доля стороны / диаметра</td><td>'+f1(A.frac)+'</td></tr>';
+  }
+  if(A.mm!=null){
+    h+='<tr class="sum"><td>Допуск, мм</td><td>'+f1(A.mm)+' мм</td></tr>';
+  }else{
+    h+='<tr class="sum"><td>Допуск</td><td>по проекту</td></tr>';
+  }
+  h+='<tr><td>Фактическое смещение</td><td>'+f1(L.shift)+' мм</td></tr>';
+  h+='</table>';
+
+  if(A.unread){
+    h+='<div class="warn"><b>Это сочетание в таблице не прочитано.</b> '+
+       'В PDF СП 70 дефект текстового слоя ровно в этой клетке. '+
+       'Значение нужно смотреть в самом СП 70, таблица 6.2, пункт 1б/1в. '+
+       'Подставлять число «по памяти» нельзя.</div>';
+  }else if(A.mm==null){
+    h+='<div class="warn"><b>Допуск задаётся проектом.</b> '+
+       'Таблица 6.2, примечание 2: при сборном ростверке со сварными или '+
+       'болтовыми стыками значения принимают в соответствии с проектом. '+
+       'Нормы на этот случай нет — есть проектное решение.</div>';
+  }else if(L.shift<=A.mm+1e-9){
+    h+='<div class="ok"><b>В ПРЕДЕЛАХ ДОПУСКА.</b> Смещение '+f1(L.shift)+
+       ' мм при допуске '+f1(A.mm)+' мм. Запас '+f1(A.mm-L.shift)+' мм.</div>';
+  }else{
+    h+='<div class="bad"><b>СВЕРХ ДОПУСКА.</b> Смещение '+f1(L.shift)+
+       ' мм при допуске '+f1(A.mm)+' мм — превышение '+f1(L.shift-A.mm)+' мм '+
+       '(в '+(L.shift/A.mm).toFixed(2).replace('.',',')+' раза).<br>'+
+       'Такая свая требует проверки несущей способности и решения проектировщика: '+
+       'либо усиление ростверка, либо пересчёт нагрузки на сваю.</div>';
+  }
+
+  /* примечание 3 — сколько свай на пределе */
+  if(L.total>0){
+    h+='<div class="plH">Примечание 3: сколько свай на пределе</div>';
+    h+='<table class="plT">';
+    h+='<tr><td>Всего свай</td><td>'+L.total+' шт</td></tr>';
+    h+='<tr><td>На пределе допуска</td><td>'+L.atLimit+' шт</td></tr>';
+    h+='<tr><td>Разрешено, '+L.limitPct+' %</td><td>'+f1(L.limitCount)+' шт</td></tr>';
+    h+='<tr class="sum"><td>Фактически</td><td>'+f1(L.total>0?L.atLimit/L.total*100:0)+' %</td></tr>';
+    h+='</table>';
+    if(L.countOK){
+      h+='<div class="ok">Доля свай с предельными отклонениями в норме ('+
+         L.limitPct+' % для '+(L.rows==='one'?'однорядного':'многорядного')+' фундамента).</div>';
+    }else{
+      h+='<div class="bad"><b>Превышено число свай с предельными отклонениями.</b> '+
+         L.atLimit+' шт из '+L.total+' — это '+f1(L.atLimit/L.total*100)+
+         ' % при разрешённых '+L.limitPct+' %. Примечание 3 к таблице 6.2 '+
+         'ограничивает именно долю, а не только величину по каждой свае.</div>';
+    }
+  }
+
+  /* примечание 1 — наклонные сваи */
+  if(L.tan>0){
+    h+='<div class="plH">Примечание 1: наклонные сваи</div>';
+    h+='<table class="plT">';
+    h+='<tr><td>Фактический тангенс</td><td>1:'+f1(L.tan)+'</td></tr>';
+    h+='<tr><td>Допустимо не менее</td><td>1:'+L.tanLimitX+'</td></tr>';
+    h+='</table>';
+    if(L.tanOK){
+      h+='<div class="ok">Наклон в норме.</div>';
+    }else{
+      h+='<div class="bad"><b>Наклон сверх допуска.</b> Тангенс отклонения от вертикали '+
+         'не должен превышать 1:'+L.tanLimitX+' при расположении свай '+
+         (L.rows==='one'?'в один ряд':'в два ряда и более')+'.</div>';
+    }
+  }
+
+  h+='<div class="plNote"><b>Источник.</b> СП 70.13330.2012 «Несущие и ограждающие '+
+     'конструкции», таблица 6.2 с примечаниями 1–3 (с Изменениями № 1, 3–8; '+
+     'действует, проверено 03.12.2026).<br><br>'+
+     'Значения в таблице даны <b>в долях стороны или диаметра</b> сваи, '+
+     'поэтому миллиметры получаются умножением доли на размер. Для свай-оболочек '+
+     'пункт 1в даёт абсолютные 5 см для одиночных и однорядных.<br><br>'+
+     '<b>Не путать:</b> величина по одной свае и доля свай на пределе — '+
+     'две разные проверки, обе обязательны (примечание 3).<br><br>'+
+     'Несущая способность свай по результатам испытаний — таблица 6.2, пункт 2, '+
+     'по ГОСТ 5686; здесь не считается.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.piles.v1', JSON.stringify({
+    type:el('plType').value, size:el('plSize').value, raft:el('plRaft').value,
+    rows:el('plRows').value, guides:el('plGuides').value,
+    shift:el('plShift').value, total:el('plTotal').value,
+    atLimit:el('plAtLimit').value, tan:el('plTan').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.piles.v1')||'null');
+    if(!s) return;
+    el('plType').value=s.type||'driven';
+    el('plSize').value=s.size||'300';
+    el('plRaft').value=s.raft||'mono';
+    el('plRows').value=s.rows||'one';
+    el('plGuides').value=s.guides||'no';
+    el('plShift').value=s.shift||'0';
+    el('plTotal').value=s.total||'0';
+    el('plAtLimit').value=s.atLimit||'0';
+    el('plTan').value=s.tan||'0';
+  }catch(e){}
+}
+
+el('plGo').addEventListener('click',()=>{ calc(); save(); });
+el('plClear').addEventListener('click',()=>{
+  LAST=null; el('plOut').innerHTML='';
+  try{ localStorage.removeItem('board.piles.v1'); }catch(e){}
+});
+el('plclose').addEventListener('click',()=>pan.classList.remove('show'));
+['plType','plRaft','plRows','plGuides'].forEach(id=>{
+  el(id).addEventListener('change',()=>{ calc(); });
+});
+load();
+calc();
+})();
+
 /* ================= УПЛОТНЕНИЕ ГРУНТА =================
    Коэффициент уплотнения — это отношение плотности скелета грунта
    в насыпи к максимальной плотности того же грунта, полученной
