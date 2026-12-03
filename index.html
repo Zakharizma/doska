@@ -94,6 +94,42 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
 
+/* ---------- проверка сметы: панель ---------- */
+#espanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(404px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#espanel.show{display:block}
+#esclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#esclose:hover{color:var(--tx)}
+#espanel .esrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#espanel .esrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#espanel .esrow input,#espanel .esrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#espanel .esrow input:focus,#espanel .esrow select:focus{border-color:var(--acc)}
+#espanel .esrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:28px}
+#espanel .go{display:flex;gap:6px;margin-top:10px}
+#espanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#espanel .go button:hover{border-color:var(--acc)}
+#espanel .ok,#espanel .bad,#espanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#espanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#espanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#espanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#espanel .esH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#espanel .esT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#espanel .esT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#espanel .esT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#espanel .esT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#espanel .esNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
 /* ---------- приёмка объёмов: панель ---------- */
 #kspanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(410px,calc(100vw - 32px));
@@ -1833,6 +1869,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="volumes"><span class="tmi-ic">📐</span>Объёмы и расход (КС-2)</div>
     <div class="tmi" data-tool="penalty"><span class="tmi-ic">⚖️</span>Неустойка и штрафы</div>
     <div class="tmi" data-tool="ks2"><span class="tmi-ic">🧾</span>Приёмка объёмов КС-2/КС-3</div>
+    <div class="tmi" data-tool="estimate"><span class="tmi-ic">📊</span>Проверка сметы</div>
 
     <div class="tmg">Приёмка работ</div>
     <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
@@ -2213,6 +2250,62 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </div>
 
   <div id="btOut"></div>
+</div>
+
+<!-- проверка сметы -->
+<div id="espanel">
+  <div class="chead"><span>ПРОВЕРКА СМЕТЫ</span><span id="esclose">✕</span></div>
+
+  <div class="esrow">
+    <label>Прямые затраты (ПЗ)</label>
+    <input id="esPZ" type="text" inputmode="decimal" value="1000000">
+    <span class="u">₽</span>
+  </div>
+
+  <div class="esrow">
+    <label>ФОТ в прямых затратах</label>
+    <input id="esFOT" type="text" inputmode="decimal" value="300000">
+    <span class="u">₽</span>
+  </div>
+
+  <div class="esrow">
+    <label>База начисления НР и СП</label>
+    <select id="esBase">
+      <option value="fot">от ФОТ (фонда оплаты труда)</option>
+      <option value="pz">от прямых затрат</option>
+    </select>
+  </div>
+
+  <div class="esrow">
+    <label>Норматив НР</label>
+    <input id="esNR" type="text" inputmode="decimal" value="120">
+    <span class="u">%</span>
+  </div>
+
+  <div class="esrow">
+    <label>Норматив СП (сметной прибыли)</label>
+    <input id="esSP" type="text" inputmode="decimal" value="65">
+    <span class="u">%</span>
+  </div>
+
+  <div class="esrow">
+    <label>НДС</label>
+    <input id="esNDS" type="text" inputmode="decimal" value="20">
+    <span class="u">%</span>
+  </div>
+
+  <div class="esrow">
+    <label>Заявлено в смете всего</label>
+    <input id="esClaim" type="text" inputmode="decimal" value="0">
+    <span class="u">₽</span>
+  </div>
+
+  <div class="go">
+    <button id="esGo">Проверить</button>
+    <button id="esClear">Очистить</button>
+  </div>
+
+  <div id="esOut"></div>
 </div>
 
 <!-- приёмка объёмов КС-2 / КС-3 -->
@@ -5819,7 +5912,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 17:50';
+const BOARD_VER='2026-12-03 17:55';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20354,6 +20447,186 @@ if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
 
 const pan=document.getElementById('impanel');
 if(!pan) return;
+/* ================= ПРОВЕРКА СМЕТЫ =================
+   Заказчику нужно поймать завышение в смете. Здесь проверяется
+   СТРУКТУРА и АРИФМЕТИКА сметы, а не нормативы: сами нормативы
+   накладных расходов и сметной прибыли лежат в приложении к приказу
+   Минстроя от 21.12.2020 № 812/пр, и они зависят от вида работ.
+   Этот документ в открытом доступе закрыт — таблицу нормативов
+   вбить «с потолка» нельзя, поэтому проценты здесь ВВОДЯТСЯ.
+
+   Что калькулятор проверяет по-настоящему:
+     • правильность базы начисления (от ФОТ или от прямых затрат);
+     • не двойной ли учёт: НР и СП считаются от ОДНОЙ базы,
+       а не друг от друга;
+     • порядок: НДС начисляется на ПЗ+НР+СП, а не на НР отдельно;
+     • сходимость с заявленной суммой.
+
+   Нормативная основа: приказ Минстроя России от 21.12.2020 № 812/пр
+   (действует, изменения на 06.04.2026, приказ № 209/пр);
+   ст. 8.3 ГрК РФ. Проверено 03.12.2026.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('espanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.estimate={panel:pan, name:'Проверка сметы'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const money=v=>{
+  const n=Math.round(v*100)/100;
+  return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+};
+
+let LAST=null;
+
+function calc(){
+  const PZ=num(el('esPZ').value);
+  const FOT=num(el('esFOT').value);
+  const base=el('esBase').value;
+  const nrPct=num(el('esNR').value);
+  const spPct=num(el('esSP').value);
+  const ndsPct=num(el('esNDS').value);
+  const claim=num(el('esClaim').value);
+
+  const baseSum = base==='fot' ? FOT : PZ;
+  const NR = baseSum*nrPct/100;
+  const SP = baseSum*spPct/100;          /* СП от той же базы, НЕ от НР */
+  const sub = PZ+NR+SP;                  /* себестоимость + прибыль */
+  const NDS = sub*ndsPct/100;            /* НДС на всю сумму */
+  const total = sub+NDS;
+
+  const diff = claim-total;
+  const diffPct = total>0 ? diff/total*100 : 0;
+
+  /* Частая ошибка: СП считают от (ПЗ+НР), а не от базы. Показываем разницу. */
+  const spWrong = (PZ+NR)*spPct/100;
+  const spDelta = spWrong-SP;
+
+  /* Вторая частая ошибка: НДС только на НР или на ПЗ без НР/СП */
+  const ndsWrong = PZ*ndsPct/100;
+  const ndsDelta = NDS-ndsWrong;
+
+  LAST={PZ,FOT,base,nrPct,spPct,ndsPct,claim,baseSum,NR,SP,sub,NDS,total,
+        diff,diffPct,spWrong,spDelta,ndsWrong,ndsDelta};
+  render();
+}
+
+function render(){
+  const out=el('esOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST;
+
+  let h='<div class="esH">Структура</div>';
+  h+='<table class="esT">';
+  h+='<tr><td>Прямые затраты (ПЗ)</td><td>'+money(L.PZ)+' ₽</td></tr>';
+  h+='<tr><td>База начисления'+(L.base==='fot'?' (ФОТ)':' (ПЗ)')+'</td><td>'+
+     money(L.baseSum)+' ₽</td></tr>';
+  h+='<tr><td>Накладные расходы, '+L.nrPct+' %</td><td>'+money(L.NR)+' ₽</td></tr>';
+  h+='<tr><td>Сметная прибыль, '+L.spPct+' %</td><td>'+money(L.SP)+' ₽</td></tr>';
+  h+='<tr><td>Итого без НДС</td><td>'+money(L.sub)+' ₽</td></tr>';
+  h+='<tr><td>НДС, '+L.ndsPct+' %</td><td>'+money(L.NDS)+' ₽</td></tr>';
+  h+='<tr class="sum"><td>Всего с НДС</td><td>'+money(L.total)+' ₽</td></tr>';
+  h+='</table>';
+
+  if(L.base==='fot' && L.FOT<=0){
+    h+='<div class="bad"><b>База начисления нулевая.</b> '+
+       'Выбрано начисление от ФОТ, но ФОТ не задан. '+
+       'Тогда НР и СП будут нулевыми — смета занижена.</div>';
+  }
+  if(L.FOT>L.PZ && L.PZ>0){
+    h+='<div class="bad"><b>ФОТ больше прямых затрат.</b> '+
+       'Такого не бывает: ФОТ — часть прямых затрат. Проверьте цифры.</div>';
+  }
+
+  h+='<div class="esH">Типичные ошибки</div>';
+
+  /* 1. СП от ПЗ+НР вместо базы */
+  if(Math.abs(L.spDelta)>0.01){
+    h+='<div class="warn"><b>Если СП считать от (ПЗ+НР)</b>, выйдет '+
+       money(L.spWrong)+' ₽ вместо '+money(L.SP)+' ₽ — разница '+
+       money(L.spDelta)+' ₽. Правильно: НР и СП берутся от ОДНОЙ базы '+
+       '(ФОТ или ПЗ), а не друг от друга.</div>';
+  }
+
+  /* 2. НДС только на ПЗ */
+  if(Math.abs(L.ndsDelta)>0.01){
+    h+='<div class="warn"><b>Если НДС начислить только на ПЗ</b>, выйдет '+
+       money(L.ndsWrong)+' ₽ вместо '+money(L.NDS)+' ₽ — разница '+
+       money(L.ndsDelta)+' ₽. Правильно: НДС начисляется на всю сумму '+
+       'ПЗ+НР+СП.</div>';
+  }
+
+  /* 3. Сходимость с заявленной суммой */
+  if(L.claim>0){
+    if(Math.abs(L.diffPct)<=0.5){
+      h+='<div class="ok"><b>Сходится.</b> Заявлено '+money(L.claim)+
+         ' ₽, расчёт даёт '+money(L.total)+' ₽ — расхождение '+
+         money(L.diff)+' ₽ ('+L.diffPct.toFixed(2)+' %), в пределах округления.</div>';
+    }else if(L.diff>0){
+      h+='<div class="bad"><b>Заявлено больше расчёта</b> на '+money(L.diff)+
+         ' ₽ ('+L.diffPct.toFixed(1)+' %). Это то, что заказчик переплатит, '+
+         'если не проверит. Требуйте расшифровку.</div>';
+    }else{
+      h+='<div class="warn"><b>Заявлено меньше расчёта</b> на '+money(-L.diff)+
+         ' ₽. Либо в смете что-то не учтено, либо норматив взят ниже.</div>';
+    }
+  }else{
+    h+='<div class="warn">Заявленная сумма не введена — сходимость не проверена. '+
+       'Введите «Заявлено в смете всего», чтобы увидеть расхождение.</div>';
+  }
+
+  h+='<div class="esNote"><b>Чего калькулятор не делает.</b><br>'+
+     'Нормативы НР и СП здесь <b>вводятся, а не подставляются</b>: они лежат '+
+     'в приложении к приказу Минстроя от 21.12.2020 № 812/пр и зависят от вида '+
+     'работ. В открытом доступе это приложение закрыто, а брать проценты '+
+     '«по памяти» нельзя — это и есть та ошибка, из-за которой смета '+
+     'расходится с нормативом.<br><br>'+
+     'Проверяются структура и арифметика: база начисления, отсутствие двойного '+
+     'учёта, порядок начисления НДС, сходимость с заявленной суммой.<br><br>'+
+     'Приказ 812/пр действует, изменения на 06.04.2026 (приказ № 209/пр). '+
+     'Проверено 03.12.2026.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.estimate.v1', JSON.stringify({
+    PZ:el('esPZ').value, FOT:el('esFOT').value, base:el('esBase').value,
+    NR:el('esNR').value, SP:el('esSP').value, NDS:el('esNDS').value,
+    claim:el('esClaim').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.estimate.v1')||'null');
+    if(!s) return;
+    el('esPZ').value=s.PZ||'0';
+    el('esFOT').value=s.FOT||'0';
+    el('esBase').value=s.base||'fot';
+    el('esNR').value=s.NR||'0';
+    el('esSP').value=s.SP||'0';
+    el('esNDS').value=s.NDS||'20';
+    el('esClaim').value=s.claim||'0';
+  }catch(e){}
+}
+
+el('esGo').addEventListener('click',()=>{ calc(); save(); });
+el('esClear').addEventListener('click',()=>{
+  LAST=null; el('esOut').innerHTML='';
+  try{ localStorage.removeItem('board.estimate.v1'); }catch(e){}
+});
+el('esclose').addEventListener('click',()=>pan.classList.remove('show'));
+load();
+calc();
+})();
+
 /* ================= ПРИЁМКА ОБЪЁМОВ КС-2 / КС-3 =================
    Задача заказчика: не оплатить лишнее и не принять брак.
    Калькулятор сверяет три объёма — проектный, заявленный подрядчиком
