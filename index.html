@@ -1485,6 +1485,44 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #pppanel .ppCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
 
+#boltpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(430px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#boltpanel.show{display:block}
+#btclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#btclose:hover{color:var(--tx)}
+#boltpanel .btrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#boltpanel .btrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:158px;line-height:1.3}
+#boltpanel .btrow input,#boltpanel .btrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#boltpanel .btrow input:focus,#boltpanel .btrow select:focus{border-color:var(--acc)}
+#boltpanel .btrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:40px}
+#boltpanel .go{display:flex;gap:6px;margin-top:10px}
+#boltpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#boltpanel .go button:hover{border-color:var(--acc)}
+#boltpanel .btKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#boltpanel .btKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#boltpanel .btKv b.ok{color:#7fe0a3}
+#boltpanel .btKv b.bad{color:#ff9a9d}
+#boltpanel .btKv b.warn{color:#e0a35c}
+#boltpanel .btSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 5px;padding-top:8px;border-top:1px solid var(--line)}
+#boltpanel .warn{font-size:11px;color:#e0a35c;background:#1e1709;border:1px solid #7a4a12;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#boltpanel .bad{font-size:11px;color:#ff9a9d;background:#1f1013;border:1px solid #7d2b30;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#boltpanel .good{font-size:11px;color:#7fe0a3;background:#0d1c14;border:1px solid #1f5c39;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#boltpanel .btFig{background:#0c1219;border:1px solid var(--line);border-radius:10px;
+  padding:6px;margin:8px 0}
+#boltpanel .btFig svg{display:block;width:100%;height:auto}
+#boltpanel .btCap{font-size:9.5px;color:var(--tx3);text-align:center;margin-top:4px;line-height:1.4}
 #impanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
@@ -1641,7 +1679,177 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="welding"><span class="tmi-ic">🔧</span>Сварка и контроль швов</div>
     <div class="tmi" data-tool="formpressure"><span class="tmi-ic">🧱</span>Давление смеси на опалубку</div>
     <div class="tmi" data-tool="waterproof"><span class="tmi-ic">💧</span>Водонепроницаемость W</div>
+    <div class="tmi" data-tool="bolts"><span class="tmi-ic">🔩</span>Болтовые соединения</div>
   </div>
+</div>
+
+<!-- болтовые соединения -->
+<div id="boltpanel">
+  <div class="chead"><span>БОЛТОВЫЕ СОЕДИНЕНИЯ</span><span id="btclose">✕</span></div>
+
+  <div class="btrow">
+    <label>Тип соединения</label>
+    <select id="btMode">
+      <option value="shear" selected>Срез и смятие — п. 14.2</option>
+      <option value="friction">Фрикционное — п. 14.3</option>
+      <option value="flange">Фланцевое — п. 15.9</option>
+    </select>
+  </div>
+
+  <div class="btSect">БОЛТ И МАТЕРИАЛ</div>
+  <div class="btrow">
+    <label>Диаметр болта</label>
+    <select id="btDb">
+      <option value="16">М16</option>
+      <option value="20" selected>М20</option>
+      <option value="24">М24</option>
+      <option value="27">М27</option>
+      <option value="30">М30</option>
+      <option value="36">М36</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Класс прочности</label>
+    <select id="btGrade">
+      <option value="5.6">5.6</option>
+      <option value="5.8">5.8</option>
+      <option value="8.8" selected>8.8</option>
+      <option value="10.9">10.9</option>
+      <option value="12.9">12.9</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Класс точности</label>
+    <select id="btPrec">
+      <option value="A">A — отверстие по проекту</option>
+      <option value="B" selected>B — отверстие +1…3 мм</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Марка стали элементов</label>
+    <select id="btSteel">
+      <option value="С245" selected>С245</option>
+      <option value="С255">С255</option>
+      <option value="С345">С345</option>
+      <option value="С355">С355</option>
+      <option value="С390">С390</option>
+      <option value="С440">С440</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Толщина пакета Σt</label>
+    <input id="btSumT" type="number" step="0.1" min="0" value="10"><span class="u">мм</span>
+  </div>
+  <div class="btrow">
+    <label>Толщина наружного элемента t</label>
+    <input id="btTout" type="number" step="0.1" min="0" value="8"><span class="u">мм</span>
+  </div>
+  <div class="btrow" id="btNsWrap">
+    <label>Число плоскостей среза n_s</label>
+    <select id="btNs">
+      <option value="1" selected>1 — одноболтовое</option>
+      <option value="2">2 — двухсрезное</option>
+    </select>
+  </div>
+  <div class="btrow" id="btMuWrap" style="display:none">
+    <label>Обработка поверхностей</label>
+    <select id="btMu">
+      <option value="1">Абразивоструйная по регламенту → μ = 0,58</option>
+      <option value="2" selected>Абразивоструйная / газопламенная → 0,42</option>
+      <option value="3">Стальными щётками → 0,35</option>
+      <option value="4">Без обработки → 0,25</option>
+    </select>
+  </div>
+  <div class="btrow" id="btGamHWrap" style="display:none">
+    <label>Контроль натяжения</label>
+    <select id="btGamH">
+      <option value="moment">по моменту закручивания</option>
+      <option value="angle">по углу поворота гайки (×0,9)</option>
+    </select>
+  </div>
+  <div class="btrow" id="btKfrWrap" style="display:none">
+    <label>Плоскостей трения k</label>
+    <select id="btKfr">
+      <option value="1" selected>1</option>
+      <option value="2">2</option>
+    </select>
+  </div>
+
+  <div class="btSect">РАССТАНОВКА БОЛТОВ</div>
+  <div class="btrow">
+    <label>Рядов поперёк усилия m</label>
+    <input id="btM" type="number" step="1" min="1" value="2"><span class="u">шт</span>
+  </div>
+  <div class="btrow">
+    <label>Болтов в ряду n</label>
+    <input id="btN" type="number" step="1" min="1" value="2"><span class="u">шт</span>
+  </div>
+  <div class="btrow">
+    <label>Шаг вдоль усилия</label>
+    <input id="btPx" type="number" step="1" min="0" value="70"><span class="u">мм</span>
+  </div>
+  <div class="btrow">
+    <label>Расстояние поперёк</label>
+    <input id="btPy" type="number" step="1" min="0" value="60"><span class="u">мм</span>
+  </div>
+  <div class="btrow">
+    <label>Кромка вдоль усилия</label>
+    <input id="btEx" type="number" step="1" min="0" value="50"><span class="u">мм</span>
+  </div>
+  <div class="btrow">
+    <label>Кромка поперёк усилия</label>
+    <input id="btEy" type="number" step="1" min="0" value="40"><span class="u">мм</span>
+  </div>
+  <div class="btrow">
+    <label>Кромка</label>
+    <select id="btEdge">
+      <option value="cut" selected>обрезная — 1,5d</option>
+      <option value="roll">прокатная — 1,2d</option>
+    </select>
+  </div>
+
+  <div class="btSect">НАГРУЗКА</div>
+  <div class="btrow">
+    <label>Продольная сила N</label>
+    <input id="btFN" type="number" step="1" min="0" value="300"><span class="u">кН</span>
+  </div>
+  <div class="btrow">
+    <label>Момент в плоскости M</label>
+    <input id="btFM" type="number" step="1" min="0" value="0"><span class="u">кН·м</span>
+  </div>
+  <div class="btrow">
+    <label>Растяжение болта N_t</label>
+    <input id="btFT" type="number" step="1" min="0" value="0"><span class="u">кН</span>
+  </div>
+  <div class="btrow">
+    <label>Коэффициент γ_c</label>
+    <select id="btGc">
+      <option value="1" selected>1,0 — обычные конструкции</option>
+      <option value="0.95">0,95 — п. 1, 2 табл. 1</option>
+      <option value="1.1">1,1 — п. 6 табл. 1 (ослабление отверстиями)</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Прокладки / односторонняя накладка</label>
+    <select id="btPad">
+      <option value="no" selected>нет</option>
+      <option value="yes">да → +10 % болтов (п. 14.2.14)</option>
+    </select>
+  </div>
+  <div class="btrow">
+    <label>Крепление полки уголка коротышом</label>
+    <select id="btFl">
+      <option value="no" selected>нет</option>
+      <option value="yes">да → +50 % болтов (п. 14.2.14)</option>
+    </select>
+  </div>
+
+  <div class="go">
+    <button id="btGo">Рассчитать</button>
+    <button id="btClear">Очистить</button>
+  </div>
+
+  <div id="btOut"></div>
 </div>
 
 <!-- водонепроницаемость W -->
@@ -4965,7 +5173,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-11-30 10:35';
+const BOARD_VER='2026-12-03 12:20';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -19856,6 +20064,643 @@ if(el('imClear')) el('imClear').addEventListener('click',()=>{
 
 })();
 
+</script>
+<script>
+/* ============ БОЛТОВЫЕ СОЕДИНЕНИЯ — СП 16.13330.2017 ============
+
+   НОРМАТИВЫ (проверено 03.12.2026 по полному тексту, ред. от 09.12.2024):
+
+   СП 16.13330.2017 «Стальные конструкции», утв. приказом Минстроя России
+   от 27.02.2017 № 126/пр, ред. от 09.12.2024 — Изменение № 6, приказ
+   Минстроя от 09.12.2024 № 844/пр, введено 10.01.2025. В перечне
+   добровольных документов по 384-ФЗ (приказ Росстандарта № 687).
+
+   Табл. 5  — R_bs, R_bt, R_bp.
+   Табл. Г.5 — нормативные и расчётные сопротивления болтов.
+   Табл. Г.6 — R_bp по R_un соединяемых элементов.
+   Табл. Г.9 — площади A_b и A_bn.
+   Табл. 1  — γ_c.
+   Табл. 40 — размещение болтов.
+   Табл. 41 — γ_b болтового соединения.
+   Табл. 42 — μ и γ_h фрикционного соединения.
+   П. 14.2.9 — N_bs, N_bp, N_bt.
+   П. 14.2.10 — число болтов при силе через центр тяжести.
+   П. 14.2.11 — распределение при моменте.
+   П. 14.2.12 — равнодействующая сила и момент.
+   П. 14.2.13 — совместный срез и растяжение.
+   П. 14.2.14 — +10 % и +50 %.
+   П. 14.3.3 — Q_bh.
+   П. 14.3.4 — γ_b фрикционного по числу болтов.
+   П. 14.3.6 — снижение при растяжении.
+   П. 15.9 — фланцевые соединения, классификация и проверки.
+
+   ЧЕГО НЕТ В ТЕКСТЕ: формулы (190) и коэффициент α к п. 14.2.10
+   в источнике — изображения. (190) в РФ общепринято трактуют как
+   (N_s/N_bs)^2 + (N_t/N_bt)^2 <= 1; в калькуляторе эта трактовка
+   подписана явно. Коэффициент α к п. 14.2.10 не воспроизводится:
+   если l > 16d, принято минимальное допускаемое значение 0,75
+   (это запас в безопасную сторону) с явным предупреждением.        */
+(function(){
+'use strict';
+
+const pan=document.getElementById('boltpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.bolts={panel:pan, name:'Болтовые соединения'};
+
+const KEY='board.bolts.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{ const x=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(x)?x:0; };
+const f=(v,n)=>{ if(v==null||!isFinite(v)) return '—'; return v.toFixed(n===undefined?2:n).replace('.',','); };
+
+/* ---------- табл. Г.9: площади, см² ---------- */
+const AB={16:{Ab:2.01,Abn:1.57},18:{Ab:2.54,Abn:1.92},20:{Ab:3.14,Abn:2.45},
+          22:{Ab:3.80,Abn:3.03},24:{Ab:4.52,Abn:3.53},27:{Ab:5.72,Abn:4.59},
+          30:{Ab:7.06,Abn:5.61},36:{Ab:10.17,Abn:8.16},42:{Ab:13.85,Abn:11.20},
+          48:{Ab:18.09,Abn:14.72}};
+
+/* ---------- табл. Г.5: R_bun, R_byn, R_bs, R_bt, Н/мм² ---------- */
+const BM={'5.6':{bun:500,byn:300,bs:210,bt:225},
+          '5.8':{bun:500,byn:400,bs:210,bt:null},
+          '8.8':{bun:830,byn:664,bs:332,bt:451},
+          '10.9':{bun:1040,byn:936,bs:416,bt:728},
+          '12.9':{bun:1220,byn:1098,bs:427,bt:854}};
+
+/* ---------- табл. Г.6: R_bp по R_un, [класс A, класс B] ---------- */
+const RBP={360:[560,475],370:[580,485],380:[590,500],390:[610,515],430:[670,565],
+           440:[685,580],450:[700,595],460:[720,605],470:[735,620],480:[750,630],
+           490:[765,645],510:[795,670],540:[845,710],570:[890,750],590:[920,775]};
+
+/* ---------- табл. Г.1: сталь, диапазоны [t_max, Ryn, Run] ---------- */
+const ST={
+  'С235':[[4,235,360]],
+  'С245':[[20,245,370]],
+  'С255':[[3.9,255,380],[10,245,380],[20,245,370],[40,235,370]],
+  'С345':[[10,355,470]],
+  'С355':[[16,355,490],[40,345,490],[60,335,490],[80,325,490]],
+  'С390':[[16,390,520],[40,390,520],[60,385,520],[80,375,510],[100,365,510],[160,360,510]],
+  'С440':[[16,440,540],[40,440,540],[60,430,540],[80,425,530],[100,415,530],[160,405,530]],
+  'С550':[[50,540,640]]
+};
+
+/* ---------- табл. 42 ---------- */
+const MU={'1':{mu:0.58,dyn:1.35,stat:1.12},
+          '2':{mu:0.42,dyn:1.35,stat:1.12},
+          '3':{mu:0.35,dyn:1.35,stat:1.17},
+          '4':{mu:0.25,dyn:1.70,stat:1.30},
+          '4a':{mu:0.25,dyn:1.50,stat:1.20}};
+
+function steelProps(grade,t){
+  const rows=ST[grade];
+  if(!rows) return null;
+  for(const r of rows){ if(t<=r[0]) return {Ryn:r[1],Run:r[2]}; }
+  const r=rows[rows.length-1];
+  return {Ryn:r[1],Run:r[2],over:true};
+}
+
+function rbpFor(Run,prec){
+  const hit=RBP[Run];
+  if(hit) return {v:(prec==='A'?hit[0]:hit[1]),tab:true};
+  /* значения R_un нет в табл. Г.6 — по формулам таблицы 5 */
+  return {v:(prec==='A'?1.60:1.35)*Run, tab:false};
+}
+
+function holeD(db,prec){
+  /* примечание 1 к табл. 40: A → d = d_b; B → d_b + (1;2;3) */
+  return prec==='A'?db:db+2;
+}
+
+/* ---------- координаты болтов ---------- */
+function grid(m,n,px,py){
+  const out=[];
+  for(let j=0;j<m;j++){
+    for(let i=0;i<n;i++){
+      out.push({x:(i-(n-1)/2)*px, y:(j-(m-1)/2)*py, i:i, j:j});
+    }
+  }
+  return out;
+}
+
+/* ---------- проверки табл. 40 ---------- */
+function spacingChecks(d,px,py,ex,ey,m,t,Ryn,friction,edgeType){
+  const rows=[];
+  const hot=Ryn>=540;
+  const c_min=hot?3*d:2.5*d;
+  const e_min_along=hot?2.5*d:2*d;
+  const e_min_across=(edgeType==='roll')?1.2*d:1.5*d;
+  const e_max=Math.min(4*d,8*t);
+  const c_outer=Math.min(8*d,12*t);
+  const c_mid_t=Math.min(16*d,24*t);
+  const c_mid_c=Math.min(12*d,18*t);
+
+  const add=(name,got,need,kind,note)=>{
+    let ok;
+    if(kind==='min') ok=got>=need-1e-9;
+    else if(kind==='max') ok=got<=need+1e-9;
+    else ok=true;
+    rows.push({name,got,need,kind,ok,note:note||''});
+  };
+
+  add('Шаг вдоль усилия ≥ '+f(c_min,1), px, c_min, 'min', 'п. 1а табл. 40');
+  add('Расстояние поперёк ≥ '+f(c_min,1), py, c_min, 'min', 'п. 1а табл. 40');
+  if(m>2){
+    add('Шаг в средних рядах ≤ '+f(c_mid_t,1), px, c_mid_t, 'max', 'п. 1в, при растяжении');
+    add('Шаг в средних рядах ≤ '+f(c_mid_c,1), px, c_mid_c, 'max', 'п. 1в, при сжатии');
+  }else{
+    add('Шаг в крайних рядах ≤ '+f(c_outer,1), px, c_outer, 'max', 'п. 1б табл. 40');
+  }
+  add('Кромка вдоль усилия ≥ '+f(e_min_along,1), ex, e_min_along, 'min', 'п. 2а табл. 40');
+  add('Кромка поперёк усилия ≥ '+f(e_min_across,1), ey, e_min_across, 'min',
+      'п. 2б, '+(edgeType==='roll'?'прокатная кромка':'обрезная кромка'));
+  add('Кромка не более '+f(e_max,1), Math.max(ex,ey), e_max, 'max', 'п. 2в табл. 40');
+  if(friction){
+    add('Кромка во фрикционном ≥ '+f(1.3*d,1), Math.min(ex,ey), 1.3*d, 'min',
+        'п. 2г табл. 40');
+  }
+  return rows;
+}
+
+/* ---------- γ_b по табл. 41 ---------- */
+function gammaB(prec,multi,aOver,sOver,d,hot){
+  /* п. 1: класс A → 1,0; класс B → 0,9 (многоболтовое на срез и смятие) */
+  let g1=1.0;
+  if(multi && prec==='B') g1=0.9;
+  /* п. 2: при a=1,5d и s=2d → 0,8; интерполяция до значений табл. 40 */
+  let g2=1.0;
+  if(!hot){
+    const fa=Math.max(0,Math.min(1,(aOver/d-1.5)/(2.0-1.5)));
+    const fs=Math.max(0,Math.min(1,(sOver/d-2.0)/(2.5-2.0)));
+    g2=0.8+0.2*Math.min(fa,fs);
+    if(g2>1) g2=1;
+  }
+  return {g1:g1,g2:g2,total:g1*g2};
+}
+
+/* ---------- схема расстановки ---------- */
+function schemeSVG(g,px,py,ex,ey,checks,title){
+  const m=Math.max(...g.map(b=>b.j))+1, n=Math.max(...g.map(b=>b.i))+1;
+  const W=(n-1)*px+2*ex, H=(m-1)*py+2*ey;
+  const pad=46;
+  const scale=Math.min(300/W,210/H);
+  const w=W*scale, h=H*scale;
+  const ox=pad, oy=pad;
+  const X=x=>ox+(x+W/2)*scale, Y=y=>oy+(y+H/2)*scale;
+  const r=Math.max(2.6,Math.min(5,3.4));
+  let s='<svg viewBox="0 0 '+(w+2*pad)+' '+(h+2*pad+16)+'" xmlns="http://www.w3.org/2000/svg">';
+  /* плита */
+  s+='<rect x="'+X(-W/2)+'" y="'+Y(-H/2)+'" width="'+(W*scale)+'" height="'+(H*scale)+
+     '" fill="#131c27" stroke="#3a4a63" stroke-width="1"/>';
+  /* оси */
+  s+='<line x1="'+X(-W/2)+'" y1="'+Y(0)+'" x2="'+X(W/2)+'" y2="'+Y(0)+
+     '" stroke="#22303f" stroke-width="1" stroke-dasharray="3 3"/>';
+  s+='<line x1="'+X(0)+'" y1="'+Y(-H/2)+'" x2="'+X(0)+'" y2="'+Y(H/2)+
+     '" stroke="#22303f" stroke-width="1" stroke-dasharray="3 3"/>';
+  /* болты */
+  g.forEach(b=>{
+    s+='<circle cx="'+X(b.x)+'" cy="'+Y(b.y)+'" r="'+r+'" fill="#8fb8e8" stroke="#cfe3ff" stroke-width=".8"/>';
+  });
+  const tx=(x,y,txt,anc)=>{ return '<text x="'+x+'" y="'+y+'" fill="#7f93ad" font-size="8.5" font-family="monospace" text-anchor="'+(anc||'middle')+'">'+txt+'</text>'; };
+  /* размер шага по x */
+  if(n>1){
+    const y0=Y(g[0].y)-14;
+    s+='<line x1="'+X(g[0].x)+'" y1="'+y0+'" x2="'+X(g[1].x)+'" y2="'+y0+'" stroke="#5c7fa3" stroke-width=".8"/>';
+    s+=tx((X(g[0].x)+X(g[1].x))/2,y0-3,px+'');
+  }
+  /* размер шага по y */
+  if(m>1){
+    const x0=X(g[0].x)+16;
+    s+='<line x1="'+x0+'" y1="'+Y(g[0].y)+'" x2="'+x0+'" y2="'+Y(g[g.length-1].y)+'" stroke="#5c7fa3" stroke-width=".8"/>';
+    s+=tx(x0+3,(Y(g[0].y)+Y(g[g.length-1].y))/2+3,py+'','start');
+  }
+  /* кромки */
+  s+='<line x1="'+X(-W/2)+'" y1="'+Y(-H/2)+'" x2="'+X(g[0].x)+'" y2="'+Y(g[0].y)+
+     '" stroke="#4a6b8a" stroke-width=".7" stroke-dasharray="2 2"/>';
+  s+=tx((X(-W/2)+X(g[0].x))/2,Y(-H/2)-4,'e='+ex);
+  s+='<line x1="'+X(0)+'" y1="'+Y(-H/2)+'" x2="'+X(0)+'" y2="'+Y(g[0].y)+
+     '" stroke="#4a6b8a" stroke-width=".7" stroke-dasharray="2 2"/>';
+  s+=tx(X(0)+16,(Y(-H/2)+Y(g[0].y))/2,'e='+ey,'start');
+  /* направление усилия */
+  s+='<line x1="'+(w+pad+4)+'" y1="'+(oy+h/2)+'" x2="'+(w+pad+22)+'" y2="'+(oy+h/2)+
+     '" stroke="#7fe0a3" stroke-width="1.2" marker-end="url(#ar)"/>';
+  s+='<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">'+
+     '<path d="M0,0 L6,3 L0,6 z" fill="#7fe0a3"/></marker></defs>';
+  s+=tx(w+pad+2,oy+h/2-6,'N','start');
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- основной расчёт ---------- */
+function calc(){
+  LAST=null;
+  const out=el('btOut');
+  const mode=el('btMode').value;
+
+  const db=num(el('btDb').value)||20;
+  const grade=el('btGrade').value;
+  const prec=el('btPrec').value;
+  const steel=el('btSteel').value;
+  const sumT=num(el('btSumT').value);
+  const tOut=num(el('btTout').value);
+  const ns=num(el('btNs').value)||1;
+  const gc=num(el('btGc').value)||1;
+  const pad10=el('btPad').value==='yes';
+  const fl50=el('btFl').value==='yes';
+
+  const m=Math.max(1,Math.round(num(el('btM').value)||1));
+  const n=Math.max(1,Math.round(num(el('btN').value)||1));
+  const px=num(el('btPx').value), py=num(el('btPy').value);
+  const ex=num(el('btEx').value), ey=num(el('btEy').value);
+  const edgeType=el('btEdge').value;
+
+  const FN=num(el('btFN').value), FM=num(el('btFM').value), FT=num(el('btFT').value);
+
+  if(sumT<=0 || tOut<=0 || px<=0 || py<=0 || ex<=0 || ey<=0){
+    out.innerHTML='<div class="warn">Нужны положительные Σt, t, шаги и кромки.</div>';
+    return;
+  }
+
+  const bm=BM[grade];
+  const A=AB[db];
+  if(!bm || !A){ out.innerHTML='<div class="warn">Нет данных для этого диаметра или класса.</div>'; return; }
+  const st=steelProps(steel,tOut);
+  if(!st){ out.innerHTML='<div class="warn">Нет данных по марке стали.</div>'; return; }
+  const d=holeD(db,prec);
+  const rbp=rbpFor(st.Run,prec);
+
+  const nb=m*n;
+  const multi=nb>1;
+  const gb=gammaB(prec,multi,ex,px,d,st.Ryn>=540);
+  const Rbs=bm.bs, Rbt=bm.bt;
+  const Ab=A.Ab*100, Abn=A.Abn*100;   /* мм² */
+
+  const Nbs=Rbs*Ab*ns*gb.total*gc/1000;               /* кН, (186) */
+  const Nbp=rbp.v*db*sumT*gb.total*gc/1000;           /* кН, (187) */
+  const Nbt=Rbt?Rbt*Abn*gc/1000:null;                 /* кН, (188) */
+
+  const checks=spacingChecks(d,px,py,ex,ey,m,tOut,st.Ryn,mode==='friction',edgeType);
+  const badSp=checks.filter(c=>!c.ok);
+
+  /* координаты и полюсный момент инерции */
+  const g=grid(m,n,px,py);
+  let Sx2=0, Sy2=0;
+  g.forEach(b=>{ Sx2+=b.x*b.x; Sy2+=b.y*b.y; });
+
+  let rowsH='', verdict='', used=0;
+  let maxR=0, maxIdx=0;          /* объявлено на уровне функции: нужно в LAST */
+  const perBolt=[];
+
+  /* ---------- СРЕЗ / СМЯТИЕ ---------- */
+  if(mode==='shear'){
+    const Nmin=Math.min(Nbs,Nbp);
+    /* усилие в болтах: сила + момент (14.2.11, 14.2.12) */
+    /* п. 14.2.11: усилие от момента пропорционально расстоянию от центра
+       тяжести соединения. F_M = M·r/Σr², направлено перпендикулярно r:
+       Fx = M·y/Σr², Fy = M·x/Σr², где Σr² = Σ(x²+y²) по всем болтам. */
+    const Sr2=Sx2+Sy2;
+    g.forEach((b,k)=>{
+      const fx=FN/nb + (Sr2>0? (FM*1000*b.y/Sr2):0);
+      const fy=(Sr2>0? (FM*1000*b.x/Sr2):0);
+      const R=Math.sqrt(fx*fx+fy*fy);
+      perBolt.push({R,fx,fy});
+      if(R>maxR){ maxR=R; maxIdx=k; }
+    });
+    /* п. 14.2.10: коэффициент при l > 16d */
+    let alpha=1, lmax=(n-1)*px;
+    if(lmax>16*d){ alpha=0.75; }
+    let needN=Math.max(1,Math.ceil(maxR/(Nmin*alpha)-1e-9));
+    if(pad10) needN=Math.ceil(needN*1.10);
+    if(fl50) needN=Math.ceil(needN*1.50);
+    used=needN;
+    const okShear=maxR<=Nmin*alpha+1e-9;
+    /* 14.2.13 — совместный срез и растяжение */
+    let comb=null;
+    if(FT>0 && Rbt){
+      const a1=maxR/Nbs, a2=FT/Nbt;
+      comb={ut:a1*a1+a2*a2, ok:(a1*a1+a2*a2)<=1+1e-9};
+    }
+
+    rowsH+='<div class="btSect">НЕСУЩАЯ СПОСОБНОСТЬ БОЛТА</div>';
+    rowsH+=kv('N_bs = R_bs·A_b·n_s·γ_b·γ_c', f(Nbs)+' кН', 'ok');
+    rowsH+=kv('N_bp = R_bp·d_b·Σt·γ_b·γ_c', f(Nbp)+' кН');
+    if(Nbt!=null) rowsH+=kv('N_bt = R_bt·A_bn·γ_c', f(Nbt)+' кН');
+    rowsH+=kv('R_bp по табл. Г.6', f(rbp.v,0)+' МПа'+(rbp.tab?'':' (по формуле табл. 5)'));
+    rowsH+=kv('γ_b по табл. 41', f(gb.total,2)+' = '+f(gb.g1,2)+'·'+f(gb.g2,2));
+    rowsH+=kv('Наименьшее N_b,min', f(Nmin)+' кН', 'ok');
+
+    rowsH+='<div class="btSect">УСИЛИЯ В БОЛТАХ</div>';
+    rowsH+=kv('Сила N', f(FN,1)+' кН на '+nb+' болт(ов)');
+    if(FM>0){
+      rowsH+=kv('Момент M', f(FM,1)+' кН·м → Σ(x²+y²) = '+f(Sx2+Sy2,0)+' мм²');
+      rowsH+=kv('Наиболее нагруженный болт', f(maxR)+' кН', okShear?'ok':'bad');
+    }else{
+      rowsH+=kv('Равномерно на болт', f(FN/nb)+' кН', okShear?'ok':'bad');
+    }
+    if(alpha<1){
+      rowsH+=kv('l = '+f(lmax,0)+' мм > 16d = '+f(16*d,0)+' мм', 'α = 0,75 (минимум)','warn');
+    }
+    rowsH+=kv('Требуется болтов', used+'', okShear?'ok':'bad');
+
+    if(comb){
+      rowsH+='<div class="btSect">СРЕЗ + РАСТЯЖЕНИЕ — ф. (190)</div>';
+      rowsH+=kv('(N_s/N_bs)² + (N_t/N_bt)²', f(comb.ut,3), comb.ok?'ok':'bad');
+    }
+
+    verdict = okShear
+      ? '<div class="good">Несущая способность обеспечена: '+f(maxR)+' кН ≤ '+f(Nmin*alpha)+' кН.</div>'
+      : '<div class="bad">Не проходит: '+f(maxR)+' кН &gt; '+f(Nmin*alpha)+' кН. Нужно '+used+' болт(ов).</div>';
+    if(comb && !comb.ok) verdict+='<div class="bad">Не проходит по формуле (190) при совместном срезе и растяжении.</div>';
+  }
+
+  /* ---------- ФРИКЦИОННОЕ ---------- */
+  if(mode==='friction'){
+    const muKey=el('btMu').value;
+    const mu=MU[muKey].mu;
+    const byAngle=el('btGamH').value==='angle';
+    /* γ_h: динамическая/статическая, δ — разность диаметров.
+       принимаем статическую нагрузку и δ = 1…4 мм → столбец «stat» */
+    let gh=MU[muKey].stat;
+    if(byAngle) gh=gh*0.9;
+    const k=num(el('btKfr').value)||1;
+    const Pb=Rbt?Rbt*Abn/1000:0;                       /* P_b = R_bt·A_bn */
+    const Qbh=Pb*mu/gh;                                /* (191) */
+
+    const Sr2f=Sx2+Sy2;
+    g.forEach((b,k2)=>{
+      const fx=FN/nb + (Sr2f>0? (FM*1000*b.y/Sr2f):0);
+      const fy=(Sr2f>0? (FM*1000*b.x/Sr2f):0);
+      const R=Math.sqrt(fx*fx+fy*fy);
+      perBolt.push({R,fx,fy});
+      if(R>maxR){ maxR=R; maxIdx=k2; }
+    });
+    /* 14.3.4: γ_b по числу болтов, итерация до устойчивого значения */
+    function gbN(cnt){ return cnt<5?0.8:(cnt<10?0.9:1.0); }
+    let need=Math.ceil(maxR/(Qbh*k*gc) );
+    for(let it=0;it<6;it++){
+      const cand=Math.max(1,Math.ceil(maxR/(Qbh*k*gc*gbN(need))));
+      if(cand===need) break;
+      need=cand;
+    }
+    let needF=need;
+    if(pad10) needF=Math.ceil(needF*1.10);
+    if(fl50) needF=Math.ceil(needF*1.50);
+    used=Math.max(needF,need);
+    const gbVal=gbN(used);
+
+    /* 14.3.6: снижение при растяжении болта */
+    let red=null;
+    if(FT>0 && Pb>0){
+      red={k:(1-FT/Pb), ok:(1-FT/Pb)>0};
+    }
+
+    rowsH+='<div class="btSect">ФРИКЦИОННОЕ СОЕДИНЕНИЕ</div>';
+    rowsH+=kv('μ по табл. 42', f(mu,2));
+    rowsH+=kv('γ_h', f(gh,2)+(byAngle?' (×0,9 по прим. 1)':''));
+    rowsH+=kv('P_b = R_bt·A_bn', f(Pb)+' кН');
+    rowsH+=kv('Q_bh = P_b·μ/γ_h  (191)', f(Qbh)+' кН', 'ok');
+    rowsH+=kv('Плоскостей трения k', k+'');
+    rowsH+=kv('Рабочее усилие на болт', f(maxR)+' кН');
+    rowsH+=kv('γ_b по числу болтов (14.3.4)', f(gbVal,2)+' при n = '+used);
+    if(red){
+      rowsH+=kv('Снижение (1 − N_t/P_b), п. 14.3.6', f(red.k,3), red.ok?'ok':'bad');
+    }
+    rowsH+='<div class="btSect">ИТОГ</div>';
+    rowsH+=kv('Требуется болтов', used+'', 'ok');
+    rowsH+=kv('Q_bh·k·γ_b·γ_c', f(Qbh*k*gbVal*gc)+' кН');
+
+    const okF=maxR<=Qbh*k*gbVal*gc+1e-9 && (!red||red.ok);
+    verdict = okF
+      ? '<div class="good">Фрикционное соединение обеспечено: '+used+' болт(ов), несущая способность '+f(Qbh*k*gbVal*gc)+' кН.</div>'
+      : '<div class="bad">Не обеспечено. Проверить число болтов и обработку поверхностей.</div>';
+    if(FT>0) verdict+='<div class="warn">Учтено снижение по п. 14.3.6; растяжение принято по N_t из задания.</div>';
+  }
+
+  /* ---------- ФЛАНЦЕВОЕ ---------- */
+  if(mode==='flange'){
+    if(Rbt==null){
+      out.innerHTML='<div class="bad">Для фланцевого соединения нужен класс '+
+        'прочности с нормированным R_bt. По табл. Г.5 у класса 5.8 R_bt не '+
+        'нормируется. П. 15.9.11 требует для ФС II,б/в классы 8.8, 10.9 или 12.9.</div>';
+      return;
+    }
+    let Sy2f=0;
+    g.forEach(b=>{ Sy2f+=b.y*b.y; });
+    const NT=[];
+    g.forEach(b=>{
+      const t=(Rbt? (FN/nb + (Sy2f>0? (FM*1000*b.y/Sy2f):0)) : 0);
+      NT.push(t);
+    });
+    const maxT=Math.max.apply(null,NT);
+    const nbT=NT.filter(v=>v>0).length;
+    used=nb;
+
+    rowsH+='<div class="btSect">ФЛАНЕЦ — п. 15.9</div>';
+    rowsH+=kv('Классификация II', maxT>0.01 ? (FN>0?'в — двузначная эпюра':'б — растянутое') : 'а — сжатое');
+    rowsH+=kv('Болтов в растянутой зоне', nbT+'');
+    rowsH+=kv('N_t,max = N/n + M·y/Σy²', f(maxT)+' кН', Nbt!=null&&maxT<=Nbt?'ok':'bad');
+    if(Nbt!=null) rowsH+=kv('N_bt = R_bt·A_bn', f(Nbt)+' кН');
+    rowsH+=kv('Предварительное натяжение', 'требуется при II,б/в + III,б','warn');
+    rowsH+=kv('Класс болтов для II,б/в', '8.8, 10.9 или 12.9 (п. 15.9.11)');
+    rowsH+=kv('Сталь фланца', 'Z ≥ 35 % по толщине (п. 15.9.10)','warn');
+
+    const okT=(Nbt!=null && maxT<=Nbt+1e-9);
+    verdict = okT
+      ? '<div class="good">Болты растянутой зоны проходят: '+f(maxT)+' кН ≤ '+f(Nbt)+' кН.</div>'
+      : '<div class="bad">Болты растянутой зоны не проходят: '+f(maxT)+' кН &gt; '+f(Nbt)+' кН.</div>';
+    verdict+='<div class="warn">Расчёт фланца как пластины (прочность, местная устойчивость, '+
+      'сварные швы крепления фланца, полка и стенка колонны — пп. 15.9.7–15.9.9) '+
+      'требует пространственной модели или МКЭ. Здесь проверены только болты и расстановка.</div>';
+  }
+
+  /* ---------- сборка вывода ---------- */
+  let h='';
+  h+='<div class="btFig">'+schemeSVG(g,px,py,ex,ey,checks,mode)+
+     '<div class="btCap">Схема расстановки: '+m+'×'+n+' = '+nb+
+     ' болт(ов) · отверстие d = '+f(d,1)+' мм · плита '+f((n-1)*px+2*ex,0)+'×'+f((m-1)*py+2*ey,0)+' мм</div></div>';
+
+  h+=rowsH;
+
+  h+='<div class="btSect">РАССТАНОВКА — ТАБЛИЦА 40</div>';
+  checks.forEach(c=>{
+    const mark=c.ok?'<b class="ok">✓ '+f(c.got,1)+'</b>':'<b class="bad">✕ '+f(c.got,1)+'</b>';
+    h+='<div class="btKv"><span>'+c.name+'</span>'+mark+'</div>';
+    h+='<div class="btKv"><span style="opacity:.65;font-size:10px">'+c.note+'</span><span></span></div>';
+  });
+  if(badSp.length){
+    h+='<div class="bad">Нарушено требований расстановки: '+badSp.length+'. '+
+       'Исправить шаги или кромки — иначе соединение не соответствует табл. 40.</div>';
+  }else{
+    h+='<div class="good">Все требования табл. 40 по расстановке выполнены.</div>';
+  }
+
+  h+=verdict;
+  out.innerHTML=h;
+
+  LAST={mode,db,grade,prec,sumT,tOut,ns,gc,m,n,px,py,ex,ey,d,nb,
+        Nbs,Nbp,Nbt,gb:gb.total,rbp:rbp.v,used,maxR,
+        checksBad:badSp.length,checksAll:checks.length,
+        steelGrade:steel, Ryn:st.Ryn, Run:st.Run,
+        mu:(mode==='friction'?MU[el('btMu').value].mu:null),
+        gh:(mode==='friction'?(()=>{const m2=MU[el('btMu').value];
+            return el('btGamH').value==='angle'?m2.stat*0.9:m2.stat;})():null),
+        kfr:(mode==='friction'?num(el('btKfr').value)||1:null),
+        Pb:(mode==='friction'&&Rbt?Rbt*Abn/1000:null),
+        Qbh:(mode==='friction'&&Rbt?Rbt*Abn/1000*MU[el('btMu').value].mu/
+            (el('btGamH').value==='angle'?MU[el('btMu').value].stat*0.9:MU[el('btMu').value].stat):null)};
+  save();
+}
+
+function kv(a,b,cls){
+  return '<div class="btKv"><span>'+a+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+b+'</b></div>';
+}
+
+/* ---------- отчёт ---------- */
+function reportText(){
+  if(!LAST){ calc(); if(!LAST) return 'Нет данных для расчёта.'; }
+  const L=LAST;
+  const P=[];
+  P.push('РАСЧЁТ БОЛТОВОГО СОЕДИНЕНИЯ');
+  P.push('='.repeat(60));
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СП 16.13330.2017 «Стальные конструкции», утв. приказом Минстроя');
+  P.push('  России от 27.02.2017 № 126/пр, ред. от 09.12.2024');
+  P.push('  (Изменение № 6 — приказ Минстроя от 09.12.2024 № 844/пр,');
+  P.push('  введено 10.01.2025).');
+  P.push('  Использованы: табл. 1, 5, 40, 41, 42, Г.1, Г.5, Г.6, Г.9;');
+  P.push('  пп. 14.2.9–14.2.14, 14.3.3–14.3.7, 15.9.3–15.9.13.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Тип соединения: '+(L.mode==='shear'?'срез и смятие (п. 14.2)':
+      L.mode==='friction'?'фрикционное (п. 14.3)':'фланцевое (п. 15.9)'));
+  P.push('  Болт М'+L.db+' класса прочности '+L.grade+', класс точности '+L.prec);
+  P.push('  Отверстие d = '+f(L.d,1)+' мм (прим. 1 к табл. 40)');
+  P.push('  Сталь элементов '+L.steelGrade+': R_yn = '+f(L.Ryn,0)+
+         ', R_un = '+f(L.Run,0)+' Н/мм² (табл. Г.1)');
+  P.push('  Σt = '+f(L.sumT,1)+' мм, t наружного элемента = '+f(L.tOut,1)+' мм');
+  P.push('  Расстановка '+L.m+'×'+L.n+' = '+L.nb+' болт(ов), шаг '+f(L.px,0)+
+         ' мм, поперёк '+f(L.py,0)+' мм, кромки '+f(L.ex,0)+' и '+f(L.ey,0)+' мм');
+  P.push('');
+  if(L.mode!=='flange'){
+    P.push('НЕСУЩАЯ СПОСОБНОСТЬ БОЛТА');
+    P.push('  N_bs = '+f(L.Nbs)+' кН  (186)');
+    P.push('  N_bp = '+f(L.Nbp)+' кН  (187), R_bp = '+f(L.rbp,0)+' МПа');
+    if(L.Nbt!=null) P.push('  N_bt = '+f(L.Nbt)+' кН  (188)');
+    P.push('  γ_b = '+f(L.gb,2)+' по табл. 41');
+    P.push('');
+  }
+  if(L.mode==='friction'){
+    P.push('ФРИКЦИОННОЕ СОЕДИНЕНИЕ');
+    P.push('  μ = '+f(L.mu,2)+' по табл. 42');
+    P.push('  Q_bh = R_bt·A_bn·μ/γ_h  (191)');
+    P.push('');
+  }
+  P.push('РЕЗУЛЬТАТ');
+  P.push('  Требуется болтов: '+L.used);
+  P.push('  Проверки расстановки: '+L.checksAll+' всего, нарушено '+L.checksBad);
+  if(L.mode==='flange'){
+    P.push('  Для фланца: сталь с относительным сужением по толщине');
+    P.push('  проката Z не менее 35 % (п. 15.9.10), болты 8.8/10.9/12.9');
+    P.push('  с предварительным натяжением (пп. 15.9.5, 15.9.11).');
+  }
+  if(L.checksBad>0){
+    P.push('  ВНИМАНИЕ: расстановка не соответствует табл. 40 —');
+    P.push('  соединение в таком виде не допускается.');
+  }
+  P.push('');
+  P.push('ОГОВОРКИ');
+  P.push('  1. Формула (190) для совместного среза и растяжения в тексте СП —');
+  P.push('     изображение. Принята общепринятая трактовка');
+  P.push('     (N_s/N_bs)^2 + (N_t/N_bt)^2 <= 1.');
+  P.push('  2. Коэффициент α к п. 14.2.10 при l > 16d в тексте — изображение.');
+  P.push('     Принято минимальное допускаемое значение α = 0,75.');
+  P.push('  3. Распределение усилий при моменте — по п. 14.2.11:');
+  P.push('     пропорционально расстояниям от центра тяжести соединения.');
+  P.push('  4. Для фланцевых соединений проверены только болты растянутой зоны');
+  P.push('     и расстановка. Прочность фланца как пластины, местная');
+  P.push('     устойчивость, сварные швы и полка/стенка колонны по');
+  P.push('     пп. 15.9.7–15.9.9 требуют пространственной модели или МКЭ.');
+  P.push('  5. Эффект рычага (prying) в расчёте болтов не учтён.');
+  P.push('');
+  P.push('Проверено 03.12.2026 по полному тексту СП 16.13330.2017');
+  P.push('в редакции от 09.12.2024.');
+  return P.join('\n');
+}
+
+/* ---------- сохранение ---------- */
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      mode:el('btMode').value, db:el('btDb').value, grade:el('btGrade').value,
+      prec:el('btPrec').value, steel:el('btSteel').value,
+      sumT:el('btSumT').value, tOut:el('btTout').value, ns:el('btNs').value,
+      mu:el('btMu').value, gh:el('btGamH').value, kfr:el('btKfr').value,
+      m:el('btM').value, n:el('btN').value, px:el('btPx').value, py:el('btPy').value,
+      ex:el('btEx').value, ey:el('btEy').value, edge:el('btEdge').value,
+      FN:el('btFN').value, FM:el('btFM').value, FT:el('btFT').value,
+      gc:el('btGc').value, pad:el('btPad').value, fl:el('btFl').value
+    }));
+  }catch(e){}
+}
+
+function syncMode(){
+  const mode=el('btMode').value;
+  const fr=(mode==='friction');
+  const fl=(mode==='flange');
+  if(el('btMuWrap')) el('btMuWrap').style.display=fr?'':'none';
+  if(el('btGamHWrap')) el('btGamHWrap').style.display=fr?'':'none';
+  if(el('btKfrWrap')) el('btKfrWrap').style.display=fr?'':'none';
+  if(el('btNsWrap')) el('btNsWrap').style.display=fl?'none':'';
+}
+
+function openPan(){ pan.classList.add('show'); syncMode(); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.bolts.open=openPan;
+window.TOOLS.bolts.close=closePan;
+
+if(el('btclose')) el('btclose').addEventListener('click',closePan);
+if(el('btGo')) el('btGo').addEventListener('click',calc);
+if(el('btClear')) el('btClear').addEventListener('click',()=>{
+  ['btSumT','btTout','btM','btN','btPx','btPy','btEx','btEy','btFN','btFM','btFT']
+    .forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('btOut')) el('btOut').innerHTML='';
+  LAST=null;
+  save();
+});
+if(el('btMode')) el('btMode').addEventListener('change',()=>{ syncMode(); save(); calc(); });
+['btDb','btGrade','btPrec','btSteel','btNs','btMu','btGamH','btKfr','btEdge',
+ 'btGc','btPad','btFl'].forEach(id=>{
+  if(el(id)) el(id).addEventListener('change',()=>{ save(); calc(); });
+});
+['btSumT','btTout','btM','btN','btPx','btPy','btEx','btEy','btFN','btFM','btFT'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    syncMode();
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('btMode',d.mode); set('btDb',d.db); set('btGrade',d.grade);
+    set('btPrec',d.prec); set('btSteel',d.steel); set('btSumT',d.sumT);
+    set('btTout',d.tOut); set('btNs',d.ns); set('btMu',d.mu);
+    set('btGamH',d.gh); set('btKfr',d.kfr); set('btM',d.m);
+    set('btN',d.n); set('btPx',d.px); set('btPy',d.py); set('btEx',d.ex);
+    set('btEy',d.ey); set('btEdge',d.edge); set('btFN',d.FN);
+    set('btFM',d.FM); set('btFT',d.FT); set('btGc',d.gc);
+    set('btPad',d.pad); set('btFl',d.fl);
+    syncMode();
+  }catch(e){}
+})();
+
+})();
 </script>
 </body>
 </html>
