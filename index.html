@@ -288,6 +288,11 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #tmenu.show{display:block}
 #tmenu .tmi{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;
   font-size:12.5px;color:var(--tx);cursor:pointer;white-space:nowrap}
+/* заголовок группы калькуляторов */
+#tmenu .tmg{padding:9px 11px 4px;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);
+  border-top:1px solid var(--line);margin-top:4px;pointer-events:none;user-select:none}
+#tmenu .tmg:first-child{border-top:0;margin-top:0;padding-top:6px}
 #tmenu .tmi:hover{background:#5C626A}
 #tmenu .tmi.on{background:#646A74;box-shadow:inset 0 0 0 1px var(--acc)}
 #tmenu .tmi-ic{width:15px;text-align:center;color:var(--tx2);font-size:12px;flex:none}
@@ -1726,28 +1731,43 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 <div id="ltools">
   <div id="tbtn" title="Калькуляторы">🧮 КАЛЬКУЛЯТОРЫ</div>
   <div id="tmenu">
-    <div class="tmi" data-tool="cut"><span class="tmi-ic">✂</span>Линейный раскрой</div>
-    <div class="tmi" data-tool="units"><span class="tmi-ic">⇄</span>Единицы измерения</div>
-    <div class="tmi" data-tool="heat"><span class="tmi-ic">🌡</span>Теплотехнический расчёт</div>
-    <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
-    <div class="tmi" data-tool="volumes"><span class="tmi-ic">📐</span>Объёмы и расход</div>
+    <div class="tmg">Сметы и деньги</div>
+    <div class="tmi" data-tool="volumes"><span class="tmi-ic">📐</span>Объёмы и расход (КС-2)</div>
     <div class="tmi" data-tool="penalty"><span class="tmi-ic">⚖️</span>Неустойка и штрафы</div>
-    <div class="tmi" data-tool="winter"><span class="tmi-ic">❄️</span>Зимнее бетонирование</div>
+
+    <div class="tmg">Приёмка работ</div>
+    <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
     <div class="tmi" data-tool="strength"><span class="tmi-ic">📈</span>Набор прочности</div>
-    <div class="tmi" data-tool="formwork"><span class="tmi-ic">🧱</span>Опалубка и цикл этажа</div>
     <div class="tmi" data-tool="rebar"><span class="tmi-ic">🔗</span>Проверка армирования</div>
-    <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
-    <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
-    <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
-    <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
-    <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
-    <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
-    <div class="tmi" data-tool="delay"><span class="tmi-ic">⏱</span>Отставание от графика</div>
-    <div class="tmi" data-tool="welding"><span class="tmi-ic">🔧</span>Сварка и контроль швов</div>
-    <div class="tmi" data-tool="formpressure"><span class="tmi-ic">🧱</span>Давление смеси на опалубку</div>
     <div class="tmi" data-tool="waterproof"><span class="tmi-ic">💧</span>Водонепроницаемость W</div>
+    <div class="tmi" data-tool="welding"><span class="tmi-ic">🔧</span>Сварка и контроль швов</div>
+    <div class="tmi" data-tool="asbuilt"><span class="tmi-ic">📋</span>Исполнительная документация</div>
+
+    <div class="tmg">Металлические конструкции</div>
     <div class="tmi" data-tool="bolts"><span class="tmi-ic">🔩</span>Болтовые соединения</div>
     <div class="tmi" data-tool="welds"><span class="tmi-ic">🔥</span>Сварные соединения</div>
+
+    <div class="tmg">Бетон и опалубка</div>
+    <div class="tmi" data-tool="winter"><span class="tmi-ic">❄️</span>Зимнее бетонирование</div>
+    <div class="tmi" data-tool="formwork"><span class="tmi-ic">🏗</span>Опалубка и цикл этажа</div>
+    <div class="tmi" data-tool="formpressure"><span class="tmi-ic">🧱</span>Давление смеси на опалубку</div>
+
+    <div class="tmg">Сроки и ресурсы</div>
+    <div class="tmi" data-tool="duration"><span class="tmi-ic">📅</span>Продолжительность строительства</div>
+    <div class="tmi" data-tool="delay"><span class="tmi-ic">⏱</span>Отставание от графика</div>
+    <div class="tmi" data-tool="headcount"><span class="tmi-ic">👷</span>Численность и бытовые помещения</div>
+
+    <div class="tmg">Стройплощадка</div>
+    <div class="tmi" data-tool="crane"><span class="tmi-ic">🏗</span>Кран и опасные зоны</div>
+    <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
+    <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
+
+    <div class="tmg">Теплотехника</div>
+    <div class="tmi" data-tool="heat"><span class="tmi-ic">🌡</span>Теплотехнический расчёт</div>
+
+    <div class="tmg">Вспомогательные</div>
+    <div class="tmi" data-tool="cut"><span class="tmi-ic">✂</span>Линейный раскрой</div>
+    <div class="tmi" data-tool="units"><span class="tmi-ic">⇄</span>Единицы измерения</div>
   </div>
 </div>
 
@@ -5497,7 +5517,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 15:35';
+const BOARD_VER='2026-12-03 16:45';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
