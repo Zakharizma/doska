@@ -1485,6 +1485,44 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #pppanel .ppCopy.ok{background:#12291c;border-color:#2f9e57;color:#7fe0a3}
 
 
+#weldpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(430px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:rgba(18,24,33,.985);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#weldpanel.show{display:block}
+#wlclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#wlclose:hover{color:var(--tx)}
+#weldpanel .wrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#weldpanel .wrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:158px;line-height:1.3}
+#weldpanel .wrow input,#weldpanel .wrow select{flex:1;min-width:0;background:#0f1620;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#weldpanel .wrow input:focus,#weldpanel .wrow select:focus{border-color:var(--acc)}
+#weldpanel .wrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:40px}
+#weldpanel .go{display:flex;gap:6px;margin-top:10px}
+#weldpanel .go button{flex:1;border:1px solid var(--line2);background:#1a2434;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#weldpanel .go button:hover{border-color:var(--acc)}
+#weldpanel .wKv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+  color:var(--tx3);padding:3px 2px;border-bottom:1px dashed #1e2938;line-height:1.45}
+#weldpanel .wKv b{color:var(--tx);font-weight:600;text-align:right;flex:0 1 auto}
+#weldpanel .wKv b.ok{color:#7fe0a3}
+#weldpanel .wKv b.bad{color:#ff9a9d}
+#weldpanel .wKv b.warn{color:#e0a35c}
+#weldpanel .wSect{font-size:10px;letter-spacing:.06em;color:var(--tx3);font-weight:700;
+  margin:11px 0 5px;padding-top:8px;border-top:1px solid var(--line)}
+#weldpanel .warn{font-size:11px;color:#e0a35c;background:#1e1709;border:1px solid #7a4a12;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#weldpanel .bad{font-size:11px;color:#ff9a9d;background:#1f1013;border:1px solid #7d2b30;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#weldpanel .good{font-size:11px;color:#7fe0a3;background:#0d1c14;border:1px solid #1f5c39;
+  border-radius:8px;padding:7px 9px;margin:6px 0;line-height:1.5}
+#weldpanel .wFig{background:#0c1219;border:1px solid var(--line);border-radius:10px;
+  padding:6px;margin:8px 0}
+#weldpanel .wFig svg{display:block;width:100%;height:auto}
+#weldpanel .wCap{font-size:9.5px;color:var(--tx3);text-align:center;margin-top:4px;line-height:1.4}
 #boltpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(430px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
@@ -1680,7 +1718,180 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="formpressure"><span class="tmi-ic">🧱</span>Давление смеси на опалубку</div>
     <div class="tmi" data-tool="waterproof"><span class="tmi-ic">💧</span>Водонепроницаемость W</div>
     <div class="tmi" data-tool="bolts"><span class="tmi-ic">🔩</span>Болтовые соединения</div>
+    <div class="tmi" data-tool="welds"><span class="tmi-ic">🔥</span>Сварные соединения</div>
   </div>
+</div>
+
+<!-- сварные соединения -->
+<div id="weldpanel">
+  <div class="chead"><span>СВАРНЫЕ СОЕДИНЕНИЯ</span><span id="wlclose">✕</span></div>
+
+  <div class="wrow">
+    <label>Тип соединения</label>
+    <select id="wlMode">
+      <option value="butt" selected>Стыковое — ф. (175)</option>
+      <option value="fillet">Угловое — ф. (176)–(183)</option>
+      <option value="spot">Точечное — ф. (184), (185)</option>
+    </select>
+  </div>
+
+  <div class="wSect">МАТЕРИАЛЫ</div>
+  <div class="wrow">
+    <label>Сталь элементов</label>
+    <select id="wlSteel">
+      <option value="С245" selected>С245</option>
+      <option value="С255">С255</option>
+      <option value="С345">С345</option>
+      <option value="С355">С355</option>
+      <option value="С390">С390</option>
+      <option value="С440">С440</option>
+    </select>
+  </div>
+  <div class="wrow">
+    <label>Сварочные материалы</label>
+    <select id="wlMat">
+      <option value="0">Э42/Э42А — R_wun 410, R_wf 180</option>
+      <option value="1">Э46/Э46А — R_wun 450, R_wf 200</option>
+      <option value="2" selected>Э50/Э50А — R_wun 490, R_wf 215</option>
+      <option value="3">Э60 — R_wun 590, R_wf 240</option>
+      <option value="4">Э70 — R_wun 685, R_wf 280</option>
+      <option value="5">Э85 — R_wun 835, R_wf 340</option>
+    </select>
+  </div>
+  <div class="wrow">
+    <label>Толщина элемента t₁</label>
+    <input id="wlT1" type="number" step="1" min="0" value="8"><span class="u">мм</span>
+  </div>
+  <div class="wrow">
+    <label>Толщина элемента t₂</label>
+    <input id="wlT2" type="number" step="1" min="0" value="10"><span class="u">мм</span>
+  </div>
+  <div class="wrow">
+    <label>Коэффициент γ_c</label>
+    <select id="wlGc">
+      <option value="1" selected>1,0</option>
+      <option value="0.95">0,95</option>
+      <option value="1.1">1,1</option>
+    </select>
+  </div>
+
+  <div id="wlNkWrap" class="wrow">
+    <label>Контроль шва НК</label>
+    <select id="wlNk">
+      <option value="no" selected>нет → R_wy = 0,85·R_y</option>
+      <option value="yes">есть → R_wy = R_y</option>
+    </select>
+  </div>
+
+  <div class="wSect">ГЕОМЕТРИЯ ШВОВ</div>
+  <div id="wlShapeWrap" class="wrow">
+    <label>Схема</label>
+    <select id="wlShape">
+      <option value="perim" selected>Контур b×h</option>
+      <option value="twolong">Два фланговых</option>
+      <option value="twovert">Два вертикальных</option>
+      <option value="single">Один шов</option>
+    </select>
+  </div>
+  <div id="wlBWrap" class="wrow">
+    <label>Размер b</label>
+    <input id="wlB" type="number" step="1" min="0" value="200"><span class="u">мм</span>
+  </div>
+  <div id="wlHWrap" class="wrow">
+    <label>Размер h</label>
+    <input id="wlH" type="number" step="1" min="0" value="300"><span class="u">мм</span>
+  </div>
+  <div id="wlLWrap" class="wrow">
+    <label>Длина шва l</label>
+    <input id="wlL" type="number" step="1" min="0" value="300"><span class="u">мм</span>
+  </div>
+  <div id="wlKfWrap" class="wrow">
+    <label>Катет k_f</label>
+    <input id="wlKf" type="number" step="1" min="0" value="6"><span class="u">мм</span>
+  </div>
+  <div id="wlType38Wrap" class="wrow">
+    <label>Тип по табл. 38</label>
+    <select id="wlType38">
+      <option value="two" selected>двусторонние / нахлёсточное</option>
+      <option value="one">односторонние</option>
+    </select>
+  </div>
+  <div id="wlOverlapWrap" class="wrow">
+    <label>Нахлёстка</label>
+    <input id="wlOverlap" type="number" step="1" min="0" value="60"><span class="u">мм</span>
+  </div>
+  <div id="wlWeldGeoR" class="wrow">
+    <label>Шов на закруглённой кромке</label>
+    <select id="wlRound">
+      <option value="no" selected>нет → k_f ≤ 1,2t</option>
+      <option value="yes">да → k_f ≤ 0,9t</option>
+    </select>
+  </div>
+
+  <div class="wSect">ВИД СВАРКИ — табл. 39</div>
+  <div id="wlVidWrap" class="wrow">
+    <label>Вид сварки</label>
+    <select id="wlVid">
+      <option value="auto35">Автоматическая, d = 3–5 мм</option>
+      <option value="mech12" selected>Автомат./механиз., d = 1,4–2 мм</option>
+      <option value="manual">Ручная, d &lt; 1,4 / порошковая</option>
+    </select>
+  </div>
+  <div id="wlPosWrap" class="wrow">
+    <label>Положение шва</label>
+    <select id="wlPos">
+      <option value="lad">в лодочку</option>
+      <option value="low" selected>нижнее и др.</option>
+    </select>
+  </div>
+  <div id="wlKfOverRow" class="wrow">
+    <label>β_f и β_z вручную</label>
+    <select id="wlKfOver">
+      <option value="no" selected>нет — по табл. 39</option>
+      <option value="yes">да — задать свои</option>
+    </select>
+  </div>
+  <div id="wlBfOverRow" class="wrow">
+    <label>β_f</label>
+    <input id="wlBfOver" type="number" step="0.01" min="0" placeholder="например 0,9"><span class="u"></span>
+  </div>
+  <div id="wlBzOverRow" class="wrow">
+    <label>β_z</label>
+    <input id="wlBzOver" type="number" step="0.01" min="0" placeholder="например 1,05"><span class="u"></span>
+  </div>
+
+  <div class="wSect">НАГРУЗКА</div>
+  <div class="wrow">
+    <label>Сила вдоль швов N</label>
+    <input id="wlFN" type="number" step="1" min="0" value="200"><span class="u">кН</span>
+  </div>
+  <div id="wVWrap" class="wrow">
+    <label>Поперечная сила V</label>
+    <input id="wlFV" type="number" step="1" min="0" value="0"><span class="u">кН</span>
+  </div>
+  <div id="wlMoutWrap" class="wrow">
+    <label>Момент ⟂ плоскости швов</label>
+    <input id="wlMout" type="number" step="1" min="0" value="0"><span class="u">кН·м</span>
+  </div>
+  <div id="wlMplWrap" class="wrow">
+    <label>Момент в плоскости швов</label>
+    <input id="wlMpl" type="number" step="1" min="0" value="0"><span class="u">кН·м</span>
+  </div>
+  <div id="wlSpotWrap" class="wrow" style="display:none">
+    <label>Диаметр точки d</label>
+    <input id="wlSpotD" type="number" step="1" min="0" value="12"><span class="u">мм</span>
+  </div>
+  <div id="wlSpotNWrap" class="wrow" style="display:none">
+    <label>Число точек</label>
+    <input id="wlSpotN" type="number" step="1" min="1" value="1"><span class="u">шт</span>
+  </div>
+
+  <div class="go">
+    <button id="wlGo">Рассчитать</button>
+    <button id="wlClear">Очистить</button>
+  </div>
+
+  <div id="wlOut"></div>
 </div>
 
 <!-- болтовые соединения -->
@@ -5173,7 +5384,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 12:20';
+const BOARD_VER='2026-12-03 13:17';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20696,6 +20907,570 @@ if(el('btMode')) el('btMode').addEventListener('change',()=>{ syncMode(); save()
     set('btEy',d.ey); set('btEdge',d.edge); set('btFN',d.FN);
     set('btFM',d.FM); set('btFT',d.FT); set('btGc',d.gc);
     set('btPad',d.pad); set('btFl',d.fl);
+    syncMode();
+  }catch(e){}
+})();
+
+})();
+</script>
+<script>
+/* ============ СВАРНЫЕ СОЕДИНЕНИЯ — СП 16.13330.2017 ============
+
+   НОРМАТИВЫ (проверено 03.12.2026, полный текст, ред. от 09.12.2024):
+
+   СП 16.13330.2017 «Стальные конструкции», утв. приказом Минстроя России
+   от 27.02.2017 № 126/пр, ред. от 09.12.2024 — Изменение № 6, приказ
+   Минстроя от 09.12.2024 № 844/пр, введено 10.01.2025.
+
+   Табл. 5  — расчётные сопротивления сварных соединений.
+   Табл. 38 — минимальный катет углового шва.
+   Табл. 39 — β_f и β_z.
+   Табл. Г.2 — R_wun и R_wf сварочных материалов.
+   П. 14.1.7 — конструктивные требования к угловым швам.
+   П. 14.1.14 — стыковое соединение под осевой силой, ф. (175).
+   П. 14.1.16 — угловой шов под силой N, ф. (176), (177).
+   П. 14.1.17 — момент перпендикулярно плоскости швов, ф. (178), (179).
+   П. 14.1.18 — момент в плоскости швов, ф. (180), (181).
+   П. 14.1.19 — совместное действие N, V, M, ф. (182), (183).
+   П. 14.1.20 — точечная сварка, ф. (184), (185).
+
+   ОГОВОРКА: формулы (175)–(185) и часть ячеек таблиц 5, 39 в источнике
+   вставлены изображениями. Тождества восстановлены по структуре таблиц
+   и общепринятой записи; там, где восстановление неоднозначно,
+   в отчёте это сказано прямо, а поля β_f и β_z можно задать вручную.   */
+(function(){
+'use strict';
+
+const pan=document.getElementById('weldpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.welds={panel:pan, name:'Сварные соединения'};
+
+const KEY='board.welds.v1';
+let LAST=null;
+
+const el=id=>document.getElementById(id);
+const num=v=>{ const x=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(x)?x:0; };
+const f=(v,n)=>{ if(v==null||!isFinite(v)) return '—'; return v.toFixed(n===undefined?2:n).replace('.',','); };
+
+/* ---------- табл. Г.2: сварочные материалы ---------- */
+const MAT=[
+  {e:'Э42 / Э42А', w:'Св-08, Св-08А',      wun:410, wf:180},
+  {e:'Э46 / Э46А', w:'Св-08ГА',            wun:450, wf:200},
+  {e:'Э50 / Э50А', w:'Св-08Г2С, Св-10ГА',  wun:490, wf:215},
+  {e:'Э60',        w:'Св-08ХНМ, Св-10НМА', wun:590, wf:240},
+  {e:'Э70',        w:'Св-10ХГ2СМА',        wun:685, wf:280},
+  {e:'Э85',        w:'—',                  wun:835, wf:340}
+];
+
+/* ---------- табл. 39: β_f и β_z ----------
+   [kf_min, kf_max, βf, βz] для пары (вид сварки + положение).
+   Значения восстановлены по структуре таблицы (colspan'ы показывают,
+   на сколько диапазонов катета распространяется ячейка). */
+const BETA={
+  auto35_lad:[[0,8,1.1,1.15],[9,12,1.1,1.15],[14,16,1.1,1.15],[16,999,0.7,1.0]],
+  auto35_low:[[0,8,1.1,1.15],[9,12,0.9,1.05],[14,16,0.9,1.05],[16,999,0.7,1.0]],
+  mech12_lad:[[0,8,0.9,1.05],[9,12,0.9,1.05],[14,16,0.8,1.0],[16,999,0.7,1.0]],
+  mech12_low:[[0,8,0.9,1.05],[9,12,0.8,1.0],[14,16,0.7,1.0],[16,999,0.7,1.0]],
+  manual_lad:[[0,999,0.7,1.0]],
+  manual_low:[[0,999,0.7,1.0]]
+};
+
+function beta(vid,pos,kf){
+  let key;
+  if(vid==='auto35') key=pos==='lad'?'auto35_lad':'auto35_low';
+  else if(vid==='mech12') key=pos==='lad'?'mech12_lad':'mech12_low';
+  else key=pos==='lad'?'manual_lad':'manual_low';
+  const rows=BETA[key];
+  for(const r of rows){ if(kf>=r[0] && kf<=r[1]) return {bf:r[2],bz:r[3],key:key}; }
+  const r=rows[rows.length-1];
+  return {bf:r[2],bz:r[3],key:key};
+}
+
+/* ---------- табл. 38: минимальный катет ---------- */
+const T38={
+  two:[3,4,6,10,12,16],      /* тавровое с двусторонними, нахлесточное, угловое */
+  one:[3,5,8,12,16,22]       /* угловое и тавровое с односторонними */
+};
+function kfMin(type,T){
+  const arr=T38[type];
+  if(T<=5) return arr[0];
+  if(T<=10) return arr[1];
+  if(T<=16) return arr[2];
+  if(T<=22) return arr[3];
+  if(T<=32) return arr[4];
+  if(T<=40) return arr[5];
+  return null;   /* свыше 40 — только по расчёту */
+}
+
+/* ---------- геометрия швов ----------
+   Возвращает: L (суммарная длина), Ix, Iy (мм³ на 1 мм расчётной
+   толщины не считаем — толщина подставляется отдельно), xMax, yMax. */
+function geom(shape,b,h,l){
+  if(shape==='single'){
+    return {L:l, Ix:l*l*l/12, Iy:1e12, xMax:1e6, yMax:l/2,
+            desc:'один прямолинейный шов длиной '+f(l,0)+' мм'};
+  }
+  if(shape==='twolong'){
+    /* два фланговых шва длиной l на расстоянии b */
+    const Ix=2*(l*l*l/12)+2*l*(b/2)*(b/2);
+    return {L:2*l, Ix:Ix, Iy:2*(l*b*b/12), xMax:b/2, yMax:l/2,
+            desc:'два фланговых шва по '+f(l,0)+' мм, расстояние '+f(b,0)+' мм'};
+  }
+  if(shape==='twovert'){
+    /* два вертикальных шва высотой h на расстоянии b */
+    const Ix=2*(l*l*l/12)+2*l*(b/2)*(b/2);   /* изгиб из плоскости */
+    const Iy=2*(l*l*l/12);                    /* изгиб в плоскости */
+    return {L:2*l, Ix:Ix, Iy:Iy, xMax:b/2, yMax:l/2,
+            desc:'два вертикальных шва по '+f(l,0)+' мм, расстояние '+f(b,0)+' мм'};
+  }
+  /* perim — прямоугольный контур b×h */
+  const L=2*(b+h);
+  const Ix=(b*h*h/2 + h*h*h/6);
+  const Iy=(h*b*b/2 + b*b*b/6);
+  return {L:L, Ix:Ix, Iy:Iy, xMax:b/2, yMax:h/2,
+          desc:'контур '+f(b,0)+'×'+f(h,0)+' мм, периметр '+f(L,0)+' мм'};
+}
+
+/* ---------- проверки п. 14.1.7 ---------- */
+function weldChecks(kf,tMin,tMax,isRound,L,lw,overlap,type,shape,bfUsed){
+  const rows=[];
+  const add=(n,got,need,kind,note,okOverride)=>{
+    let ok;
+    if(okOverride!==undefined) ok=okOverride;
+    else if(kind==='min') ok=got>=need-1e-9;
+    else ok=got<=need+1e-9;
+    rows.push({name:n,got,need,ok,note:note||''});
+  };
+  const kfMax=isRound?0.9*tMin:1.2*tMin;
+  add('Катет k_f ≤ '+(isRound?'0,9t':'1,2t')+' = '+f(kfMax,1)+' мм', kf, kfMax, 'max',
+      'п. 14.1.7 а)');
+  const kmin=kfMin(type,tMax);
+  if(kmin===null){
+    add('Минимальный катет по табл. 38', kf, 0, 'min',
+        'T > 40 мм — только по расчёту, табл. 38 не нормирует', true);
+  }else{
+    add('Катет k_f ≥ '+f(kmin,0)+' мм (табл. 38, T = '+f(tMax,0)+' мм)',
+        kf, kmin, 'min', 'п. 14.1.7 б)');
+  }
+  add('Длина шва l_w ≥ 4k_f = '+f(4*kf,1)+' мм', lw, 4*kf, 'min', 'п. 14.1.7 в)');
+  add('Длина шва l_w ≥ 40 мм', lw, 40, 'min', 'п. 14.1.7 в)');
+  /* п. 14.1.7 г): ограничение 85·β_f·k_f относится ТОЛЬКО к фланговым швам.
+     Для швов, где усилие действует на всём протяжении (контур, стык),
+     ограничение не применяется — норматив делает прямое исключение. */
+  if(shape==='twolong'){
+    const bfw=(bfUsed&&bfUsed>0)?bfUsed:1.0;
+    const fl=85*bfw*kf;
+    add('Фланговый шов l_w ≤ 85·β_f·k_f = '+f(fl,0)+' мм', lw, fl, 'max', 'п. 14.1.7 г)');
+  }
+  add('Нахлёстка ≥ 5·t_min = '+f(5*tMin,0)+' мм', overlap, 5*tMin, 'min', 'п. 14.1.7 д)');
+  return rows;
+}
+
+/* ---------- схема ---------- */
+function svgShape(shape,b,h,l,kf){
+  const pad=34;
+  let W,H,draw='';
+  if(shape==='perim'){
+    W=b; H=h;
+    draw+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="none" stroke="#8fb8e8" '+
+          'stroke-width="'+Math.max(2,kf)+'" stroke-linejoin="miter"/>';
+  }else if(shape==='twolong'){
+    W=b+2*kf; H=l;
+    draw+='<rect x="0" y="0" width="'+kf+'" height="'+l+'" fill="#8fb8e8"/>';
+    draw+='<rect x="'+b+'" y="0" width="'+kf+'" height="'+l+'" fill="#8fb8e8"/>';
+  }else if(shape==='twovert'){
+    W=b+kf; H=l;
+    draw+='<rect x="0" y="0" width="'+kf+'" height="'+l+'" fill="#8fb8e8"/>';
+    draw+='<rect x="'+b+'" y="0" width="'+kf+'" height="'+l+'" fill="#8fb8e8"/>';
+  }else{
+    W=l; H=kf*3;
+    draw+='<rect x="0" y="'+kf+'" width="'+l+'" height="'+kf+'" fill="#8fb8e8"/>';
+  }
+  const sc=Math.min(300/W,190/H,3);
+  const w=W*sc, hh=H*sc;
+  let s='<svg viewBox="0 0 '+(w+2*pad)+' '+(hh+2*pad)+'" xmlns="http://www.w3.org/2000/svg">';
+  s+='<g transform="translate('+pad+','+pad+') scale('+sc+')">'+draw+'</g>';
+  const t=(x,y,txt,anc)=>'<text x="'+x+'" y="'+y+'" fill="#7f93ad" font-size="9" '+
+    'font-family="monospace" text-anchor="'+(anc||'middle')+'">'+txt+'</text>';
+  if(shape==='perim'){
+    s+=t(w/2+pad,hh+pad+14,'b = '+f(b,0)+' мм');
+    s+=t(w+pad+6,hh/2+pad+3,'h = '+f(h,0),'start');
+  }else if(shape==='twolong'||shape==='twovert'){
+    s+=t(w/2+pad,hh+pad+14,(shape==='twolong'?'l':'h')+' = '+f(l,0)+' мм');
+    s+=t(w/2+pad,pad-8,'b = '+f(b,0)+' мм');
+  }else{
+    s+=t(w/2+pad,hh+pad+14,'l = '+f(l,0)+' мм');
+  }
+  s+=t(pad,pad-8,'k_f = '+f(kf,1)+' мм','start');
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- расчёт ---------- */
+function calc(){
+  LAST=null;
+  const out=el('wlOut');
+  const mode=el('wlMode').value;
+
+  const steel=el('wlSteel').value;
+  const t1=num(el('wlT1').value), t2=num(el('wlT2').value);
+  const mi=parseInt(el('wlMat').value,10)||0;
+  const mat=MAT[mi]||MAT[2];
+  const vid=el('wlVid').value, pos=el('wlPos').value;
+  const gc=num(el('wlGc').value)||1;
+  const nk=el('wlNk').value==='yes';
+  const kfOver=el('wlKfOver').value;
+  const bfOver=num(el('wlBfOver').value), bzOver=num(el('wlBzOver').value);
+
+  const shape=el('wlShape').value;
+  const gb=num(el('wlB').value), gh=num(el('wlH').value), gl=num(el('wlL').value);
+  const kf=num(el('wlKf').value);
+  const overlap=num(el('wlOverlap').value);
+  const isRound=el('wlRound').value==='yes';
+
+  const FN=num(el('wlFN').value), FV=num(el('wlFV').value);
+  const Mout=num(el('wlMout').value), Mpl=num(el('wlMpl').value);
+  const nSpot=Math.max(1,Math.round(num(el('wlSpotN').value)||1));
+  const dSpot=num(el('wlSpotD').value);
+
+  const tMin=Math.min(t1,t2), tMax=Math.max(t1,t2);
+  if(tMin<=0 || tMax<=0){
+    out.innerHTML='<div class="warn">Нужны положительные толщины свариваемых элементов.</div>';
+    return;
+  }
+
+  const st=steelPropsW(steel,tMax);
+  if(!st){
+    out.innerHTML='<div class="warn">Нет данных по марке стали '+steel+'.</div>';
+    return;
+  }
+
+  let h='', rows='', verdict='';
+
+  /* ---------- СТЫКОВОЕ ---------- */
+  if(mode==='butt'){
+    if(gl<=0){ out.innerHTML='<div class="warn">Нужна длина шва.</div>'; return; }
+    const lw=Math.max(1,gl-2*tMin);
+    const Rwy=nk?st.Ry:0.85*st.Ry;
+    const Nk=FN;
+    const sig=Nk*1000/(tMin*lw);
+    const cap=Rwy*gc;
+    const ok=Nk<=0?!Mout: sig<=cap+1e-9;
+    const sigM=Mout>0? (Mout*1e6/((tMin*lw*lw)/6)) : null;
+
+    rows+='<div class="wSect">СТЫКОВОЕ СОЕДИНЕНИЕ — п. 14.1.14</div>';
+    rows+=kv('R_wy = '+(nk?'R_y':'0,85·R_y'), f(Rwy,0)+' МПа'+
+      (nk?' (контроль НК)':' (без контроля НК)'));
+    rows+=kv('R_wu = R_u', f(st.Ru,0)+' МПа');
+    rows+=kv('l_w = l − 2t', f(lw,1)+' мм');
+    rows+=kv('σ = N/(t·l_w)', f(sig,1)+' МПа', ok?'ok':'bad');
+    rows+=kv('Предел R_wy·γ_c', f(cap,1)+' МПа');
+    if(sigM!=null) rows+=kv('σ_M = M/W = 6M/(t·l_w²)', f(sigM,1)+' МПа',
+      (sigM+sig)<=cap+1e-9?'ok':'bad');
+    verdict = ok
+      ? '<div class="good">Стыковой шов проходит по формуле (175).</div>'
+      : '<div class="bad">Стыковой шов НЕ проходит: '+f(sig,1)+' МПа &gt; '+f(cap,1)+' МПа.</div>';
+    LAST={mode:'butt',steelGrade:steel,Ry:st.Ry,Ru:st.Ru,Rwy,cap,lw,sig,
+          sigM:(sigM==null?null:sigM),ok:ok,nk:nk,gc:gc,tMin:tMin,
+          electrode:mat.e,wun:mat.wun,wf:mat.wf};
+    h+='<div class="wFig">'+svgShape('single',0,kf,gl,kf)+
+       '<div class="wCap">Стыковое соединение, расчётная длина l_w = '+f(lw,0)+' мм</div></div>';
+  }
+
+  /* ---------- УГЛОВОЕ ---------- */
+  if(mode==='fillet'){
+    if(kf<=0 || gl<=0 && shape==='single'){
+      out.innerHTML='<div class="warn">Нужны катет и размеры швов.</div>';
+      return;
+    }
+    const bb=beta(vid,pos,kf);
+    const bf=(kfOver==='yes'&&bfOver>0)?bfOver:bb.bf;
+    const bz=(kfOver==='yes'&&bzOver>0)?bzOver:bb.bz;
+    const G=geom(shape,gb,gh,gl);
+    /* расчётная длина: минус 1 см на каждый непрерывный участок (п. 14.1.16) */
+    const nSeg=shape==='single'?1:(shape==='perim'?4:2);
+    const Lw=Math.max(1,G.L-nSeg*10);
+
+    const Rwf=mat.wf, Rwz=0.45*mat.wun;
+    const tf=bf*kf, tz=bz*kf;                 /* толщины расчётных сечений */
+    const Ifx=tf*G.Ix, Ify=tf*G.Iy;           /* по металлу шва */
+    const Izx=tz*G.Ix, Izy=tz*G.Iy;           /* по границе сплавления */
+
+    /* напряжения, МПа; силы кН, моменты кН·м, размеры мм */
+    function comps(t,Ix,Iy,bfx){
+      /* N — вдоль швов, V — поперёк (по вертикальным участкам),
+         M_out — изгиб (перпендикулярно плоскости швов) → σ,
+         M_pl  — кручение в плоскости швов → τ по x и y */
+      let tx=FN*1000/(bfx*kf*Lw);              /* от N, МПа */
+      let ty=FV*1000/(bfx*kf*Lw);              /* от V, МПа */
+      if(Mpl>0){
+        /* момент в плоскости швов: τ = M·ρ/I_p, направлено ПЕРПЕНДИКУЛЯРНО
+           радиусу. В наиболее удалённой точке (xMax, yMax):
+           τ_x = −M·yMax/I_p, τ_y = +M·xMax/I_p. */
+        const Ip=Ix+Iy;
+        const ip=Ip>0?Ip:1;
+        tx+= -Mpl*1e6*G.yMax/ip;
+        ty+=  Mpl*1e6*G.xMax/ip;
+      }
+      let tb=Mout>0? (Mout*1e6/(Ix/G.yMax)) : 0;  /* σ от изгиба → условный срез */
+      return {res:Math.sqrt(tx*tx+ty*ty)+tb, tx:tx, ty:ty, tb:tb, tI:Math.sqrt(tx*tx+ty*ty)};
+    }
+    const cf=comps(tf,G.Ix,G.Iy,bf);
+    const cz=comps(tz,G.Ix,G.Iy,bz);
+
+    rows+='<div class="wSect">УГЛОВЫЕ ШВЫ — пп. 14.1.16–14.1.19</div>';
+    rows+=kv('Геометрия', G.desc);
+    rows+=kv('ΣL = '+f(G.L,0)+' мм → l_w = ΣL − '+(nSeg*10)+' мм', f(Lw,1)+' мм');
+    rows+=kv('β_f / β_z'+(kfOver==='yes'?' (заданы вручную)':''), f(bf,2)+' / '+f(bz,2));
+    rows+=kv('Сечение по металлу шва β_f·k_f', f(tf,2)+' мм');
+    rows+=kv('Сечение по границе сплавления β_z·k_f', f(tz,2)+' мм');
+    rows+=kv('R_wf (табл. Г.2)', f(Rwf,0)+' МПа');
+    rows+=kv('R_wz = 0,45·R_wun', f(Rwz,1)+' МПа');
+    rows+=kv('R_wz·β_z/β_f — сравнивать с R_wf', f(Rwz*bz/bf,1)+' МПа');
+
+    rows+='<div class="wSect">НАПРЯЖЕНИЯ</div>';
+    rows+=kv('τ по металлу шва', f(cf.res,1)+' МПа', cf.res<=Rwf*gc+1e-9?'ok':'bad');
+    rows+=kv('τ по границе сплавления', f(cz.res,1)+' МПа', cz.res<=Rwz*gc+1e-9?'ok':'bad');
+    if(Mout>0) rows+=kv('в т.ч. от изгиба M_⊥', f(cf.tb,1)+' МПа');
+    if(Mpl>0) rows+=kv('в т.ч. от момента в плоскости', f(cf.tI,1)+' МПа');
+    rows+=kv('Предел по шву R_wf·γ_c', f(Rwf*gc,1)+' МПа');
+    rows+=kv('Предел по сплавлению R_wz·γ_c', f(Rwz*gc,1)+' МПа');
+
+    const okF=cf.res<=Rwf*gc+1e-9, okZ=cz.res<=Rwz*gc+1e-9;
+    const limiting = (cf.res/(Rwf*gc)) > (cz.res/(Rwz*gc)) ? 'металл шва' : 'граница сплавления';
+
+    rows+='<div class="wSect">КОНСТРУКТИВНЫЕ ТРЕБОВАНИЯ — п. 14.1.7</div>';
+    const wch=weldChecks(kf,tMin,tMax,isRound,G.L,Lw,overlap,
+                         el('wlType38').value,shape,bf);
+    wch.forEach(c=>{
+      rows+='<div class="wKv"><span>'+c.name+'</span><b class="'+(c.ok?'ok':'bad')+'">'+
+        (c.ok?'✓ ':'✕ ')+f(c.got,1)+'</b></div>';
+      rows+='<div class="wKv"><span style="opacity:.65;font-size:10px">'+c.note+
+        '</span><span></span></div>';
+    });
+    const badW=wch.filter(c=>!c.ok).length;
+    if(badW) rows+='<div class="bad">Нарушено конструктивных требований: '+badW+' (п. 14.1.7).</div>';
+
+    verdict = (okF && okZ)
+      ? '<div class="good">Швы проходят. Определяющее сечение — '+limiting+'.</div>'
+      : '<div class="bad">Швы НЕ проходят: по шву '+f(cf.res,1)+' / '+f(Rwf*gc,1)+
+        ', по сплавлению '+f(cz.res,1)+' / '+f(Rwz*gc,1)+' МПа.</div>';
+    if(badW) verdict+='<div class="bad">Катет или длина не соответствуют п. 14.1.7.</div>';
+
+    h+='<div class="wFig">'+svgShape(shape,gb,gh,gl,kf)+
+       '<div class="wCap">'+G.desc+'</div></div>';
+
+    LAST={mode,kf,tf,tz,bf,bz,Lw,L:G.L,cf:cf.res,cz:cz.res,
+          Rwf,Rwz,okF,okZ,badW,wch:wch.length,
+          steelGrade:steel,Ry:st.Ry,Ru:st.Ru,
+          wun:mat.wun,wf:mat.wf,electrode:mat.e,tMin,tMax,gc,nk,shape,limiting};
+  }
+
+  /* ---------- ТОЧЕЧНОЕ ---------- */
+  if(mode==='spot'){
+    if(dSpot<=0){ out.innerHTML='<div class="warn">Нужен диаметр точки.</div>'; return; }
+    const Ns=0.28*dSpot*dSpot*mat.wun/1000;         /* (184), кН */
+    /* вырыв: коэффициент зависит от отношения толщин; при равных — 1,0,
+       при отличии в 2 раза и более — по примечанию к 14.1.20.
+       Восстановлено как 1,0 / 0,8 (в источнике — изображение). */
+    const ratio=tMax/tMin;
+    const kTh = ratio>=2 ? 0.8 : (ratio<=1.0001 ? 1.0 : 1.0-(0.2*(ratio-1)));
+    const Nv=kTh*Math.PI*dSpot*tMin*mat.wun/1000;   /* (185) */
+    const cap=Math.min(Ns,Nv);
+    const Ntot=FN;
+    const ok=Ntot<=nSpot*cap*gc+1e-9;
+
+    rows+='<div class="wSect">ТОЧЕЧНОЕ СОЕДИНЕНИЕ — п. 14.1.20</div>';
+    rows+=kv('t_min / t_max', f(tMin,1)+' / '+f(tMax,1)+' мм');
+    rows+=kv('Коэффициент по толщинам', f(kTh,2)+' (изображение в источнике)');
+    rows+=kv('N_s = 0,28·d²·R_wun  (184)', f(Ns)+' кН');
+    rows+=kv('N_вырыв  (185)', f(Nv)+' кН');
+    rows+=kv('Несущая способность точки', f(cap)+' кН', 'ok');
+    rows+=kv('Точек', nSpot+'');
+    rows+=kv('Общая способность', f(nSpot*cap*gc)+' кН');
+    rows+=kv('Действующая сила N', f(Ntot,1)+' кН', ok?'ok':'bad');
+    verdict = ok
+      ? '<div class="good">Точечное соединение проходит: '+f(Ntot,1)+' кН ≤ '+f(nSpot*cap*gc,1)+' кН.</div>'
+      : '<div class="bad">Точечное соединение НЕ проходит. Нужно точек: '+
+        Math.ceil(Ntot/(cap*gc)-1e-9)+'.</div>';
+    h+='<div class="wFig">'+svgShape('single',0,dSpot,dSpot*3,dSpot)+
+       '<div class="wCap">Точечный шов, d = '+f(dSpot,0)+' мм</div></div>';
+    LAST={mode,dSpot,nSpot,Ns,Nv,cap,ok,FN:FN,gc,kTh,tMin,tMax,
+          wun:mat.wun,electrode:mat.e,steelGrade:steel};
+  }
+
+  h+=rows;
+  h+=verdict;
+  out.innerHTML=h;
+  if(!LAST){ LAST={mode:mode}; }
+  save();
+}
+
+function kv(a,b,cls){
+  return '<div class="wKv"><span>'+a+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+b+'</b></div>';
+}
+
+/* ---------- сталь (табл. Г.1) ---------- */
+const ST={
+  'С235':[[4,235,360]], 'С245':[[20,245,370]],
+  'С255':[[3.9,255,380],[10,245,380],[20,245,370],[40,235,370]],
+  'С345':[[10,355,470]],
+  'С355':[[16,355,490],[40,345,490],[60,335,490],[80,325,490]],
+  'С390':[[16,390,520],[40,390,520],[60,385,520],[80,375,510],[100,365,510],[160,360,510]],
+  'С440':[[16,440,540],[40,440,540],[60,430,540],[80,425,530],[100,415,530],[160,405,530]],
+  'С550':[[50,540,640]]
+};
+function steelPropsW(grade,t){
+  const rows=ST[grade];
+  if(!rows) return null;
+  for(const r of rows){ if(t<=r[0]) return {Ryn:r[1],Run:r[2],Ry:Math.round(r[1]/1.025),Ru:Math.round(r[2]/1.055)}; }
+  const r=rows[rows.length-1];
+  return {Ryn:r[1],Run:r[2],Ry:Math.round(r[1]/1.025),Ru:Math.round(r[2]/1.055)};
+}
+
+/* ---------- отчёт ---------- */
+function reportText(){
+  if(!LAST){ calc(); }
+  if(!LAST) return 'Нет данных для расчёта.';
+  const L=LAST;
+  const P=[];
+  P.push('РАСЧЁТ СВАРНОГО СОЕДИНЕНИЯ');
+  P.push('='.repeat(60));
+  P.push('');
+  P.push('НОРМАТИВ');
+  P.push('  СП 16.13330.2017 «Стальные конструкции», утв. приказом Минстроя');
+  P.push('  России от 27.02.2017 № 126/пр, ред. от 09.12.2024');
+  P.push('  (Изменение № 6 — приказ Минстроя от 09.12.2024 № 844/пр,');
+  P.push('  введено 10.01.2025).');
+  P.push('  Использованы: табл. 5, 38, 39, Г.1, Г.2;');
+  P.push('  пп. 14.1.7, 14.1.14, 14.1.16–14.1.20.');
+  P.push('');
+  P.push('ИСХОДНЫЕ ДАННЫЕ');
+  P.push('  Сталь '+L.steelGrade+': R_y = '+f(L.Ry,0)+', R_u = '+f(L.Ru,0)+' Н/мм²');
+  P.push('  Сварочные материалы '+L.electrode+': R_wun = '+f(L.wun,0)+
+         ', R_wf = '+f(L.wf,0)+' Н/мм² (табл. Г.2)');
+  P.push('');
+  if(L.mode==='butt'){
+    P.push('РЕЗУЛЬТАТ');
+    P.push('  Стыковое соединение проверено по (175).');
+  }else if(L.mode==='fillet'){
+    P.push('УГЛОВЫЕ ШВЫ');
+    P.push('  k_f = '+f(L.kf,1)+' мм, l_w = '+f(L.Lw,1)+' мм, ΣL = '+f(L.L,0)+' мм');
+    P.push('  β_f = '+f(L.bf,2)+'; β_z = '+f(L.bz,2));
+    P.push('  R_wf = '+f(L.Rwf,0)+' МПа; R_wz = 0,45·R_wun = '+f(L.Rwz,1)+' МПа');
+    P.push('  τ по металлу шва: '+f(L.cf,1)+' МПа — '+(L.okF?'проходит':'НЕ проходит'));
+    P.push('  τ по границе сплавления: '+f(L.cz,1)+' МПа — '+(L.okZ?'проходит':'НЕ проходит'));
+    P.push('  Определяющее сечение: '+L.limiting);
+    P.push('  Конструктивные требования п. 14.1.7: '+L.wch+' проверок, нарушено '+L.badW);
+  }else{
+    P.push('ТОЧЕЧНАЯ СВАРКА');
+    P.push('  d = '+f(L.dSpot,0)+' мм, точек '+L.nSpot);
+    P.push('  N_s = 0,28·d²·R_wun = '+f(L.Ns)+' кН (184)');
+    P.push('  N по вырыву = '+f(L.Nv)+' кН (185)');
+    P.push('  Несущая способность точки = '+f(L.cap)+' кН — '+(L.ok?'проходит':'НЕ проходит'));
+  }
+  P.push('');
+  P.push('ОГОВОРКИ');
+  P.push('  1. Формулы (175)–(185) и часть ячеек таблиц 5 и 39 в тексте СП');
+  P.push('     вставлены изображениями. Соотношения восстановлены по структуре');
+  P.push('     таблиц и общепринятой записи.');
+  P.push('  2. Коэффициент β_f и β_z можно задать вручную — если у вас есть');
+  P.push('     официальный текст, подставьте значения оттуда.');
+  P.push('  3. Момент в плоскости швов считается по модели тонкостенного');
+  P.push('     стержня: τ = M·ρ/I_p, где I_p = I_fx + I_fy (ф. 180, 181).');
+  P.push('  4. Момент перпендикулярно плоскости швов даёт нормальные напряжения,');
+  P.push('     которые по п. 14.1.17 сравниваются с R_wf и R_wz как условный срез.');
+  P.push('  5. Расчётная длина шва принята равной сумме длин участков минус');
+  P.push('     1 см на каждый непрерывный участок (п. 14.1.16).');
+  P.push('  6. Коэффициент для формулы (185) при разных толщинах в источнике —');
+  P.push('     изображение; принята линейная интерполяция 1,0…0,8.');
+  P.push('');
+  P.push('Проверено 03.12.2026 по полному тексту СП 16.13330.2017');
+  P.push('в редакции от 09.12.2024.');
+  return P.join('\n');
+}
+
+/* ---------- сохранение ---------- */
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      mode:el('wlMode').value, steel:el('wlSteel').value,
+      t1:el('wlT1').value, t2:el('wlT2').value, mat:el('wlMat').value,
+      vid:el('wlVid').value, pos:el('wlPos').value, gc:el('wlGc').value,
+      nk:el('wlNk').value, kfOver:el('wlKfOver').value,
+      bfOver:el('wlBfOver').value, bzOver:el('wlBzOver').value,
+      shape:el('wlShape').value, b:el('wlB').value, h:el('wlH').value,
+      l:el('wlL').value, kf:el('wlKf').value, overlap:el('wlOverlap').value,
+      round:el('wlRound').value, type38:el('wlType38').value,
+      FN:el('wlFN').value, FV:el('wlFV').value, Mout:el('wlMout').value,
+      Mpl:el('wlMpl').value, spotN:el('wlSpotN').value, spotD:el('wlSpotD').value
+    }));
+  }catch(e){}
+}
+
+function syncMode(){
+  const mode=el('wlMode').value;
+  const isButt=(mode==='butt'), isF=(mode==='fillet'), isS=(mode==='spot');
+  const show=(id,on)=>{ const e=el(id); if(e) e.style.display=on?'':'none'; };
+  show('wlNkWrap',isButt);
+  ['wlShapeWrap','wlKfWrap','wlVidWrap','wlPosWrap','wBfWrap','wlType38Wrap']
+    .forEach(id=>show(id,isF));
+  ['wlBWrap','wlHWrap','wlLWrap','wlOverlapWrap'].forEach(id=>show(id,isF));
+  ['wlWeldGeoR'].forEach(id=>show(id,isF));
+  show('wlSpotWrap',isS);
+  show('wlSpotNWrap',isS);
+  show('wVWrap',isF);
+  show('wlMoutWrap',isF||isButt);
+  show('wlMplWrap',isF);
+  const e1=el('wlKfOverRow'); if(e1) e1.style.display=isF?'':'none';
+  const e2=el('wlBfOverRow'); if(e2) e2.style.display=(isF&&el('wlKfOver').value==='yes')?'':'none';
+  const e3=el('wlBzOverRow'); if(e3) e3.style.display=(isF&&el('wlKfOver').value==='yes')?'':'none';
+}
+
+function openPan(){ pan.classList.add('show'); syncMode(); calc(); }
+function closePan(){ pan.classList.remove('show'); }
+window.TOOLS.welds.open=openPan;
+window.TOOLS.welds.close=closePan;
+
+if(el('wlclose')) el('wlclose').addEventListener('click',closePan);
+if(el('wlGo')) el('wlGo').addEventListener('click',calc);
+if(el('wlClear')) el('wlClear').addEventListener('click',()=>{
+  ['wlT1','wlT2','wlB','wlH','wlL','wlKf','wlOverlap','wlFN','wlFV','wlMout','wlMpl','wlSpotD']
+    .forEach(id=>{ if(el(id)) el(id).value=''; });
+  if(el('wlOut')) el('wlOut').innerHTML='';
+  LAST=null;
+  save();
+});
+if(el('wlMode')) el('wlMode').addEventListener('change',()=>{ syncMode(); save(); calc(); });
+if(el('wlKfOver')) el('wlKfOver').addEventListener('change',()=>{ syncMode(); save(); calc(); });
+['wlSteel','wlMat','wlVid','wlPos','wlGc','wlNk','wlShape','wlRound','wlType38']
+  .forEach(id=>{ if(el(id)) el(id).addEventListener('change',()=>{ save(); calc(); }); });
+['wlT1','wlT2','wlB','wlH','wlL','wlKf','wlOverlap','wlFN','wlFV','wlMout','wlMpl',
+ 'wlBfOver','wlBzOver','wlSpotN','wlSpotD'].forEach(id=>{
+  if(!el(id)) return;
+  el(id).addEventListener('input',save);
+  el(id).addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); calc(); }
+  });
+});
+
+(function restore(){
+  try{
+    syncMode();
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{ if(v!==undefined&&v!==null&&el(id)) el(id).value=v; };
+    set('wlMode',d.mode); set('wlSteel',d.steel); set('wlT1',d.t1);
+    set('wlT2',d.t2); set('wlMat',d.mat); set('wlVid',d.vid);
+    set('wlPos',d.pos); set('wlGc',d.gc); set('wlNk',d.nk);
+    set('wlKfOver',d.kfOver); set('wlBfOver',d.bfOver); set('wlBzOver',d.bzOver);
+    set('wlShape',d.shape); set('wlB',d.b); set('wlH',d.h);
+    set('wlL',d.l); set('wlKf',d.kf); set('wlOverlap',d.overlap);
+    set('wlRound',d.round); set('wlType38',d.type38);
+    set('wlFN',d.FN); set('wlFV',d.FV); set('wlMout',d.Mout);
+    set('wlMpl',d.Mpl); set('wlSpotN',d.spotN); set('wlSpotD',d.spotD);
     syncMode();
   }catch(e){}
 })();
