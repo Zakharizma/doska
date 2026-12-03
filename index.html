@@ -94,6 +94,42 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
 
+/* ---------- приёмка объёмов: панель ---------- */
+#kspanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(410px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#kspanel.show{display:block}
+#ksclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#ksclose:hover{color:var(--tx)}
+#kspanel .ksrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#kspanel .ksrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:150px;line-height:1.3}
+#kspanel .ksrow input,#kspanel .ksrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#kspanel .ksrow input:focus,#kspanel .ksrow select:focus{border-color:var(--acc)}
+#kspanel .ksrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:28px}
+#kspanel .go{display:flex;gap:6px;margin-top:10px}
+#kspanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#kspanel .go button:hover{border-color:var(--acc)}
+#kspanel .ok,#kspanel .bad,#kspanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#kspanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#kspanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#kspanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#kspanel .ksH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#kspanel .ksT{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}
+#kspanel .ksT td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#kspanel .ksT td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#kspanel .ksT tr.sum td{font-weight:700;color:var(--tx);border-top:1px solid var(--line2);
+  border-bottom:0;padding-top:6px}
+#kspanel .ksNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
 /* ---------- огнестойкость: панель ---------- */
 #fppanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(404px,calc(100vw - 32px));
@@ -1796,6 +1832,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmg">Сметы и деньги</div>
     <div class="tmi" data-tool="volumes"><span class="tmi-ic">📐</span>Объёмы и расход (КС-2)</div>
     <div class="tmi" data-tool="penalty"><span class="tmi-ic">⚖️</span>Неустойка и штрафы</div>
+    <div class="tmi" data-tool="ks2"><span class="tmi-ic">🧾</span>Приёмка объёмов КС-2/КС-3</div>
 
     <div class="tmg">Приёмка работ</div>
     <div class="tmi" data-tool="concrete"><span class="tmi-ic">🧱</span>Прочность бетона</div>
@@ -2176,6 +2213,76 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </div>
 
   <div id="btOut"></div>
+</div>
+
+<!-- приёмка объёмов КС-2 / КС-3 -->
+<div id="kspanel">
+  <div class="chead"><span>ПРИЁМКА ОБЪЁМОВ · КС-2 / КС-3</span><span id="ksclose">✕</span></div>
+
+  <div class="ksrow">
+    <label>Позиция</label>
+    <input id="ksName" type="text" value="Бетонирование перекрытия">
+  </div>
+
+  <div class="ksrow">
+    <label>Единица</label>
+    <select id="ksUnit">
+      <option value="м³">м³</option>
+      <option value="м²">м²</option>
+      <option value="м">м</option>
+      <option value="т">т</option>
+      <option value="шт">шт</option>
+    </select>
+  </div>
+
+  <div class="ksrow">
+    <label>Объём по проекту</label>
+    <input id="ksProj" type="text" inputmode="decimal" value="120">
+    <span class="u" id="ksU1">м³</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Заявлено подрядчиком</label>
+    <input id="ksClaim" type="text" inputmode="decimal" value="126">
+    <span class="u" id="ksU2">м³</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Принято по обмеру</label>
+    <input id="ksFact" type="text" inputmode="decimal" value="118">
+    <span class="u" id="ksU3">м³</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Цена за единицу</label>
+    <input id="ksPrice" type="text" inputmode="decimal" value="8500">
+    <span class="u">₽</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Допуск по договору</label>
+    <input id="ksTol" type="text" inputmode="decimal" value="2">
+    <span class="u">%</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Снижение за брак</label>
+    <input id="ksDefect" type="text" inputmode="decimal" value="0">
+    <span class="u">%</span>
+  </div>
+
+  <div class="ksrow">
+    <label>Ранее принято (КС-3)</label>
+    <input id="ksPrev" type="text" inputmode="decimal" value="0">
+    <span class="u">₽</span>
+  </div>
+
+  <div class="go">
+    <button id="ksGo">Проверить</button>
+    <button id="ksClear">Очистить</button>
+  </div>
+
+  <div id="ksOut"></div>
 </div>
 
 <!-- огнестойкость и площадь пожарного отсека, СП 2.13130.2020 -->
@@ -5712,7 +5819,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 17:44';
+const BOARD_VER='2026-12-03 17:50';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20247,6 +20354,214 @@ if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
 
 const pan=document.getElementById('impanel');
 if(!pan) return;
+/* ================= ПРИЁМКА ОБЪЁМОВ КС-2 / КС-3 =================
+   Задача заказчика: не оплатить лишнее и не принять брак.
+   Калькулятор сверяет три объёма — проектный, заявленный подрядчиком
+   и принятый по обмеру — и считает, сколько денег по этой позиции
+   реально причитается.
+
+   Нормативная основа (проверено 03.12.2026):
+     • ГрК РФ от 29.12.2004 № 190-ФЗ, действует в редакции
+       с изменениями на 04.08.2026 (ред., действующая с 01.09.2026);
+       ст. 53 — строительный контроль заказчика.
+     • 44-ФЗ от 05.04.2013, ст. 34 ч. 7 — ответственность сторон;
+       ст. 94 — приёмка результатов исполнения контракта.
+     • Формы КС-2 и КС-3 — Постановление Госкомстата России
+       от 11.11.1999 № 100. С 2013 года это НЕ обязательная форма,
+       а рекомендуемый образец: применять можно и свои формы,
+       если они согласованы сторонами.
+
+   ВАЖНО: допустимое отклонение объёма НЕ нормировано законом —
+   оно задаётся договором и проектом. Поэтому процент допуска здесь
+   вводится вручную, а не подставляется «по норме». Подставлять
+   за подрядчика цифру из головы нельзя.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('kspanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.ks2={panel:pan, name:'Приёмка объёмов КС-2/КС-3'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,'').replace(/\u00a0/g,''));
+  return isFinite(x)?x:0;
+};
+const money=v=>{
+  const n=Math.round(v*100)/100;
+  return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+};
+const fmt=(v,d)=>(d==null?v.toFixed(2):v.toFixed(d)).replace('.',',');
+
+let LAST=null;
+
+function calc(){
+  const unit=el('ksUnit').value;
+  const name=el('ksName').value||'позиция';
+  const P=num(el('ksProj').value);
+  const C=num(el('ksClaim').value);
+  const F=num(el('ksFact').value);
+  const price=num(el('ksPrice').value);
+  const tol=num(el('ksTol').value);
+  const defect=num(el('ksDefect').value);
+  const prev=num(el('ksPrev').value);
+
+  /* --- 1. заявленный объём против проектного --- */
+  const overClaim = C-P;                       /* плюс — подрядчик заявил больше проекта */
+  const overClaimPct = P>0 ? overClaim/P*100 : 0;
+
+  /* --- 2. фактический обмер против заявленного --- */
+  const shortFact = C-F;                       /* плюс — заявлено больше, чем сделано */
+  const shortFactPct = C>0 ? shortFact/C*100 : 0;
+
+  /* --- 3. сколько принимается: по факту, но не больше проекта + допуск --- */
+  const capProj = P*(1+tol/100);
+  const accepted = Math.min(F, capProj);
+  const cutByTol = Math.max(0, F-capProj);     /* сделано сверх проекта — к оплате не принимается */
+
+  /* --- 4. деньги --- */
+  const claimedSum = C*price;
+  const acceptedSumRaw = accepted*price;
+  const defectCut = acceptedSumRaw*(defect/100);
+  const acceptedSum = acceptedSumRaw-defectCut;
+  const rejectedSum = claimedSum-acceptedSum;
+
+  /* --- 5. накопительный итог КС-3 --- */
+  const totalRun = prev+acceptedSum;
+
+  LAST={unit,name,P,C,F,price,tol,defect,prev,
+        overClaim,overClaimPct,shortFact,shortFactPct,
+        capProj,accepted,cutByTol,
+        claimedSum,acceptedSumRaw,defectCut,acceptedSum,rejectedSum,totalRun};
+  render();
+}
+
+function render(){
+  const out=el('ksOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  const L=LAST;
+  const u=L.unit;
+
+  let h='<div class="ksH">Сверка объёмов</div>';
+  h+='<table class="ksT">';
+  h+='<tr><td>По проекту</td><td>'+fmt(L.P,2)+' '+u+'</td></tr>';
+  h+='<tr><td>Заявлено подрядчиком</td><td>'+fmt(L.C,2)+' '+u+'</td></tr>';
+  h+='<tr><td>Принято по обмеру</td><td>'+fmt(L.F,2)+' '+u+'</td></tr>';
+  h+='</table>';
+
+  /* заявка выше проекта */
+  if(L.overClaim>1e-9){
+    h+='<div class="'+(L.overClaimPct>L.tol?'bad':'warn')+'">'+
+       '<b>Заявлено больше проекта</b> на '+fmt(L.overClaim,2)+' '+u+
+       ' ('+fmt(L.overClaimPct,1)+' %). '+
+       (L.overClaimPct>L.tol
+         ? 'Это выходит за допуск '+fmt(L.tol,1)+' % — заявку надо вернуть на обоснование.'
+         : 'В пределах допуска '+fmt(L.tol,1)+' %.')+
+       '</div>';
+  }else if(L.overClaim<-1e-9){
+    h+='<div class="warn">Заявлено <b>меньше проекта</b> на '+fmt(-L.overClaim,2)+' '+u+
+       '. Проверьте, не осталось ли невыполненного объёма.</div>';
+  }
+
+  /* заявка выше факта */
+  if(L.shortFact>1e-9){
+    h+='<div class="'+(L.shortFactPct>L.tol?'bad':'warn')+'">'+
+       '<b>Заявлено больше, чем сделано</b> на '+fmt(L.shortFact,2)+' '+u+
+       ' ('+fmt(L.shortFactPct,1)+' % от заявки). '+
+       (L.shortFactPct>L.tol
+         ? 'Оплате подлежит только фактически выполненное — это и есть основная потеря подрядчика.'
+         : 'В пределах допуска '+fmt(L.tol,1)+' %.')+
+       '</div>';
+  }
+
+  h+='<div class="ksH">К оплате</div>';
+  h+='<table class="ksT">';
+  h+='<tr><td>Заявлено подрядчиком</td><td>'+money(L.claimedSum)+' ₽</td></tr>';
+  if(L.cutByTol>1e-9){
+    h+='<tr><td>Сверх проекта, не принимается ('+fmt(L.cutByTol,2)+' '+u+')</td><td>−'+
+       money(L.cutByTol*L.price)+' ₽</td></tr>';
+  }
+  h+='<tr><td>Принятый объём</td><td>'+fmt(L.accepted,2)+' '+u+'</td></tr>';
+  if(L.defectCut>1e-9){
+    h+='<tr><td>Снижение за брак ('+fmt(L.defect,1)+' %)</td><td>−'+
+       money(L.defectCut)+' ₽</td></tr>';
+  }
+  h+='<tr class="sum"><td>К оплате по позиции</td><td>'+money(L.acceptedSum)+' ₽</td></tr>';
+  h+='<tr><td>Отклонено от заявки</td><td>'+money(L.rejectedSum)+' ₽</td></tr>';
+  h+='</table>';
+
+  h+='<div class="ksH">Нарастающим итогом (КС-3)</div>';
+  h+='<table class="ksT">';
+  h+='<tr><td>Ранее принято</td><td>'+money(L.prev)+' ₽</td></tr>';
+  h+='<tr><td>По этой позиции</td><td>'+money(L.acceptedSum)+' ₽</td></tr>';
+  h+='<tr class="sum"><td>Всего с начала</td><td>'+money(L.totalRun)+' ₽</td></tr>';
+  h+='</table>';
+
+  if(L.rejectedSum>1e-9){
+    h+='<div class="'+(L.shortFactPct>L.tol?'bad':'warn')+'">'+
+       'Из заявки снимается <b>'+money(L.rejectedSum)+' ₽</b>. '+
+       'Подрядчику нужно либо обосновать объём, либо переоформить КС-2 на фактический.</div>';
+  }else{
+    h+='<div class="ok">Заявка совпадает с принятым объёмом — расхождений нет.</div>';
+  }
+
+  h+='<div class="ksNote"><b>Что здесь норма, а что договор.</b><br>'+
+     'Строительный контроль заказчика — ГрК РФ ст. 53; приёмка результата '+
+     'контракта — 44-ФЗ ст. 94; формы КС-2 и КС-3 — Постановление Госкомстата '+
+     'России от 11.11.1999 № 100 (с 2013 года это рекомендуемый образец, '+
+     'а не обязательная форма).<br><br>'+
+     '<b>Допуск и процент за брак законом не установлены</b> — они берутся '+
+     'из договора и проекта. Поэтому здесь они вводятся вручную. '+
+     'Ставить «по норме» нечего: нормы нет.<br><br>'+
+     'Проверено 03.12.2026 (ГрК РФ — ред. с 01.09.2026). '+
+     'Расчёт не заменяет проверку исполнительной документации.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function syncUnits(){
+  const u=el('ksUnit').value;
+  ['ksU1','ksU2','ksU3'].forEach(id=>{ const e=el(id); if(e) e.textContent=u; });
+}
+
+function save(){
+  try{ localStorage.setItem('board.ks2.v1', JSON.stringify({
+    name:el('ksName').value, unit:el('ksUnit').value,
+    P:el('ksProj').value, C:el('ksClaim').value, F:el('ksFact').value,
+    price:el('ksPrice').value, tol:el('ksTol').value,
+    defect:el('ksDefect').value, prev:el('ksPrev').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.ks2.v1')||'null');
+    if(!s) return;
+    el('ksName').value=s.name||'';
+    el('ksUnit').value=s.unit||'м³';
+    el('ksProj').value=s.P||'0';
+    el('ksClaim').value=s.C||'0';
+    el('ksFact').value=s.F||'0';
+    el('ksPrice').value=s.price||'0';
+    el('ksTol').value=s.tol||'0';
+    el('ksDefect').value=s.defect||'0';
+    el('ksPrev').value=s.prev||'0';
+  }catch(e){}
+}
+
+el('ksGo').addEventListener('click',()=>{ calc(); save(); });
+el('ksClear').addEventListener('click',()=>{
+  LAST=null; el('ksOut').innerHTML='';
+  try{ localStorage.removeItem('board.ks2.v1'); }catch(e){}
+});
+el('ksUnit').addEventListener('change',()=>{ syncUnits(); });
+el('ksclose').addEventListener('click',()=>pan.classList.remove('show'));
+load();
+syncUnits();
+calc();
+})();
+
 /* ================= ОГНЕСТОЙКОСТЬ: ПЛОЩАДЬ ПОЖАРНОГО ОТСЕКА =================
    Норматив: СП 2.13130.2020 «Системы противопожарной защиты. Обеспечение
    огнестойкости объектов защиты», приказ МЧС от 12.03.2020 № 151.
