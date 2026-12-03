@@ -79,8 +79,11 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
    Раньше версия была спрятана в панели напоминаний, и было непонятно,
    обновилась страница или нет. Теперь она видна всегда: нажми — проверка
    и обновление. Когда вышла новая версия, значок сам подсвечивается. */
-#vchip{position:fixed;right:calc(16px + var(--sar));top:calc(16px + var(--sat));
-  z-index:25;background:var(--btnA);border:1px solid var(--line2);
+/* правый верхний угол: тема и версия в один ряд.
+   Раньше тема стояла ВТОРОЙ строкой под версией — Кирилл попросил слева. */
+#topright{position:fixed;right:calc(16px + var(--sar));top:calc(16px + var(--sat));
+  z-index:25;display:flex;align-items:center;gap:6px}
+#vchip{background:var(--btnA);border:1px solid var(--line2);
   border-radius:11px;padding:9px 11px;
   font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx3);cursor:default;
@@ -93,8 +96,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 
 /* ---------- переключатель темы фона ----------
    Стоит под индикатором версии в правом верхнем углу. */
-#thwrap{position:fixed;right:calc(16px + var(--sar));top:calc(58px + var(--sat));
-  z-index:25}
+#thwrap{position:relative}
 #thbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx2);cursor:pointer;
@@ -3837,9 +3839,8 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </details>
 </div>
 
-<div id="vchip" title="Версия доски. Обновляется сама.">v—</div>
-
-<!-- тема фона: раскрывающийся список рядом с версией -->
+<!-- правый верхний угол: тема слева, версия справа -->
+<div id="topright">
 <div id="thwrap">
   <div id="thbtn" title="Тема фона">🎨 тема</div>
   <div id="thmenu">
@@ -3851,6 +3852,8 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="thmi" data-th="bordo"><span class="thsw" style="background:#40333A"></span>Бордо</div>
     <div class="thmi" data-th="khaki"><span class="thsw" style="background:#3B4038"></span>Хаки</div>
   </div>
+</div>
+<div id="vchip" title="Версия доски. Обновляется сама.">v—</div>
 </div>
 <div id="cpanel">
   <div class="chead"><span>ЛИНЕЙНЫЙ РАСКРОЙ</span><span id="cclose">✕</span></div>
@@ -5494,7 +5497,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 14:08';
+const BOARD_VER='2026-12-03 15:26';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
