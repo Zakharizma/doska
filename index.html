@@ -6588,7 +6588,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 18:27';
+const BOARD_VER='2026-12-03 18:43';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -21155,6 +21155,9 @@ const pan=document.getElementById('wnpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.windows={panel:pan, name:'Приёмка окон'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.windows.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.windows.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -21454,6 +21457,9 @@ const pan=document.getElementById('gdpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.geod={panel:pan, name:'Исполнительная геодезия'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.geod.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.geod.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -21706,6 +21712,9 @@ const pan=document.getElementById('pcpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.precast={panel:pan, name:'Приёмка сборных ж/б'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.precast.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.precast.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -21923,6 +21932,9 @@ const pan=document.getElementById('rfpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.roof={panel:pan, name:'Кровля и фасады'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.roof.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.roof.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -22122,6 +22134,9 @@ const pan=document.getElementById('smpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.steelmont={panel:pan, name:'Монтаж стальных конструкций'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.steelmont.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.steelmont.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -22313,6 +22328,9 @@ const pan=document.getElementById('plpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.piles={panel:pan, name:'Приёмка свайных работ'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.piles.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.piles.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -22527,6 +22545,9 @@ const pan=document.getElementById('cmpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.compaction={panel:pan, name:'Уплотнение грунта'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.compaction.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.compaction.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -22681,6 +22702,9 @@ const pan=document.getElementById('espanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.estimate={panel:pan, name:'Проверка сметы'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.estimate.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.estimate.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -22864,6 +22888,9 @@ const pan=document.getElementById('kspanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.ks2={panel:pan, name:'Приёмка объёмов КС-2/КС-3'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.ks2.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.ks2.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -23061,6 +23088,9 @@ const pan=document.getElementById('fppanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.firearea={panel:pan, name:'Огнестойкость и площадь отсека'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.firearea.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.firearea.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
@@ -23290,6 +23320,9 @@ const pan=document.getElementById('evpanel');
 if(!pan) return;
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.evac={panel:pan, name:'Эвакуационные пути и выходы'};
+/* меню открывает панель только через open() — без него пункт не работает */
+window.TOOLS.evac.open=function(){ pan.classList.add('show'); calc(); };
+window.TOOLS.evac.close=function(){ pan.classList.remove('show'); };
 
 const el=id=>document.getElementById(id);
 const num=v=>{
