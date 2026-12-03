@@ -5497,7 +5497,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 15:26';
+const BOARD_VER='2026-12-03 15:35';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8093,7 +8093,12 @@ cv.addEventListener('pointerdown',ev=>{
   if(it){
     if(ev.shiftKey){ sel.has(it.id)?sel.delete(it.id):sel.add(it.id); }
     else if(!sel.has(it.id)){ sel.clear(); sel.add(it.id); }
+    /* Карточка с детьми раскрывается ОДНИМ кликом по ней самой.
+       Но её же можно тащить, поэтому переключение сработает только
+       на отпускании и только если мышь не сдвинулась. */
     drag={type:'move',x0:w.x,y0:w.y,
+      tapId:it.canToggle?it.id:null,
+      tapX:ev.clientX, tapY:ev.clientY, moved:false,
       start:Array.from(sel).map(id=>{const o=getItem(id);return {id,x:o.x,y:o.y};})};
     cv.setPointerCapture(ev.pointerId);
     redraw(); return;
@@ -8163,6 +8168,7 @@ cv.addEventListener('pointermove',ev=>{
   }
 
   if(drag.type==='move'){
+    if(drag.tapId && Math.hypot(ev.clientX-drag.tapX, ev.clientY-drag.tapY)>6) drag.moved=true;
     const dx=w.x-drag.x0, dy=w.y-drag.y0;
     drag.start.forEach(s=>{
       const o=getItem(s.id);
@@ -8215,7 +8221,17 @@ cv.addEventListener('pointerup',ev=>{
     }
   }
   if(t==='pen'){ pushHist(); }
-  if(t==='move'||t==='resize'){ pushHist(); }
+  if(t==='move'){
+    if(drag.tapId && !drag.moved){
+      /* клик без сдвига по карточке — раскрыть или свернуть её */
+      const id=drag.tapId;
+      drag=null; redraw();
+      toggleNode(id);
+      return;
+    }
+    pushHist();
+  }
+  if(t==='resize'){ pushHist(); }
 
   drag=null;
   redraw();
