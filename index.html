@@ -20,6 +20,7 @@
      --tx3 4,7:1, --acc 5,1:1 — всё не ниже 4,5:1 (WCAG AA). */
   --bg:#41454C; --panel:#4A4F57; --panel2:#383C43; --line:#383D45; --line2:#4A505A;
   --tx:#EDEFF2; --tx2:#C8CED7; --tx3:#C6CCD5;
+  --panelA:rgba(74,79,87,.985); --btnA:rgba(74,79,87,.94);
   --acc:#A5CBFA;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -79,7 +80,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
    обновилась страница или нет. Теперь она видна всегда: нажми — проверка
    и обновление. Когда вышла новая версия, значок сам подсвечивается. */
 #vchip{position:fixed;right:calc(16px + var(--sar));top:calc(16px + var(--sat));
-  z-index:25;background:rgba(70,75,83,.94);border:1px solid var(--line2);
+  z-index:25;background:var(--btnA);border:1px solid var(--line2);
   border-radius:11px;padding:9px 11px;
   font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx3);cursor:default;
@@ -89,6 +90,30 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
+
+/* ---------- переключатель темы фона ----------
+   Стоит под индикатором версии в правом верхнем углу. */
+#thwrap{position:fixed;right:calc(16px + var(--sar));top:calc(58px + var(--sat));
+  z-index:25}
+#thbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
+  padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.03em;color:var(--tx2);cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);transition:.13s;user-select:none;
+  white-space:nowrap}
+#thbtn:hover{color:var(--tx);border-color:var(--acc)}
+#thmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:12px;
+  padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  display:none;z-index:26}
+#thmenu.show{display:block}
+.thmi{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;
+  font-size:12px;color:var(--tx2);cursor:pointer;transition:.1s;white-space:nowrap}
+.thmi:hover{background:var(--btnA);color:var(--tx)}
+.thmi.on{color:var(--tx);font-weight:700}
+.thmi.on::after{content:'\2713';margin-left:auto;color:var(--acc)}
+.thsw{width:15px;height:15px;border-radius:4px;flex:0 0 auto;
+  border:1px solid rgba(0,0,0,.35)}
 
 /* ---------- безопасные зоны iPhone ----------
    На iPhone 13 сверху «бровь», снизу полоска-индикатор. Без отступа
@@ -154,7 +179,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 
 /* ---------- напоминания: контекстное меню ---------- */
 #ctx{position:fixed;display:none;z-index:60;min-width:238px;max-width:290px;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:13px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:13px;
   box-shadow:0 20px 52px rgba(0,0,0,.68);padding:6px;
   /* меню никогда не вылезает за экран: при нехватке места прокручивается */
   max-height:calc(100vh - 20px);overflow-y:auto;overflow-x:hidden;
@@ -200,13 +225,13 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 
 /* ---------- напоминания: панель ---------- */
 #rbtn{position:fixed;left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));z-index:25;
-  background:rgba(70,75,83,.94);border:1px solid var(--line2);border-radius:11px;
+  background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:9px 13px;font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   color:var(--tx2);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);
   transition:.13s;user-select:none}
 #rbtn:hover{color:var(--tx);border-color:var(--acc)}
 #rpanel{position:fixed;left:calc(16px + var(--sal));bottom:calc(62px + var(--sab));width:288px;max-height:62vh;
-  display:none;z-index:26;background:rgba(74,79,87,.98);
+  display:none;z-index:26;background:var(--panelA);
   border:1px solid var(--line2);border-radius:14px;padding:10px;
   box-shadow:0 20px 52px rgba(0,0,0,.66);backdrop-filter:blur(18px)}
 #rpanel.show{display:block}
@@ -238,7 +263,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
    и как разложить детали с наименьшим отходом. */
 #ltools{position:fixed;left:calc(16px + var(--sal));top:calc(16px + var(--sat));z-index:25}
 #tbtn{
-  background:rgba(70,75,83,.94);border:1px solid var(--line2);border-radius:11px;
+  background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:9px 13px;font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.04em;color:var(--tx2);cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.5);transition:.13s;user-select:none;
@@ -251,7 +276,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;scrollbar-width:thin;
   scrollbar-color:#33415a transparent;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:12px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:12px;
   padding:5px;box-shadow:0 18px 46px rgba(0,0,0,.68);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #tmenu::-webkit-scrollbar{width:7px}
@@ -267,7 +292,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #cpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(326px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #cpanel.show{display:block}
@@ -336,7 +361,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #upanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(326px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #upanel.show{display:block}
@@ -380,7 +405,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #tpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #tpanel.show{display:block}
@@ -391,7 +416,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #bpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #bpanel.show{display:block}
@@ -449,7 +474,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #fopanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #fopanel.show{display:block}
@@ -487,7 +512,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #arpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #arpanel.show{display:block}
@@ -555,7 +580,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #vpanel.show{display:block}
@@ -619,7 +644,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #npanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #npanel.show{display:block}
@@ -682,7 +707,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #wpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #wpanel.show{display:block}
@@ -746,7 +771,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #sppanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #sppanel.show{display:block}
@@ -908,7 +933,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   align-items:center;justify-content:center;padding:16px}
 #edt.show{display:flex}
 #edt .box{width:min(760px,100%);max-height:94vh;display:flex;flex-direction:column;
-  background:rgba(74,79,87,.99);border:1px solid var(--line2);border-radius:16px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:16px;
   box-shadow:0 28px 80px rgba(0,0,0,.75);overflow:hidden}
 #edt .hdr{padding:13px 16px 11px;border-bottom:1px solid var(--line)}
 #edt .hdr .cap{font-size:13.5px;font-weight:700;color:var(--tx)}
@@ -949,7 +974,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   align-items:center;justify-content:center;padding:18px}
 #ask.show{display:flex}
-#ask .box{width:min(520px,100%);background:rgba(74,79,87,.99);
+#ask .box{width:min(520px,100%);background:var(--panelA);
   border:1px solid var(--line2);border-radius:15px;padding:16px;
   box-shadow:0 26px 70px rgba(0,0,0,.72)}
 #ask .cap{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:4px}
@@ -979,7 +1004,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   background:rgba(0,0,0,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   align-items:flex-start;justify-content:center;padding:8vh 18px 18px}
 #srch.show{display:flex}
-#srch .box{width:min(620px,100%);background:rgba(74,79,87,.99);
+#srch .box{width:min(620px,100%);background:var(--panelA);
   border:1px solid var(--line2);border-radius:15px;overflow:hidden;
   box-shadow:0 26px 70px rgba(0,0,0,.72);display:flex;flex-direction:column;max-height:76vh}
 #srch .q{width:100%;box-sizing:border-box;background:#383C43;border:0;
@@ -1003,7 +1028,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   align-items:center;justify-content:center;padding:18px}
 #week.show{display:flex}
-#week .box{width:min(600px,100%);background:rgba(74,79,87,.99);
+#week .box{width:min(600px,100%);background:var(--panelA);
   border:1px solid var(--line2);border-radius:15px;padding:16px;
   box-shadow:0 26px 70px rgba(0,0,0,.72);max-height:90vh;overflow:auto}
 #week .cap{font-size:14px;font-weight:700;color:var(--tx)}
@@ -1029,7 +1054,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   align-items:center;justify-content:center;padding:18px}
 #tpl.show{display:flex}
-#tpl .box{width:min(520px,100%);background:rgba(74,79,87,.99);
+#tpl .box{width:min(520px,100%);background:var(--panelA);
   border:1px solid var(--line2);border-radius:15px;padding:16px;
   box-shadow:0 26px 70px rgba(0,0,0,.72);max-height:88vh;overflow:auto}
 #tpl .cap{font-size:13.5px;font-weight:700;color:var(--tx)}
@@ -1051,7 +1076,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 /* ---------- тост ---------- */
 #toast{position:fixed;left:50%;bottom:calc(74px + var(--sab));transform:translateX(-50%) translateY(14px);
   opacity:0;transition:.24s;z-index:70;max-width:88vw;
-  background:rgba(74,79,87,.98);border:1px solid var(--line2);border-radius:12px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:12px;
   padding:11px 16px;font-size:13px;color:var(--tx);pointer-events:none;
   box-shadow:0 16px 44px rgba(0,0,0,.62);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -1111,7 +1136,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #ndpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #ndpanel.show{display:block}
@@ -1156,7 +1181,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #hrpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #hrpanel.show{display:block}
@@ -1195,7 +1220,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #enpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #enpanel.show{display:block}
@@ -1234,7 +1259,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #crpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #crpanel.show{display:block}
@@ -1275,7 +1300,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #mlpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #mlpanel.show{display:block}
@@ -1316,7 +1341,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #idpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #idpanel.show{display:block}
@@ -1362,7 +1387,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #dgpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #dgpanel.show{display:block}
@@ -1405,7 +1430,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #swpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #swpanel.show{display:block}
@@ -1449,7 +1474,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #pppanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #pppanel.show{display:block}
@@ -1490,7 +1515,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #weldpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(430px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #weldpanel.show{display:block}
@@ -1528,7 +1553,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #boltpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(430px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #boltpanel.show{display:block}
@@ -1566,7 +1591,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #impanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
   width:min(392px,calc(100vw - 32px));
   max-height:calc(100vh - 84px);overflow:auto;display:none;
-  background:rgba(74,79,87,.985);border:1px solid var(--line2);border-radius:14px;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
   padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #impanel.show{display:block}
@@ -3813,6 +3838,20 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 </div>
 
 <div id="vchip" title="Версия доски. Обновляется сама.">v—</div>
+
+<!-- тема фона: раскрывающийся список рядом с версией -->
+<div id="thwrap">
+  <div id="thbtn" title="Тема фона">🎨 тема</div>
+  <div id="thmenu">
+    <div class="thmi" data-th="graphite"><span class="thsw" style="background:#41454C"></span>Графит</div>
+    <div class="thmi" data-th="dark"><span class="thsw" style="background:#2B2F35"></span>Тёмный</div>
+    <div class="thmi" data-th="stone"><span class="thsw" style="background:#403C36"></span>Тёплый камень</div>
+    <div class="thmi" data-th="sea"><span class="thsw" style="background:#2E3F42"></span>Морская волна</div>
+    <div class="thmi" data-th="indigo"><span class="thsw" style="background:#333A4E"></span>Индиго</div>
+    <div class="thmi" data-th="bordo"><span class="thsw" style="background:#40333A"></span>Бордо</div>
+    <div class="thmi" data-th="khaki"><span class="thsw" style="background:#3B4038"></span>Хаки</div>
+  </div>
+</div>
 <div id="cpanel">
   <div class="chead"><span>ЛИНЕЙНЫЙ РАСКРОЙ</span><span id="cclose">✕</span></div>
 
@@ -5154,8 +5193,8 @@ const uid=()=>'i'+(uidN++)+'_'+Math.random().toString(36).slice(2,6);
    Переменные ниже — единственный источник цветов фона. */
 const BG_DATA="";           /* картинки нет */
 const BG_ON=false;          /* слой картины не рисуется */
-const BG_LILAC='#41454C';   /* основной фон холста */
-const BG_GRID='#646A74';    /* точки сетки */
+let BG_LILAC='#41454C';   /* основной фон холста */
+let BG_GRID='#646A74';    /* точки сетки */
 let bgReady=false;
 const bgImg=new Image();
 
@@ -5184,6 +5223,89 @@ function bgFill(on){
     d.style.backgroundImage='';
   }catch(e){}
 }
+/* ================= ТЕМЫ ФОНА =================
+   Фон раньше был картиной, и палитра подбиралась под неё. Теперь фон —
+   ровная заливка, и её можно менять на лету, не трогая файл.
+   Тема задаёт один набор: цвет холста (BG_LILAC), цвет сетки (BG_GRID)
+   и переменные оформления (:root). Текст каждой темы проверен на
+   контраст не ниже 4,5:1 по WCAG AA — читается на любом варианте.
+   Выбор запоминается в localStorage. */
+const TH_KEY='board.theme.v1';
+const THEMES={
+  graphite:{n:'Графит',        bg:'#41454C',panel:'#4A4F57',panel2:'#383C43',
+            line:'#565C64',line2:'#646A74',tx:'#EDEFF2',tx2:'#C8CED7',
+            tx3:'#C6CCD5',acc:'#A5CBFA',grid:'#646A74'},
+  dark:    {n:'Тёмный',        bg:'#2B2F35',panel:'#343A42',panel2:'#23262B',
+            line:'#3E444C',line2:'#4A505A',tx:'#E7EAEE',tx2:'#AEB5BF',
+            tx3:'#ACB3BD',acc:'#7FB0F5',grid:'#4A505A'},
+  stone:   {n:'Тёплый камень', bg:'#403C36',panel:'#4A453D',panel2:'#37332D',
+            line:'#565048',line2:'#645D53',tx:'#F2EDE6',tx2:'#CFC7BC',
+            tx3:'#CDC5BA',acc:'#E0B679',grid:'#645D53'},
+  sea:     {n:'Морская волна', bg:'#2E3F42',panel:'#384A4E',panel2:'#263537',
+            line:'#42575B',line2:'#4F666B',tx:'#E6F0F1',tx2:'#B0C4C6',
+            tx3:'#AEC2C4',acc:'#6FD0D8',grid:'#4F666B'},
+  indigo:  {n:'Индиго',        bg:'#333A4E',panel:'#3D4559',panel2:'#2A3042',
+            line:'#485168',line2:'#556080',tx:'#E9EBF5',tx2:'#B6BDD2',
+            tx3:'#B4BBD0',acc:'#93AEF5',grid:'#556080'},
+  bordo:   {n:'Бордо',         bg:'#40333A',panel:'#4A3C44',panel2:'#372B31',
+            line:'#564650',line2:'#66535E',tx:'#F2E9EC',tx2:'#CFC0C6',
+            tx3:'#CDC0C5',acc:'#E092A8',grid:'#66535E'},
+  khaki:   {n:'Хаки',          bg:'#3B4038',panel:'#454B42',panel2:'#323730',
+            line:'#50574C',line2:'#5E6759',tx:'#EBEFE7',tx2:'#C2C9BC',
+            tx3:'#C0C7BA',acc:'#A8C87F',grid:'#5E6759'}
+};
+let THEME='graphite';
+
+function hexA(h,a){
+  const v=parseInt(h.slice(1),16);
+  return 'rgba('+((v>>16)&255)+','+((v>>8)&255)+','+(v&255)+','+a+')';
+}
+
+function applyTheme(k, save, noRedraw){
+  const th=THEMES[k]||THEMES.graphite;
+  THEME=THEMES[k]?k:'graphite';
+  const s=document.documentElement.style;
+  s.setProperty('--bg',th.bg);
+  s.setProperty('--panel',th.panel);
+  s.setProperty('--panel2',th.panel2);
+  s.setProperty('--line',th.line);
+  s.setProperty('--line2',th.line2);
+  s.setProperty('--tx',th.tx);
+  s.setProperty('--tx2',th.tx2);
+  s.setProperty('--tx3',th.tx3);
+  s.setProperty('--acc',th.acc);
+  s.setProperty('--panelA',hexA(th.panel,.985));
+  s.setProperty('--btnA',hexA(th.panel,.94));
+  BG_LILAC=th.bg;
+  BG_GRID=th.grid;
+  try{ document.querySelector('meta[name="theme-color"]').setAttribute('content',th.bg); }catch(e){}
+  const d=document.getElementById('bgfill');
+  if(d) d.style.backgroundColor='transparent';
+  bgFill(true);
+  document.querySelectorAll('#thmenu .thmi').forEach(el=>{
+    el.classList.toggle('on', el.getAttribute('data-th')===THEME);
+  });
+  if(save){ try{ localStorage.setItem(TH_KEY,THEME); }catch(e){} }
+  if(!noRedraw){ try{ redraw(); }catch(e){} }
+}
+
+(function themeInit(){
+  const b=document.getElementById('thbtn'), m=document.getElementById('thmenu');
+  if(b&&m){
+    b.addEventListener('click',e=>{ e.stopPropagation(); m.classList.toggle('show'); });
+    m.addEventListener('click',e=>{
+      const it=e.target.closest('.thmi');
+      if(!it) return;
+      applyTheme(it.getAttribute('data-th'), true);
+      m.classList.remove('show');
+    });
+    document.addEventListener('click',()=>m.classList.remove('show'));
+  }
+  let k='graphite';
+  try{ k=localStorage.getItem(TH_KEY)||'graphite'; }catch(e){}
+  applyTheme(k, false, true);
+})();
+
 bgFill(true);
 
 /* ================= ДЕРЕВО: корень → сферы в ряд → ветки ================= */
@@ -5372,7 +5494,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 13:56';
+const BOARD_VER='2026-12-03 14:08';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
