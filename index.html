@@ -94,6 +94,37 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #vchip.new:hover{filter:brightness(1.08)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
 
+/* ---------- эвакуация: панель ---------- */
+#evpanel{position:fixed;left:calc(16px + var(--sal));top:calc(60px + var(--sat));z-index:26;
+  width:min(404px,calc(100vw - 32px));
+  max-height:calc(100vh - 84px);overflow:auto;display:none;
+  background:var(--panelA);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 20px 52px rgba(0,0,0,.66);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#evpanel.show{display:block}
+#evclose{cursor:pointer;color:var(--tx2);font-size:13px;padding:0 3px}
+#evclose:hover{color:var(--tx)}
+#evpanel .evrow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#evpanel .evrow label{font-size:11.5px;color:var(--tx3);flex:0 0 auto;width:158px;line-height:1.3}
+#evpanel .evrow input,#evpanel .evrow select{flex:1;min-width:0;background:#383C43;
+  border:1px solid var(--line2);border-radius:8px;color:var(--tx);padding:6px 8px;
+  outline:none;color-scheme:dark;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+#evpanel .evrow input:focus,#evpanel .evrow select:focus{border-color:var(--acc)}
+#evpanel .evrow .u{font-size:10px;color:var(--tx3);flex:0 0 auto;width:30px}
+#evpanel .go{display:flex;gap:6px;margin-top:10px}
+#evpanel .go button{flex:1;border:1px solid var(--line2);background:#565C64;color:var(--tx);
+  border-radius:9px;padding:9px 6px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#evpanel .go button:hover{border-color:var(--acc)}
+#evpanel .ok,#evpanel .bad,#evpanel .warn{font-size:11.5px;border-radius:8px;
+  padding:7px 9px;margin:6px 0;line-height:1.45;border:1px solid transparent}
+#evpanel .ok{color:#7FE0A3;background:#2A3D32;border-color:#3A6E4B}
+#evpanel .bad{color:#FF9A9D;background:#43292B;border-color:#7E3A41}
+#evpanel .warn{color:#E8B675;background:#423424;border-color:#7A6338}
+#evpanel .evH{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tx3);margin:10px 0 4px}
+#evpanel .evNote{font-size:10.5px;color:var(--tx3);line-height:1.45;margin-top:8px;
+  border-top:1px solid var(--line);padding-top:8px}
+
 /* ---------- переключатель темы фона ----------
    Стоит под индикатором версии в правом верхнем углу. */
 #thwrap{position:relative}
@@ -1762,6 +1793,9 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
     <div class="tmi" data-tool="lightning"><span class="tmi-ic">🌩</span>Молниезащита площадки</div>
     <div class="tmi" data-tool="energy"><span class="tmi-ic">⚡</span>Электроэнергия и вода</div>
 
+    <div class="tmg">Пожарная безопасность</div>
+    <div class="tmi" data-tool="evac"><span class="tmi-ic">🚪</span>Эвакуационные пути и выходы</div>
+
     <div class="tmg">Теплотехника</div>
     <div class="tmi" data-tool="heat"><span class="tmi-ic">🌡</span>Теплотехнический расчёт</div>
 
@@ -2110,6 +2144,74 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </div>
 
   <div id="btOut"></div>
+</div>
+
+<!-- эвакуационные пути и выходы, СП 1.13130.2020 -->
+<div id="evpanel">
+  <div class="chead"><span>ЭВАКУАЦИЯ · СП 1.13130.2020</span><span id="evclose">✕</span></div>
+
+  <div class="evrow">
+    <label>Что за помещение</label>
+    <select id="evKind">
+      <option value="room">Обычное помещение / этаж</option>
+      <option value="tech">Техпомещение, кладовая до 20 м², санузел</option>
+      <option value="hall">Зал, трибуна</option>
+    </select>
+  </div>
+
+  <div class="evrow">
+    <label>Число эвакуирующихся</label>
+    <input id="evN" type="text" inputmode="numeric" value="50">
+    <span class="u">чел</span>
+  </div>
+
+  <div class="evrow">
+    <label>Ширина выхода по проекту</label>
+    <input id="evWout" type="text" inputmode="decimal" value="1,2">
+    <span class="u">м</span>
+  </div>
+
+  <div class="evrow">
+    <label>Длина коридора до лестницы</label>
+    <input id="evL" type="text" inputmode="decimal" value="30">
+    <span class="u">м</span>
+  </div>
+
+  <div class="evrow">
+    <label>Ширина коридора</label>
+    <input id="evWcor" type="text" inputmode="decimal" value="1,5">
+    <span class="u">м</span>
+  </div>
+
+  <div class="evrow">
+    <label>Тип лестницы</label>
+    <select id="evStair">
+      <option value="sect2">Секционная, 2 этажа</option>
+      <option value="sect3">Секционная, 3 этажа и более</option>
+      <option value="corr">Коридорная</option>
+      <option value="base">В подвал (заглублён более 0,5 м)</option>
+      <option value="none">Лестницы нет</option>
+    </select>
+  </div>
+
+  <div class="evrow">
+    <label>Ширина марша</label>
+    <input id="evWm" type="text" inputmode="decimal" value="1,2">
+    <span class="u">м</span>
+  </div>
+
+  <div class="evrow">
+    <label>Уклон марша, 1:</label>
+    <input id="evSlope" type="text" inputmode="decimal" value="1,75">
+    <span class="u">—</span>
+  </div>
+
+  <div class="go">
+    <button id="evGo">Проверить</button>
+    <button id="evClear">Очистить</button>
+  </div>
+
+  <div id="evOut"></div>
 </div>
 
 <!-- водонепроницаемость W -->
@@ -5517,7 +5619,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-03 16:45';
+const BOARD_VER='2026-12-03 17:35';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -20052,6 +20154,185 @@ if(el('ppClear')) el('ppClear').addEventListener('click',()=>{
 
 const pan=document.getElementById('impanel');
 if(!pan) return;
+/* ================= ЭВАКУАЦИОННЫЕ ПУТИ И ВЫХОДЫ =================
+   Норматив: СП 1.13130.2020 «Системы противопожарной защиты.
+   Эвакуационные пути и выходы», приказ МЧС от 12.03.2020 № 151,
+   действует с Изм. № 1, 2, 3 (проверено 03.12.2026).
+
+   В калькуляторе только те требования, которые в тексте нормативa
+   заданы однозначно. Что сюда НЕ вошло и почему — написано в отчёте
+   внизу панели, чтобы не выдавать пробел за норму.
+   ------------------------------------------------------------------ */
+(function(){
+'use strict';
+
+const pan=document.getElementById('evpanel');
+if(!pan) return;
+window.TOOLS=window.TOOLS||{};
+window.TOOLS.evac={panel:pan, name:'Эвакуационные пути и выходы'};
+
+const el=id=>document.getElementById(id);
+const num=v=>{
+  const x=parseFloat(String(v).replace(',','.').replace(/\s/g,''));
+  return isFinite(x)?x:0;
+};
+const fmt=(v,d)=>(d==null?String(v):v.toFixed(d)).replace('.',',');
+
+/* таблица 4 СП 1.13130.2020: минимальная ширина марша и максимальный уклон */
+const STAIR={
+  sect2:{w:1.05, slope:1.5,  n:'секционная, 2 этажа'},
+  sect3:{w:1.05, slope:1.75, n:'секционная, 3 этажа и более'},
+  corr: {w:1.20, slope:1.75, n:'коридорная'},
+  base: {w:0.90, slope:1.25, n:'в подвал, заглублённый более 0,5 м'}
+};
+
+let LAST=null;
+
+function calc(){
+  const kind=el('evKind').value;
+  const N=num(el('evN').value);
+  const Wout=num(el('evWout').value);
+  const L=num(el('evL').value);
+  const Wcor=num(el('evWcor').value);
+  const st=el('evStair').value;
+  const Wm=num(el('evWm').value);
+  const slope=num(el('evSlope').value);
+
+  const res=[];
+
+  /* --- 1. ширина эвакуационного выхода, п. 4.2.19 --- */
+  let needOut=0.8;
+  if(kind==='tech') needOut=0.6;
+  if(N>50) needOut=1.2;
+  res.push({
+    t:'Ширина эвакуационного выхода',
+    ref:'п. 4.2.19',
+    need:needOut, got:Wout,
+    note: kind==='tech'
+      ? 'для техпомещений, кладовых до 20 м², санузлов и помещений с одиночными рабочими местами допускается 0,6 м'
+      : (N>50
+          ? 'при числе эвакуирующихся более 50 человек — не менее 1,2 м'
+          : 'общее требование — не менее 0,8 м')
+  });
+
+  /* --- 2. ширина пути по коридору, п. 6.1.9 --- */
+  if(kind!=='tech'){
+    const needCor = L>40 ? 1.6 : 1.4;
+    res.push({
+      t:'Ширина коридора',
+      ref:'п. 6.1.9',
+      need:needCor, got:Wcor,
+      note: L>40
+        ? 'при длине коридора между лестницами более 40 м — не менее 1,6 м'
+        : 'при длине до 40 м — не менее 1,4 м'
+    });
+  }
+
+  /* --- 3. марш лестницы, таблица 4 --- */
+  const s=STAIR[st];
+  if(s){
+    res.push({
+      t:'Ширина лестничного марша',
+      ref:'табл. 4',
+      need:s.w, got:Wm,
+      note:'для лестницы: '+s.n
+    });
+    /* Уклон записан как 1:x. Чем больше x, тем положе марш, поэтому
+       норма даёт МИНИМАЛЬНЫЙ x: проверка обычная, got >= need. */
+    res.push({
+      t:'Уклон лестничного марша',
+      ref:'табл. 4',
+      need:s.slope, got:slope,
+      note:'допускаемый уклон не круче 1:'+fmt(s.slope,2)
+    });
+  }
+
+  /* --- 4. залы и трибуны, п. 7.5.3 --- */
+  if(kind==='hall'){
+    res.push({
+      t:'Ширина проходов и лестниц на трибунах',
+      ref:'п. 7.5.3',
+      need:1.2, got:Wcor,
+      note:'горизонтальные проходы, пандусы и лестницы на трибунах — не менее 1,2 м'
+    });
+  }
+
+  /* --- 5. массовое пребывание, п. 5.1.4 --- */
+  if(kind==='hall' && N>15){
+    res.push({
+      t:'Ширина выходов при массовом пребывании',
+      ref:'п. 5.1.4',
+      need:1.2, got:Wout,
+      note:'при числе эвакуирующихся более 15 человек — не менее 1,2 м'
+    });
+  }
+
+  LAST={kind,N,Wout,L,Wcor,st,Wm,slope,res};
+  render();
+}
+
+function render(){
+  const out=el('evOut');
+  if(!LAST){ out.innerHTML=''; return; }
+  let bad=0, ok=0;
+  let h='<div class="evH">Проверка</div>';
+  LAST.res.forEach(r=>{
+    const pass = r.got>=r.need-1e-9;
+    if(pass) ok++; else bad++;
+    const cls=pass?'ok':'bad';
+    const isSlope=r.t.indexOf('Уклон')===0;
+    const cmp=isSlope
+      ? 'уклон 1:'+fmt(r.got,2)+' при допускаемом не круче 1:'+fmt(r.need,2)
+      : 'по проекту '+fmt(r.got,2)+' м, требуется не менее '+fmt(r.need,2)+' м';
+    h+='<div class="'+cls+'"><b>'+(pass?'ГОДИТСЯ':'НЕ ГОДИТСЯ')+'</b> — '+r.t+
+       ' <span style="opacity:.75">('+r.ref+')</span><br>'+cmp+'. '+r.note+'.</div>';
+  });
+  h+='<div class="evH">Итог</div>';
+  h+='<div class="'+(bad?'bad':'ok')+'">Проверок: '+(ok+bad)+', пройдено '+ok+
+     ', не пройдено '+bad+'.</div>';
+
+  h+='<div class="evNote">'+
+     '<b>Чего здесь нет и почему.</b> Число эвакуационных выходов и предельные расстояния '+
+     'от дверей квартиры до выхода (табл. 3) калькулятор не проверяет: таблица в исходном '+
+     'PDF читается неоднозначно, а выдумывать значения нельзя. Эти пункты смотрите по '+
+     'действующей редакции СП 1.13130.2020 (с Изм. № 1, 2, 3).<br><br>'+
+     'Норматив проверен 03.12.2026. Расчёт не заменяет проверку проекта специалистом.'+
+     '</div>';
+  out.innerHTML=h;
+}
+
+function save(){
+  try{ localStorage.setItem('board.evac.v1', JSON.stringify({
+    kind:el('evKind').value, N:el('evN').value, Wout:el('evWout').value,
+    L:el('evL').value, Wcor:el('evWcor').value, st:el('evStair').value,
+    Wm:el('evWm').value, slope:el('evSlope').value
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('board.evac.v1')||'null');
+    if(!s) return;
+    el('evKind').value=s.kind||'room';
+    el('evN').value=s.N||'50';
+    el('evWout').value=s.Wout||'1,2';
+    el('evL').value=s.L||'30';
+    el('evWcor').value=s.Wcor||'1,5';
+    el('evStair').value=s.st||'sect3';
+    el('evWm').value=s.Wm||'1,2';
+    el('evSlope').value=s.slope||'1,75';
+  }catch(e){}
+}
+
+el('evGo').addEventListener('click',()=>{ calc(); save(); });
+el('evClear').addEventListener('click',()=>{
+  LAST=null; el('evOut').innerHTML='';
+  try{ localStorage.removeItem('board.evac.v1'); }catch(e){}
+});
+el('evclose').addEventListener('click',()=>pan.classList.remove('show'));
+load();
+calc();
+})();
+
 window.TOOLS=window.TOOLS||{};
 window.TOOLS.waterproof={panel:pan, name:'Водонепроницаемость W'};
 
