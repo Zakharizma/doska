@@ -6815,7 +6815,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-07 21:45';
+const BOARD_VER='2026-12-07 22:00';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -11301,7 +11301,14 @@ function askNotify(){}
    Удаления запоминаются отдельно (tombstones), иначе они бы «воскресали». */
 const SYNC_KEY='board.sync.v1';
 const SYNC_PATH='rem.json';
-let SYNC={tok:'',owner:'',repo:'',sha:null,off:false};
+/* Ветка для данных. Синхронизация пишет в отдельную ветку, а НЕ в main.
+   Причина: каждый коммит в main запускает сборку GitHub Pages, а у Pages
+   лимит — 10 сборок в час. Доска сохраняет напоминания на каждое действие,
+   лимит выбивался за несколько минут, и все сборки падали с
+   «Page build failed»: страница оставалась старой, хотя файл в репозитории
+   уже новый. В ветке data сборок нет вообще. */
+const SYNC_BRANCH='data';
+let SYNC={tok:'',owner:'',repo:'',sha:null,off:false,branch:SYNC_BRANCH};
 /* DEL объявлен выше, рядом с REM — здесь повторно не объявляем */
 let syncTimer=null, syncBusy=false, syncMsg='';
 
@@ -11334,6 +11341,7 @@ const SYNC_DEFAULT={
   SYNC.owner=SYNC_DEFAULT.owner;
   SYNC.repo=SYNC_DEFAULT.repo;
   SYNC.off=false;
+  SYNC.branch=SYNC_BRANCH;
 
   try{
     const d=localStorage.getItem('board.del.v1');
@@ -11424,13 +11432,40 @@ function mergeInto(target, incoming){
   return n;
 }
 
+/* ветку данных создаём при первом обращении: от вершины main.
+   Не получилось (нет прав) — тихо работаем в main, как раньше. */
+let syncBranchTried=false;
+async function syncEnsureBranch(){
+  if(syncBranchTried) return;
+  syncBranchTried=true;
+  if(!SYNC.branch||SYNC.branch==='main') return;
+  const r=await gh('GET','/repos/'+SYNC.owner+'/'+SYNC.repo+'/git/ref/heads/'+SYNC.branch);
+  if(r.status===200) return;
+  const m=await gh('GET','/repos/'+SYNC.owner+'/'+SYNC.repo+'/git/ref/heads/main');
+  if(m.status!==200){ SYNC.branch='main'; return; }
+  const c=await gh('POST','/repos/'+SYNC.owner+'/'+SYNC.repo+'/git/refs',
+                   {ref:'refs/heads/'+SYNC.branch, sha:m.json.object.sha});
+  if(c.status!==200&&c.status!==201) SYNC.branch='main';
+}
+
 async function syncPull(quiet){
   if(!syncOn()) return false;
   if(syncBusy) return false;
   syncBusy=true;
   try{
     if(!quiet) syncStatus('читаю…');
-    const res=await gh('GET','/repos/'+SYNC.owner+'/'+SYNC.repo+'/contents/'+SYNC_PATH);
+    await syncEnsureBranch();
+    const q=SYNC.branch?'?ref='+SYNC.branch:'';
+    let res=await gh('GET','/repos/'+SYNC.owner+'/'+SYNC.repo+'/contents/'+SYNC_PATH+q);
+    /* Первый запуск после перехода на ветку данных: файла там ещё нет,
+       но он лежит в main. Забираем его, чтобы не потерять напоминания.
+       Метку версии при этом сбрасываем — иначе запись в новую ветку
+       получит 409 «файл уже изменён». */
+    let migrated=false;
+    if(res.status===404 && SYNC.branch!=='main'){
+      const old=await gh('GET','/repos/'+SYNC.owner+'/'+SYNC.repo+'/contents/'+SYNC_PATH+'?ref=main');
+      if(old.status===200){ res=old; migrated=true; }
+    }
     if(res.status===404){
       SYNC.sha=null;
       if(!quiet) syncStatus('облако пустое');
@@ -11442,7 +11477,7 @@ async function syncPull(quiet){
       syncBusy=false;
       return false;
     }
-    SYNC.sha=res.json.sha;
+    SYNC.sha=migrated?null:res.json.sha;
     const doc=JSON.parse(b64dec(res.json.content||''));
     let changed=0;
     /* удаления из облака применяем, если они новее локальной правки */
@@ -11503,9 +11538,10 @@ async function syncPush(){
   syncBusy=true;
   try{
     syncStatus('сохраняю…');
+    await syncEnsureBranch();
     const doc={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, v:1, at:Date.now()};
     const body={message:'напоминания '+new Date().toISOString().slice(0,16),
-                content:b64enc(JSON.stringify(doc)), branch:'main'};
+                content:b64enc(JSON.stringify(doc)), branch:SYNC.branch||'main'};
     if(SYNC.sha) body.sha=SYNC.sha;
     let res=await gh('PUT','/repos/'+SYNC.owner+'/'+SYNC.repo+'/contents/'+SYNC_PATH,body);
     /* 409 — файл успели изменить с другого устройства: читаем и сливаем */
@@ -11515,7 +11551,7 @@ async function syncPush(){
       syncBusy=true;
       const doc2={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, v:1, at:Date.now()};
       const b2={message:'напоминания '+new Date().toISOString().slice(0,16),
-                content:b64enc(JSON.stringify(doc2)), branch:'main'};
+                content:b64enc(JSON.stringify(doc2)), branch:SYNC.branch||'main'};
       if(SYNC.sha) b2.sha=SYNC.sha;
       res=await gh('PUT','/repos/'+SYNC.owner+'/'+SYNC.repo+'/contents/'+SYNC_PATH,b2);
     }
