@@ -8045,9 +8045,9 @@ function buildTree(){
   };
   addZone([calIt], 'КАЛЕНДАРЬ', '#E8B675');
   addZone(dayZ&&dayZ.seg, 'ЗАДАЧИ · '+dayTitle(SELDAY), '#E8B675');
-  addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ · КОНСПЕКТ', '#6BA5F0');
-  addZone(mainZ&&mainZ.seg, 'life', '#7A8190');
-  addZone(goalsZ&&goalsZ.seg, 'ЦЕЛИ 2027', '#c9a24a');
+  addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ · КОНСПЕКТ', '#E8B675');
+  addZone(mainZ&&mainZ.seg, 'life', '#E8B675');
+  addZone(goalsZ&&goalsZ.seg, 'ЦЕЛИ 2027', '#E8B675');
 
   return {items:out,edges:outE,zones:zones};
 }
@@ -8397,11 +8397,14 @@ function roundRect(c,x,y,w,h,r){
 
 /* рамки зон считаем из фактических карточек — всегда, при любом
    состоянии доски (в т.ч. после загрузки из localStorage) */
+/* единый цвет рамок всех зон — как у календаря (#E8B675) */
+const ZONE_ACCENT='#E8B675';
 const ZONE_META={
-  main:  {title:'life', accent:'#7A8190'},
-  goals: {title:'ЦЕЛИ 2027',   accent:'#c9a24a'},
-  cal:   {title:'КАЛЕНДАРЬ',   accent:'#E8B675'},
-  day:   {title:'ЗАДАЧИ',      accent:'#E8B675'}
+  main:  {title:'life', accent:ZONE_ACCENT},
+  goals: {title:'ЦЕЛИ 2027',   accent:ZONE_ACCENT},
+  cal:   {title:'КАЛЕНДАРЬ',   accent:ZONE_ACCENT},
+  day:   {title:'ЗАДАЧИ',      accent:ZONE_ACCENT},
+  'ФАСАДЫ': {title:'ФАСАДЫ · КОНСПЕКТ', accent:ZONE_ACCENT}
 };
 function frameZones(){
   if(!items.length) return [];
@@ -8420,13 +8423,13 @@ function frameZones(){
     const maxX=Math.max.apply(null,seg.map(i=>i.x+i.w));
     const minY=Math.min.apply(null,seg.map(i=>i.y));
     const maxY=Math.max.apply(null,seg.map(i=>i.y+i.h));
-    const base=ZONE_META[z]||{title:z,accent:'#7A8190'};
+    const base=ZONE_META[z]||{title:z,accent:ZONE_ACCENT};
     /* у зоны задач заголовок — выбранная дата, он меняется каждый день */
     const meta=(z==='day')
       ? {title: ARCH_VIEW
             ? 'АРХИВ · '+dayTitle(SELDAY)
             : 'ЗАДАЧИ · '+dayTitle(SELDAY),
-         accent: ARCH_VIEW ? '#8a93a6' : '#E8B675'}
+         accent: ZONE_ACCENT}
       : (z==='cal')
         ? {title:'КАЛЕНДАРЬ', accent:'#E8B675'}
         : base;
