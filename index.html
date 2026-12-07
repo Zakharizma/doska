@@ -484,6 +484,16 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 /* ---------- переключатель темы фона ----------
    Стоит под индикатором версии в правом верхнем углу. */
 #thwrap{position:relative}
+/* кнопка «свернуть всё» — рядом с темой.
+   Сворачивает все карточки, запоминает это и перезагружает страницу:
+   так доска гарантированно пересобирается в свёрнутом виде. */
+#clbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
+  padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.03em;color:var(--tx2);cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);transition:.13s;user-select:none;
+  white-space:nowrap}
+#clbtn:hover{color:var(--tx);border-color:var(--acc)}
+#clbtn:active{transform:scale(.96)}
 #thbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx2);cursor:pointer;
@@ -4930,8 +4940,9 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   </details>
 </div>
 
-<!-- правый верхний угол: тема слева, версия справа -->
+<!-- правый верхний угол: свернуть всё, тема, версия -->
 <div id="topright">
+<div id="clbtn" title="Свернуть все карточки и обновить страницу">⊟ свернуть</div>
 <div id="thwrap">
   <div id="thbtn" title="Тема фона">🎨 тема</div>
   <div id="thmenu">
@@ -6710,6 +6721,21 @@ function colSetAll(openAll){
 }
 colLoad();
 
+/* Кнопка «свернуть всё» в правом верхнем углу.
+   Сворачивает все карточки, ЗАПОМИНАЕТ это (colSave пишет сразу,
+   синхронно) и перезагружает страницу — после перезагрузки доска
+   собирается уже свёрнутой, без раскрытых веток. */
+(function collapseAllInit(){
+  const b=document.getElementById('clbtn');
+  if(!b) return;
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    colSetAll(false);
+    /* перезагрузка после того, как запись в localStorage легла на диск */
+    setTimeout(()=>location.reload(),120);
+  });
+})();
+
 function pathOf(p,n){ return p? p+'/'+n : n; }
 
 /* ================= НАПОМИНАНИЯ: СОСТОЯНИЕ =================
@@ -6815,7 +6841,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-07 22:00';
+const BOARD_VER='2026-12-07 22:10';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
