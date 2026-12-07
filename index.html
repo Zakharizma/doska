@@ -6769,7 +6769,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-07 21:30';
+const BOARD_VER='2026-12-07 21:33';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8045,7 +8045,7 @@ function buildTree(){
   };
   addZone([calIt], 'КАЛЕНДАРЬ', '#E8B675');
   addZone(dayZ&&dayZ.seg, 'ЗАДАЧИ · '+dayTitle(SELDAY), '#E8B675');
-  addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ · КОНСПЕКТ', '#E8B675');
+  addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ', '#E8B675');
   addZone(mainZ&&mainZ.seg, 'life', '#E8B675');
   addZone(goalsZ&&goalsZ.seg, 'ЦЕЛИ 2027', '#E8B675');
 
@@ -8404,7 +8404,7 @@ const ZONE_META={
   goals: {title:'ЦЕЛИ 2027',   accent:ZONE_ACCENT},
   cal:   {title:'КАЛЕНДАРЬ',   accent:ZONE_ACCENT},
   day:   {title:'ЗАДАЧИ',      accent:ZONE_ACCENT},
-  'ФАСАДЫ': {title:'ФАСАДЫ · КОНСПЕКТ', accent:ZONE_ACCENT}
+  'ФАСАДЫ': {title:'ФАСАДЫ', accent:ZONE_ACCENT}
 };
 function frameZones(){
   if(!items.length) return [];
