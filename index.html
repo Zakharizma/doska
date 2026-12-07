@@ -6651,18 +6651,64 @@ function allPaths(){
   TREE.forEach(sp=>walk(sp,''));
   return s;
 }
-let COLLAPSED=allPaths();
-/* блок целей раскрыт по умолчанию — проценты видны сразу */
-COLLAPSED.delete('Цели 2027');
-/* конспект по фасадам раскрыт целиком: схема должна читаться сразу,
-   а не открываться вручную по ветке за раз */
-[...COLLAPSED].forEach(p=>{
-  /* раскрываем ТОЛЬКО корень: видны четыре ветки, классы — по клику.
+/* ── состояние раскрытия ──────────────────────────────────────────
+   Умолчание: свёрнуто всё, кроме блока целей и корня фасадов.
+   Раскрытость, которую накликал пользователь, ЗАПОМИНАЕТСЯ
+   (board.collapsed.v1) и переживает обновление страницы.
+   Храним только ОТЛИЧИЕ от умолчания: тогда ветка, добавленная
+   в TREE позже, приходит свёрнутой, а не «случайно раскрытой». */
+const COL_KEY='board.collapsed.v1';
+function defaultCollapsed(){
+  const s=allPaths();
+  /* блок целей раскрыт по умолчанию — проценты видны сразу */
+  s.delete('Цели 2027');
+  /* у фасадов раскрыт ТОЛЬКО корень: видны четыре ветки, классы — по клику.
      Если раскрыть всё, зона становится шире календаря в два раза
      и автоподгонка сжимает доску так, что текст не читается. */
-  const seg=p.split('/').length;
-  if(p.indexOf('ФАСАДЫ')===0 && seg<=1) COLLAPSED.delete(p);
-});
+  [...s].forEach(p=>{
+    if(p.indexOf('ФАСАДЫ')===0 && p.split('/').length<=1) s.delete(p);
+  });
+  return s;
+}
+const DEFAULT_COLLAPSED=defaultCollapsed();
+let COLLAPSED=new Set(DEFAULT_COLLAPSED);
+
+let COL_USER={};                    /* path -> true (свёрнуто) / false (раскрыто) */
+function colLoad(){
+  try{
+    const raw=localStorage.getItem(COL_KEY);
+    if(!raw) return;
+    const o=JSON.parse(raw);
+    if(!o||typeof o!=='object') return;
+    const exists=allPaths();
+    Object.keys(o).forEach(p=>{
+      if(!exists.has(p)) return;    /* ветку убрали из TREE — запись забываем */
+      COL_USER[p]=!!o[p];
+      if(o[p]) COLLAPSED.add(p); else COLLAPSED.delete(p);
+    });
+  }catch(e){}
+}
+function colSave(){
+  try{ localStorage.setItem(COL_KEY,JSON.stringify(COL_USER)); }catch(e){}
+}
+/* запомнить состояние одного узла (после клика по нему) */
+function colRemember(p){
+  const closed=COLLAPSED.has(p);
+  if(closed===DEFAULT_COLLAPSED.has(p)) delete COL_USER[p];
+  else COL_USER[p]=closed;
+  colSave();
+}
+/* «развернуть всё» / «свернуть всё» — переписывают память целиком */
+function colSetAll(openAll){
+  COLLAPSED=openAll?new Set():allPaths();
+  COL_USER={};
+  allPaths().forEach(p=>{
+    const c=COLLAPSED.has(p);
+    if(c!==DEFAULT_COLLAPSED.has(p)) COL_USER[p]=c;
+  });
+  colSave();
+}
+colLoad();
 
 function pathOf(p,n){ return p? p+'/'+n : n; }
 
@@ -6769,7 +6815,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-07 21:33';
+const BOARD_VER='2026-12-07 21:45';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8072,6 +8118,7 @@ function toggleNode(id){
   if(!it||!it.canToggle) return;
   const p=it.path;
   if(COLLAPSED.has(p)) COLLAPSED.delete(p); else COLLAPSED.add(p);
+  colRemember(p);
   relayout(null);
   /* вернуть фокус на тот же путь */
   const again=items.find(i=>i.path===p);
@@ -8095,10 +8142,9 @@ const STRUCT_SIG=sigOf(TREE);
 const SIG_KEY='board.sig';
 
 let DB=blank();
-/* Доска строится из TREE, а состояние раскрытия НЕ восстанавливаем:
-   при каждом обновлении страницы всё возвращается в исходный вид
-   (свёрнуто, кроме блока целей). Иначе телефон запоминал старую
-   раскрытость и «схемы не возвращались». */
+/* Доска строится из TREE. Раскладку в браузер не пишем, но
+   РАСКРЫТОСТЬ восстанавливаем: см. colLoad() выше — она уже
+   применилась к COLLAPSED до первой сборки. */
 try{
   localStorage.setItem(SIG_KEY,STRUCT_SIG);
   /* чистим старый снимок, чтобы он не тянул за собой прошлую раскладку */
@@ -10037,7 +10083,7 @@ on('bOpen','click',()=>document.getElementById('fileIn').click());
 
 on('bNew','click',()=>{
   if(!confirm('Заменить доску стартовой картой?\nТекущее содержимое будет потеряно.')) return;
-  COLLAPSED=allPaths();
+  COLLAPSED=new Set(DEFAULT_COLLAPSED); COL_USER={}; colSave();
   const s=starter();
   items=s.items; edges=s.edges;
   sel.clear(); pending=null;
@@ -10048,7 +10094,7 @@ on('bNew','click',()=>{
 
 /* развернуть все сферы */
 on('bOpenAll','click',()=>{
-  COLLAPSED=new Set();
+  colSetAll(true);
   relayout(null); fitAll();
 });
 
@@ -10062,7 +10108,7 @@ on('bBg','click',()=>{
 });
 
 on('bCloseAll','click',()=>{
-  COLLAPSED=allPaths();
+  colSetAll(false);
   relayout(null); fitAll();
 });
 
