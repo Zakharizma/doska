@@ -6417,7 +6417,7 @@ const TREE=[
      откуда взят вид или класс. Размеры заданы в узле: трёхстрочный
      текст в стандартную карточку не влезает. */
   {t:'ФАСАДЫ\nконспект по конструкциям',
-   c:'gray', zone:'fas', w:300, h:96, fs:17, kids:[
+   c:'gray', zone:'ФАСАДЫ', w:300, h:96, fs:17, kids:[
 
     /* ── 1. НВФ ───────────────────────────────────────────────── */
     {t:'НВФ — навесной\nвентилируемый фасад\nСП 522.1325800.2023',
@@ -6643,7 +6643,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-07 17:51';
+const BOARD_VER='2026-12-07 18:19';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -7854,7 +7854,7 @@ function buildTree(){
      Так обе рамки встают друг под другом с одинаковыми краями. */
   /* Фасады считаем ПЕРВЫМИ: их ширина задаёт, насколько отодвинуть
      календарь вправо. Так зона встаёт слева от календаря. */
-  const fasZ   = placeZoneH('fas');
+  const фасадZ   = placeZoneH('ФАСАДЫ');
 
   const mainZ  = placeZoneH('main');
   const calIt  = buildCalItem(mainZ ? mainZ.box.w : 0);
@@ -7896,10 +7896,10 @@ function buildTree(){
 
   /* Фасады встают слева от календаря: сначала отодвигаем всё
      остальное вправо на ширину зоны, потом ставим её саму на нули. */
-  if(fasZ){
-    const shift = fasZ.box.w + ZONEGAP;
-    out.forEach(i=>{ if(fasZ.seg.indexOf(i)<0) i.x += shift; });
-    fasZ.seg.forEach(i=>{ i.x -= fasZ.box.minX; i.y -= fasZ.box.minY; });
+  if(фасадZ){
+    const shift = фасадZ.box.w + ZONEGAP;
+    out.forEach(i=>{ if(фасадZ.seg.indexOf(i)<0) i.x += shift; });
+    фасадZ.seg.forEach(i=>{ i.x -= фасадZ.box.minX; i.y -= фасадZ.box.minY; });
   }
 
   /* всё содержимое центрируем по X, верх подтягиваем к нулю */
@@ -7919,7 +7919,7 @@ function buildTree(){
   };
   addZone([calIt], 'КАЛЕНДАРЬ', '#E8B675');
   addZone(dayZ&&dayZ.seg, 'ЗАДАЧИ · '+dayTitle(SELDAY), '#E8B675');
-  addZone(fasZ&&fasZ.seg, 'ФАСАДЫ · КОНСПЕКТ', '#6BA5F0');
+  addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ · КОНСПЕКТ', '#6BA5F0');
   addZone(mainZ&&mainZ.seg, 'life', '#7A8190');
   addZone(goalsZ&&goalsZ.seg, 'ЦЕЛИ 2027', '#c9a24a');
 
