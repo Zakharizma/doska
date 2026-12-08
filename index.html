@@ -6932,7 +6932,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-08 12:42';
+const BOARD_VER='2026-12-08 13:05';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8184,22 +8184,30 @@ function buildTree(){
     });
   }
 
-  /* Фасады встают слева от календаря: сначала отодвигаем всё
-     остальное вправо на ширину зоны, потом ставим её саму на нули. */
-  if(фасадZ){
-    const shift = фасадZ.box.w + ZONEGAP;
-    out.forEach(i=>{ if(фасадZ.seg.indexOf(i)<0) i.x += shift; });
-    фасадZ.seg.forEach(i=>{ i.x -= фасадZ.box.minX; i.y -= фасадZ.box.minY; });
-  }
+  /* ── левая полоса: ICE Tower, правее неё ФАСАДЫ ──────────────
+     Обе зоны ставим АБСОЛЮТНО, а не «сдвигом остальных»: сдвиг
+     сдвигает и уже поставленную зону, из-за этого рамки наезжали.
+     Ширину берём СВЕЖИМ boxOf — поле box у зоны посчитано до
+     сдвигов и к этому моменту устарело. */
+  const placeZoneLeft=(z,left)=>{
+    if(!z||!z.seg.length) return;
+    const b=boxOf(z.seg);
+    z.seg.forEach(i=>{ i.x += left - b.minX; i.y -= b.minY; });
+  };
+  const iceW = (iceZ&&iceZ.seg.length) ? boxOf(iceZ.seg).w : 0;
+  const фасадW = (фасадZ&&фасадZ.seg.length) ? boxOf(фасадZ.seg).w : 0;
+  const iceLeft = 0;
+  const фасадLeft = iceW ? iceW + ZONEGAP : 0;
 
-  /* ICE Tower — самая левая зона: рабочий блок по объекту открывается
-     первым. Сдвигаем ВСЁ остальное вправо на её ширину, потом ставим
-     её саму на нули. Фасады при этом оказываются правее ICE. */
-  if(iceZ){
-    const shift = iceZ.box.w + ZONEGAP;
-    out.forEach(i=>{ if(iceZ.seg.indexOf(i)<0) i.x += shift; });
-    iceZ.seg.forEach(i=>{ i.x -= iceZ.box.minX; i.y -= iceZ.box.minY; });
-  }
+  /* всё, что не в этих двух зонах, отодвигаем вправо на их общую ширину */
+  const leftTotal = (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
+  out.forEach(i=>{
+    if(iceZ && iceZ.seg.indexOf(i)>=0) return;
+    if(фасадZ && фасадZ.seg.indexOf(i)>=0) return;
+    i.x += leftTotal;
+  });
+  placeZoneLeft(iceZ, iceLeft);
+  placeZoneLeft(фасадZ, фасадLeft);
 
   /* всё содержимое центрируем по X, верх подтягиваем к нулю */
   const allX=out.map(i=>i.x), allX2=out.map(i=>i.x+i.w), allY=out.map(i=>i.y);
