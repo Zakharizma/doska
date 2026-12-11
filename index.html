@@ -7184,7 +7184,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:34';
+const BOARD_VER='2026-12-11 16:37';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8765,15 +8765,19 @@ function buildTree(){
   const iceH = (iceZ&&iceZ.seg.length) ? boxOf(iceZ.seg).h : 0;
   const фасадH = (фасадZ&&фасадZ.seg.length) ? boxOf(фасадZ.seg).h : 0;
 
-  /* верхний ряд: ICE Tower слева, ФАСАДЫ правее него */
+  /* верхний ряд: ICE Tower слева, ФАСАДЫ правее него.
+     Оба стоят НАД шахматками, а шахматки — вровень с календарём.
+     Поэтому верхний ряд уходит вверх (отрицательный y), а линия
+     y=0 — это верхний край календаря и шахматок одновременно. */
   const iceLeft = 0;
   const фасадLeft = iceW ? iceW + ZONEGAP : 0;
   const topW = (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
-  const topH = Math.max(iceH, фасадH);
+  const iceTop = -(iceH + ZONEGAP);
+  const фасадTop = -(фасадH + ZONEGAP);
 
-  /* шахматки — во всю ширину под верхним рядом */
+  /* шахматки — на линии календаря, во всю ширину полосы */
   const shatLeft = 0;
-  const shatTop = topH ? topH + ZONEGAP : 0;
+  const shatTop = 0;
 
   /* всё, что не в этих трёх зонах, отодвигаем вправо на ширину полосы */
   const leftTotal = Math.max(topW, shatW ? shatW+ZONEGAP : 0);
@@ -8783,8 +8787,8 @@ function buildTree(){
     if(фасадZ && фасадZ.seg.indexOf(i)>=0) return;
     i.x += leftTotal;
   });
-  placeZoneLeft(iceZ, iceLeft, 0);
-  placeZoneLeft(фасадZ, фасадLeft, 0);
+  placeZoneLeft(iceZ, iceLeft, iceTop);
+  placeZoneLeft(фасадZ, фасадLeft, фасадTop);
   placeZoneLeft(shatZ, shatLeft, shatTop);
 
   /* всё содержимое центрируем по X, верх подтягиваем к нулю */
