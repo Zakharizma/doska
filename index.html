@@ -7175,7 +7175,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 15:56';
+const BOARD_VER='2026-12-11 16:04';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8088,6 +8088,13 @@ let SHATV={}, SHAT_READY=false;
 function shatLoad(){
   try{ SHATV=JSON.parse(localStorage.getItem(SHAT_KEY)||'{}')||{}; }
   catch(e){ SHATV={}; }
+  /* старый формат: голое число вместо {v,u}. Метку ставим 0,
+     чтобы любая правка из облака оказалась новее. */
+  Object.keys(SHATV).forEach(k=>{
+    const e=SHATV[k];
+    if(typeof e==='number') SHATV[k]={v:e,u:0};
+    else if(!e||typeof e!=='object') delete SHATV[k];
+  });
   SHAT_READY=true;
 }
 function shatSave(){
@@ -8096,16 +8103,36 @@ function shatSave(){
 /* значение клетки: k — 'p' план или 'f' факт.
    Ключ старого формата (без вида) читаем как факт — данные не теряются. */
 const shatCell=(id,r,c,k)=>{
-  const v=SHATV[id+'|'+r+'|'+c+'|'+k];
-  if(v!=null) return v;
-  if(k==='f'){ const old=SHATV[id+'|'+r+'|'+c]; return old!=null?old:null; }
-  return null;
+  let e=SHATV[id+'|'+r+'|'+c+'|'+k];
+  if(!e && k==='f') e=SHATV[id+'|'+r+'|'+c];
+  if(!e) return null;
+  if(typeof e==='number') return e;
+  return (e.v==null)?null:e.v;
 };
+/* пустое значение не удаляем, а пишем как null с меткой времени:
+   иначе очистка клетки не доедет до другого устройства */
 function shatSet(id,r,c,k,v){
   const key=id+'|'+r+'|'+c+'|'+k;
-  if(v==null || v==='') delete SHATV[key]; else SHATV[key]=v;
+  SHATV[key]={v:(v==null||v==='')?null:v, u:Date.now()};
   if(k==='f') delete SHATV[id+'|'+r+'|'+c];
   shatSave();
+  try{ if(typeof syncTouch==='function') syncTouch(); }catch(e){}
+}
+/* слияние шахматок из облака: побеждает более поздняя правка */
+function shatMerge(incoming){
+  if(!incoming||typeof incoming!=='object') return 0;
+  if(!SHAT_READY) shatLoad();       /* иначе затрём местные правки пустотой */
+  let n=0;
+  Object.keys(incoming).forEach(k=>{
+    const b=incoming[k];
+    if(!b) return;
+    const bu=(typeof b==='number')?0:(b.u||0);
+    const a=SHATV[k];
+    const au=!a?0:(typeof a==='number'?0:(a.u||0));
+    if(!a || bu>au){ SHATV[k]=b; n++; }
+  });
+  if(n) shatSave();
+  return n;
 }
 
 const SHAT_MONTHS=['М1','М2','М3','М4','М5','М6','М7','М8','М9','М10','М11','М12'];
@@ -9095,14 +9122,14 @@ function drawShat(it,lw){
   ctx.textBaseline='middle'; ctx.textAlign='left';
   ctx.font='700 16px '+ff; ctx.fillStyle='#f2e6d8';
   ctx.fillText(def.title, X+it.pad, Y+26);
-  ctx.font='600 11px '+ff; ctx.fillStyle='rgba(232,182,117,.70)';
+  ctx.font='600 11.5px '+ff; ctx.fillStyle='rgba(232,182,117,.70)';
   ctx.textAlign='right';
   ctx.fillText(def.sub, X+it.w-it.pad, Y+26);
   ctx.textAlign='left';
 
   /* шапка: месяцы, затем план / факт / отклонение */
   const hy=Y+it.titleH;
-  ctx.font='700 10.5px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
+  ctx.font='700 12px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
   ctx.fillText(def.head, X+it.pad, hy+it.headH/2);
   ctx.textAlign='center';
   for(let c=0;c<it.ncols;c++){
@@ -9140,7 +9167,7 @@ function drawShat(it,lw){
     }
     ctx.fillStyle='#dfe7f0';
     ctx.fillText(nm, X+it.pad+4, ry+it.cellH/2);
-    ctx.font='600 9.5px '+ff; ctx.fillStyle='rgba(160,166,176,.80)';
+    ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(160,166,176,.80)';
     ctx.textAlign='right';
     ctx.fillText(rw[1], X+it.pad+it.nameW-10, ry+it.cellH/2);
     ctx.textAlign='left';
@@ -9166,13 +9193,13 @@ function drawShat(it,lw){
       ctx.textAlign='center';
       const cxm=cx+it.cellW/2;
       if(p!=null){
-        ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
+        ctx.font='600 11.5px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
         ctx.fillText(fmt(p), cxm, ry+it.cellH/4+0.5);
         rowP+=p; hasP=true; cP[c]+=p;
       }
       if(f!=null){
         const ok=(p==null)||(f>=p-1e-9);
-        ctx.font='700 10.5px '+ff;
+        ctx.font='700 12px '+ff;
         ctx.fillStyle=ok?'#8fe0a8':'#f09088';
         ctx.fillText(fmt(f), cxm, ry+it.cellH*3/4+0.5);
         rowF+=f; hasF=true; cF[c]+=f;
@@ -9187,7 +9214,7 @@ function drawShat(it,lw){
     if(hasF) tF+=rowF;
 
     ctx.textAlign='center';
-    ctx.font='600 11px '+ff;
+    ctx.font='600 11.5px '+ff;
     ctx.fillStyle=hasP?'rgba(150,190,240,.95)':'rgba(160,166,176,.40)';
     ctx.fillText(hasP?fmt(rowP):'—', X+it.planX0+it.planW/2, ry+it.cellH/2+0.5);
     ctx.fillStyle=hasF?'#f0c79a':'rgba(160,166,176,.40)';
@@ -9195,14 +9222,14 @@ function drawShat(it,lw){
 
     if(hasP&&hasF){
       const good=dev>=-1e-9;
-      ctx.font='700 11px '+ff;
+      ctx.font='700 12px '+ff;
       ctx.fillStyle=good?'#8fe0a8':'#f09088';
       ctx.fillText(sgn(dev), X+it.devX0+it.devW/2, ry+it.cellH/2-7);
-      ctx.font='600 9.5px '+ff;
+      ctx.font='600 10.5px '+ff;
       ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
       ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW/2, ry+it.cellH/2+8);
     }else if(hasP||hasF){
-      ctx.font='700 11px '+ff; ctx.fillStyle='rgba(160,166,176,.45)';
+      ctx.font='700 12px '+ff; ctx.fillStyle='rgba(160,166,176,.45)';
       ctx.fillText('—', X+it.devX0+it.devW/2, ry+it.cellH/2+0.5);
     }
     ctx.textAlign='left';
@@ -9213,34 +9240,34 @@ function drawShat(it,lw){
     const ry=Y+it.rowY0+it.nrows*it.cellH;
     roundRect(ctx,X+it.pad,ry,it.w-it.pad*2,it.cellH,6);
     ctx.fillStyle='rgba(232,182,117,.10)'; ctx.fill();
-    ctx.font='700 11px '+ff; ctx.fillStyle='rgba(232,182,117,.95)';
+    ctx.font='700 12px '+ff; ctx.fillStyle='rgba(232,182,117,.95)';
     ctx.fillText(def.footLabel||'Итого', X+it.pad+4, ry+it.cellH/2);
 
     ctx.textAlign='center';
     for(let c=0;c<it.ncols;c++){
       const cxm=X+it.cellX0+c*it.cellW+it.cellW/2;
       if(cP[c]){
-        ctx.font='600 10px '+ff; ctx.fillStyle='rgba(150,190,240,.90)';
+        ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(150,190,240,.90)';
         ctx.fillText(fmt(cP[c]), cxm, ry+it.cellH/4+0.5);
       }
       if(cF[c]){
         const ok=cP[c]? cF[c]>=cP[c]-1e-9 : true;
-        ctx.font='700 10px '+ff;
+        ctx.font='700 10.5px '+ff;
         ctx.fillStyle=ok?'#8fe0a8':'#f09088';
         ctx.fillText(fmt(cF[c]), cxm, ry+it.cellH*3/4+0.5);
       }
     }
     const dev=tF-tP, dpct=tP>0?dev/tP*100:null;
-    ctx.font='600 11px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
+    ctx.font='600 11.5px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
     ctx.fillText(tP?fmt(tP):'—', X+it.planX0+it.planW/2, ry+it.cellH/2+0.5);
     ctx.fillStyle='#f0c79a';
     ctx.fillText(tF?fmt(tF):'—', X+it.factX0+it.factW/2, ry+it.cellH/2+0.5);
     if(tP&&tF){
       const good=dev>=-1e-9;
-      ctx.font='700 11px '+ff;
+      ctx.font='700 12px '+ff;
       ctx.fillStyle=good?'#8fe0a8':'#f09088';
       ctx.fillText(sgn(dev), X+it.devX0+it.devW/2, ry+it.cellH/2-7);
-      ctx.font='600 9.5px '+ff;
+      ctx.font='600 10.5px '+ff;
       ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
       ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW/2, ry+it.cellH/2+8);
     }
@@ -9248,7 +9275,7 @@ function drawShat(it,lw){
   }
 
   /* подсказка */
-  ctx.font='600 10px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
+  ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
   ctx.fillText('клик по верхней половине клетки — план, по нижней — факт; пустое поле стирает',
                X+it.pad, Y+it.h-11);
 
@@ -12254,6 +12281,10 @@ async function syncPull(quiet){
       }
     });
     if(tch){ rtxSaveLocal(); changed+=tch; }
+    /* шахматки: план и факт по клеткам, слияние по метке времени */
+    const rsh=doc.shat||{};
+    const sch=shatMerge(rsh);
+    if(sch) changed+=sch;
     if(changed){
       remLevels(); remSave();
       try{ relayout(null); }catch(e){}
@@ -12276,7 +12307,7 @@ async function syncPush(){
   try{
     syncStatus('сохраняю…');
     await syncEnsureBranch();
-    const doc={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, v:1, at:Date.now()};
+    const doc={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, v:1, at:Date.now()};
     const body={message:'напоминания '+new Date().toISOString().slice(0,16),
                 content:b64enc(JSON.stringify(doc)), branch:SYNC.branch||'main'};
     if(SYNC.sha) body.sha=SYNC.sha;
@@ -12286,7 +12317,7 @@ async function syncPush(){
       syncBusy=false;
       await syncPull(true);
       syncBusy=true;
-      const doc2={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, v:1, at:Date.now()};
+      const doc2={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, v:1, at:Date.now()};
       const b2={message:'напоминания '+new Date().toISOString().slice(0,16),
                 content:b64enc(JSON.stringify(doc2)), branch:SYNC.branch||'main'};
       if(SYNC.sha) b2.sha=SYNC.sha;
@@ -12619,7 +12650,10 @@ try{
   if(syncOn()){
     const boot=()=>{
       syncPull(true).then(ch=>{
-        if(!ch) syncPush();
+        /* Отдаём своё ВСЕГДА, а не только когда из облака ничего не пришло:
+           иначе правки шахматок, сделанные без сети, так и остались бы
+           на одном устройстве. Отправляется уже слитое состояние. */
+        syncPush();
         /* недогруженные вложения досылаем сами при каждом запуске */
         if(syncOn() && Object.keys(LATT).length) uploadPending();
       });
