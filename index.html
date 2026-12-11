@@ -7175,7 +7175,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:04';
+const BOARD_VER='2026-12-11 16:13';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8110,11 +8110,17 @@ const shatCell=(id,r,c,k)=>{
   return (e.v==null)?null:e.v;
 };
 /* пустое значение не удаляем, а пишем как null с меткой времени:
-   иначе очистка клетки не доедет до другого устройства */
+   иначе очистка клетки не доедет до другого устройства.
+   Факт дополнительно кладём в старый ключ без вида — тогда страница,
+   открытая до обновления, тоже покажет число, а не пустую клетку. */
 function shatSet(id,r,c,k,v){
   const key=id+'|'+r+'|'+c+'|'+k;
-  SHATV[key]={v:(v==null||v==='')?null:v, u:Date.now()};
-  if(k==='f') delete SHATV[id+'|'+r+'|'+c];
+  const empty=(v==null||v==='');
+  SHATV[key]={v:empty?null:v, u:Date.now()};
+  if(k==='f'){
+    if(empty) delete SHATV[id+'|'+r+'|'+c];
+    else SHATV[id+'|'+r+'|'+c]=v;
+  }
   shatSave();
   try{ if(typeof syncTouch==='function') syncTouch(); }catch(e){}
 }
