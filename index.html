@@ -7175,7 +7175,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 15:45';
+const BOARD_VER='2026-12-11 15:56';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -9162,17 +9162,19 @@ function drawShat(it,lw){
       ctx.moveTo(cx+5, ry+it.cellH/2); ctx.lineTo(cx+it.cellW-5, ry+it.cellH/2);
       ctx.stroke();
 
-      ctx.textAlign='right';
+      /* цифры по центру клетки: и план, и факт */
+      ctx.textAlign='center';
+      const cxm=cx+it.cellW/2;
       if(p!=null){
         ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
-        ctx.fillText(fmt(p), cx+it.cellW-5, ry+it.cellH/4+0.5);
+        ctx.fillText(fmt(p), cxm, ry+it.cellH/4+0.5);
         rowP+=p; hasP=true; cP[c]+=p;
       }
       if(f!=null){
         const ok=(p==null)||(f>=p-1e-9);
         ctx.font='700 10.5px '+ff;
         ctx.fillStyle=ok?'#8fe0a8':'#f09088';
-        ctx.fillText(fmt(f), cx+it.cellW-5, ry+it.cellH*3/4+0.5);
+        ctx.fillText(fmt(f), cxm, ry+it.cellH*3/4+0.5);
         rowF+=f; hasF=true; cF[c]+=f;
       }
       ctx.textAlign='left';
@@ -9184,24 +9186,24 @@ function drawShat(it,lw){
     if(hasP) tP+=rowP;
     if(hasF) tF+=rowF;
 
-    ctx.textAlign='right';
+    ctx.textAlign='center';
     ctx.font='600 11px '+ff;
     ctx.fillStyle=hasP?'rgba(150,190,240,.95)':'rgba(160,166,176,.40)';
-    ctx.fillText(hasP?fmt(rowP):'—', X+it.planX0+it.planW-8, ry+it.cellH/2+0.5);
+    ctx.fillText(hasP?fmt(rowP):'—', X+it.planX0+it.planW/2, ry+it.cellH/2+0.5);
     ctx.fillStyle=hasF?'#f0c79a':'rgba(160,166,176,.40)';
-    ctx.fillText(hasF?fmt(rowF):'—', X+it.factX0+it.factW-8, ry+it.cellH/2+0.5);
+    ctx.fillText(hasF?fmt(rowF):'—', X+it.factX0+it.factW/2, ry+it.cellH/2+0.5);
 
     if(hasP&&hasF){
       const good=dev>=-1e-9;
       ctx.font='700 11px '+ff;
       ctx.fillStyle=good?'#8fe0a8':'#f09088';
-      ctx.fillText(sgn(dev), X+it.devX0+it.devW-8, ry+it.cellH/2-7);
+      ctx.fillText(sgn(dev), X+it.devX0+it.devW/2, ry+it.cellH/2-7);
       ctx.font='600 9.5px '+ff;
       ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
-      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW-8, ry+it.cellH/2+8);
+      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW/2, ry+it.cellH/2+8);
     }else if(hasP||hasF){
       ctx.font='700 11px '+ff; ctx.fillStyle='rgba(160,166,176,.45)';
-      ctx.fillText('—', X+it.devX0+it.devW-8, ry+it.cellH/2+0.5);
+      ctx.fillText('—', X+it.devX0+it.devW/2, ry+it.cellH/2+0.5);
     }
     ctx.textAlign='left';
   });
@@ -9214,33 +9216,33 @@ function drawShat(it,lw){
     ctx.font='700 11px '+ff; ctx.fillStyle='rgba(232,182,117,.95)';
     ctx.fillText(def.footLabel||'Итого', X+it.pad+4, ry+it.cellH/2);
 
-    ctx.textAlign='right';
+    ctx.textAlign='center';
     for(let c=0;c<it.ncols;c++){
-      const cx=X+it.cellX0+c*it.cellW;
+      const cxm=X+it.cellX0+c*it.cellW+it.cellW/2;
       if(cP[c]){
         ctx.font='600 10px '+ff; ctx.fillStyle='rgba(150,190,240,.90)';
-        ctx.fillText(fmt(cP[c]), cx+it.cellW-5, ry+it.cellH/4+0.5);
+        ctx.fillText(fmt(cP[c]), cxm, ry+it.cellH/4+0.5);
       }
       if(cF[c]){
         const ok=cP[c]? cF[c]>=cP[c]-1e-9 : true;
         ctx.font='700 10px '+ff;
         ctx.fillStyle=ok?'#8fe0a8':'#f09088';
-        ctx.fillText(fmt(cF[c]), cx+it.cellW-5, ry+it.cellH*3/4+0.5);
+        ctx.fillText(fmt(cF[c]), cxm, ry+it.cellH*3/4+0.5);
       }
     }
     const dev=tF-tP, dpct=tP>0?dev/tP*100:null;
     ctx.font='600 11px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
-    ctx.fillText(tP?fmt(tP):'—', X+it.planX0+it.planW-8, ry+it.cellH/2+0.5);
+    ctx.fillText(tP?fmt(tP):'—', X+it.planX0+it.planW/2, ry+it.cellH/2+0.5);
     ctx.fillStyle='#f0c79a';
-    ctx.fillText(tF?fmt(tF):'—', X+it.factX0+it.factW-8, ry+it.cellH/2+0.5);
+    ctx.fillText(tF?fmt(tF):'—', X+it.factX0+it.factW/2, ry+it.cellH/2+0.5);
     if(tP&&tF){
       const good=dev>=-1e-9;
       ctx.font='700 11px '+ff;
       ctx.fillStyle=good?'#8fe0a8':'#f09088';
-      ctx.fillText(sgn(dev), X+it.devX0+it.devW-8, ry+it.cellH/2-7);
+      ctx.fillText(sgn(dev), X+it.devX0+it.devW/2, ry+it.cellH/2-7);
       ctx.font='600 9.5px '+ff;
       ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
-      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW-8, ry+it.cellH/2+8);
+      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW/2, ry+it.cellH/2+8);
     }
     ctx.textAlign='left';
   }
