@@ -1402,6 +1402,15 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 #ask .mic:hover{border-color:var(--acc);color:var(--tx)}
 #ask .mic.rec{background:#c0392b;border-color:#c0392b;color:#fff}
 
+/* На телефоне поле ввода мельче 16 px заставляет Safari/Chrome зумить
+   страницу при фокусе — окно уезжает, кнопки «Записать» не видно.
+   16 px убирает этот зум; кнопки делаем крупнее под палец. */
+@media (pointer:coarse){
+  #ask textarea,#ask input{font-size:16px}
+  #ask button{padding:11px 18px;font-size:15px}
+  #ask .mic{padding:11px 14px;font-size:15px}
+}
+
 /* ---------- поиск по доске ----------
    Ctrl+K: одно поле и список совпадений. Прыжок к карточке по клику. */
 #srch{position:fixed;inset:0;z-index:220;display:none;
@@ -7175,7 +7184,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:13';
+const BOARD_VER='2026-12-11 16:16';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -9282,7 +9291,7 @@ function drawShat(it,lw){
 
   /* подсказка */
   ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
-  ctx.fillText('клик по верхней половине клетки — план, по нижней — факт; пустое поле стирает',
+  ctx.fillText('клик: верх клетки — план, низ — факт · на телефоне тап по клетке',
                X+it.pad, Y+it.h-11);
 
   ctx.restore();
@@ -9302,6 +9311,47 @@ function shatHit(w){
     return {it:it, r:r, c:c, kind:kind};
   }
   return null;
+}
+
+/* попадание пальцем: на телефоне клетка бывает 10 px, поэтому считаем
+   в экранных пикселях и целимся в БЛИЖАЙШУЮ клетку, а не строго внутрь.
+   Если клетка на экране мельче пальца, kind не угадываем — спросим. */
+function shatHitTouch(cx,cy){
+  const z=view.z;
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(it.type!=='shat') continue;
+    const sx0=(it.x-view.x)*z+W/2, sy0=(it.y-view.y)*z+H/2;
+    if(cx<sx0-10||cx>sx0+it.w*z+10||cy<sy0-10||cy>sy0+it.h*z+10) continue;
+    const gx=sx0+it.cellX0*z, gy=sy0+it.rowY0*z;
+    const cw=it.cellW*z, ch=it.cellH*z;
+    const c=Math.round((cx-(gx+cw/2))/cw);
+    const r=Math.round((cy-(gy+ch/2))/ch);
+    if(c<0||c>=it.ncols||r<0||r>=it.nrows) return null;
+    const dy=cy-(gy+r*ch);
+    return {it:it, r:r, c:c, kind:(dy<ch/2)?'p':'f', small:(ch<32)};
+  }
+  return null;
+}
+
+/* палец не различает половины мелкой клетки — спрашиваем, что вводить */
+function shatAskKind(hit,cx,cy){
+  if(!ctxEl) return;
+  const rw=hit.it.def.rows[hit.r];
+  ctxEl.innerHTML='';
+  const head=document.createElement('div');
+  head.className='ctxHead';
+  head.textContent=rw[0]+' · '+SHAT_MONTHS[hit.c];
+  ctxEl.appendChild(head);
+  ctxEl.appendChild(mkRow('<span class="ic">◆</span>План','',()=>{
+    ctxClose(); shatEdit({it:hit.it,r:hit.r,c:hit.c,kind:'p'});
+  }));
+  ctxEl.appendChild(mkRow('<span class="ic">●</span>Факт','',()=>{
+    ctxClose(); shatEdit({it:hit.it,r:hit.r,c:hit.c,kind:'f'});
+  }));
+  ctxEl.classList.add('show');
+  ctxAnchor={x:cx, y:cy};
+  ctxFit(true);
 }
 
 /* ввод значения в клетку */
@@ -10478,6 +10528,13 @@ cv.addEventListener('touchend',ev=>{
     /* календарь */
     const cr=calHit(w);
     if(cr && cr.kind!=='none'){ calAction(cr); T.mode=null; return; }
+    /* шахматка: палец грубее мыши, считаем по экрану */
+    const sh=shatHitTouch(T.x0,T.y0);
+    if(sh){
+      T.mode=null;
+      if(sh.small) shatAskKind(sh,T.x0,T.y0); else shatEdit(sh);
+      return;
+    }
     /* галочка чек-листа */
     const ck=chkAt(w);
     if(ck){
