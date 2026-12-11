@@ -494,14 +494,6 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   white-space:nowrap}
 #clbtn:hover{color:var(--tx);border-color:var(--acc)}
 #clbtn:active{transform:scale(.96)}
-#xlbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
-  padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.03em;color:var(--tx2);cursor:pointer;
-  box-shadow:0 8px 24px rgba(0,0,0,.5);transition:.13s;user-select:none;
-  white-space:nowrap}
-#xlbtn:hover{color:#16181C;background:var(--acc);border-color:var(--acc)}
-#xlbtn:active{transform:scale(.96)}
-@media (pointer:coarse){ #xlbtn,#clbtn{padding:10px 12px} }
 #thbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx2);cursor:pointer;
@@ -4959,7 +4951,6 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 
 <!-- правый верхний угол: свернуть всё, тема, версия -->
 <div id="topright">
-<div id="xlbtn" title="Выгрузить шахматки и ведомость в Excel">⤓ Excel</div>
 <div id="clbtn" title="Свернуть все карточки и обновить страницу">⊟ свернуть</div>
 <div id="thwrap">
   <div id="thbtn" title="Тема фона">🎨 тема</div>
@@ -7093,48 +7084,6 @@ function pathOf(p,n){ return p? p+'/'+n : n; }
 /* кнопка выгрузки в Excel — рядом со «свернуть».
    Обычный клик: пишем в запомненную папку «Выгрузки доски».
    Shift+клик или долгое нажатие (телефон): выбрать другую папку. */
-(function xlInit(){
-  const b=document.getElementById('xlbtn');
-  if(!b) return;
-
-  const go=pickNew=>{
-    b.classList.add('busy');
-    Promise.resolve(shatExportXlsx(pickNew)).finally(()=>b.classList.remove('busy'));
-  };
-
-  b.addEventListener('click',e=>{
-    e.stopPropagation();
-    go(e.shiftKey||e.altKey);
-  });
-
-  /* долгое нажатие — только на сенсорном экране */
-  let hold=null, held=false;
-  b.addEventListener('touchstart',()=>{
-    held=false;
-    hold=setTimeout(()=>{ held=true; go(true); },650);
-  },{passive:true});
-  const stop=()=>{ if(hold){ clearTimeout(hold); hold=null; } };
-  b.addEventListener('touchend',e=>{
-    stop();
-    if(held){ held=false; e.preventDefault(); }
-  });
-  b.addEventListener('touchcancel',stop);
-
-  /* подсказку обновляем ПОСЛЕ загрузки скрипта: константы папки
-     объявлены ниже по файлу, а этот блок выполняется раньше них —
-     обратиться к ним сейчас значит поймать ReferenceError. */
-  setTimeout(function(){
-    try{
-      xlDirGet().then(h=>{
-        b.title=h
-          ? 'Выгрузить в Excel → папка «'+h.name+'»\n'+
-            'Shift+клик — выбрать другую папку'
-          : 'Выгрузить в Excel. Первый раз выбери папку — потом пишет молча.';
-      });
-    }catch(e){}
-  },0);
-})();
-
 /* ================= НАПОМИНАНИЯ: СОСТОЯНИЕ =================
    Хранятся отдельно от раскладки, ключ — путь карточки.
    Поэтому переживают пересборку доски из TREE. */
@@ -7238,7 +7187,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 17:09';
+const BOARD_VER='2026-12-11 17:26';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -9237,6 +9186,10 @@ const ZONE_META={
   goals: {title:'ЦЕЛИ 2027',   accent:ZONE_ACCENT},
   cal:   {title:'КАЛЕНДАРЬ',   accent:ZONE_ACCENT},
   day:   {title:'ЗАДАЧИ',      accent:ZONE_ACCENT},
+  /* без этих двух записей рамки подписывались сырыми id —
+     на доске читалось «shat» и «ICE» вместо названий */
+  shat:  {title:'ШАХМАТКИ · РЕСУРСЫ', accent:ZONE_ACCENT},
+  ICE:   {title:'ICE TOWER',   accent:ZONE_ACCENT},
   'ФАСАДЫ': {title:'ФАСАДЫ', accent:ZONE_ACCENT}
 };
 function frameZones(){
@@ -9277,6 +9230,16 @@ function frameZones(){
       const bw=ctx.measureText(txt).width+22;
       zo.btn={x:zo.x+zo.w-16-bw, y:zo.y-13, w:bw, h:26};
       zo.btnLabel=txt;
+    }
+    /* кнопка выгрузки — на рамке зоны ШАХМАТКИ, рядом с заголовком.
+       Действие задаётся в zoneBtnPress по полю act. */
+    if(z==='shat'){
+      const txt='⤓ Excel';
+      ctx.font='700 11px '+FONT_UI;
+      const bw=ctx.measureText(txt).width+22;
+      zo.btn={x:zo.x+zo.w-16-bw, y:zo.y-13, w:bw, h:26};
+      zo.btnLabel=txt;
+      zo.btnAct='xlsx';
     }
     res.push(zo);
   });
@@ -10469,75 +10432,28 @@ function xlBuildBytes(){
   return xZip(files);
 }
 
-/* --- папка выгрузки -------------------------------------------------
-   Браузер не даёт странице писать в произвольную папку на диске — это
-   защита Chrome, обойти её из кода нельзя. Но можно ВЫБРАТЬ папку один
-   раз и запомнить выбор: дальше файлы ложатся туда молча, без вопросов.
+/* --- имя файла и скачивание -------------------------------------------
+   Пишем обычным скачиванием: файл ложится в папку загрузок браузера.
+   У Кирилла это D:\Загрузки — в настройках Chrome снята галочка
+   «Всегда указывать место для скачивания», поэтому окно не вылезает.
 
-   Выбранный каталог держим в IndexedDB — в localStorage дескриптор
-   каталога не сохранить, он не сериализуется. */
-const XLDIR_DB='board.xldir.v1', XLDIR_STORE='dirs', XLDIR_KEY='xlsx';
-
-function xlDb(){
-  return new Promise((res,rej)=>{
-    if(!window.indexedDB) return rej(new Error('нет IndexedDB'));
-    const r=indexedDB.open(XLDIR_DB,1);
-    r.onupgradeneeded=()=>{
-      if(!r.result.objectStoreNames.contains(XLDIR_STORE))
-        r.result.createObjectStore(XLDIR_STORE);
-    };
-    r.onsuccess=()=>res(r.result);
-    r.onerror=()=>rej(r.error||new Error('IndexedDB'));
-  });
-}
-function xlDirGet(){
-  return xlDb().then(db=>new Promise(res=>{
-    const tx=db.transaction(XLDIR_STORE,'readonly');
-    const q=tx.objectStore(XLDIR_STORE).get(XLDIR_KEY);
-    q.onsuccess=()=>res(q.result||null);
-    q.onerror=()=>res(null);
-  })).catch(()=>null);
-}
-function xlDirSet(h){
-  return xlDb().then(db=>new Promise(res=>{
-    const tx=db.transaction(XLDIR_STORE,'readwrite');
-    tx.objectStore(XLDIR_STORE).put(h,XLDIR_KEY);
-    tx.oncomplete=()=>res(true);
-    tx.onerror=()=>res(false);
-  })).catch(()=>false);
-}
-function xlDirForget(){
-  return xlDb().then(db=>new Promise(res=>{
-    const tx=db.transaction(XLDIR_STORE,'readwrite');
-    tx.objectStore(XLDIR_STORE).delete(XLDIR_KEY);
-    tx.oncomplete=()=>res(true);
-    tx.onerror=()=>res(false);
-  })).catch(()=>false);
-}
-
-/* разрешение на запись в сохранённый каталог.
-   granted — можно писать молча; prompt — браузер спросит;
-   denied — нужен новый выбор каталога. */
-async function xlDirPerm(h){
-  try{
-    if(!h.queryPermission) return 'granted';
-    let st=await h.queryPermission({mode:'readwrite'});
-    if(st==='granted') return 'granted';
-    if(h.requestPermission) st=await h.requestPermission({mode:'readwrite'});
-    return st||'prompt';
-  }catch(e){ return 'denied'; }
-}
-
-/* подпапка больше не нужна — пишем прямо в выбранный каталог */
-
+   Почему не showDirectoryPicker: он требует разрешения при каждом
+   перезапуске браузера и открывает диалог выбора папки — лишний клик
+   ради того, что и так работает по умолчанию. */
 function xlFileName(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
   return 'Шахматки ICE Tower '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.xlsx';
 }
 
-/* обычное скачивание — запасной путь для Firefox, Safari и телефонов,
-   где выбора каталога нет вовсе */
-function xlDownload(bytes,nm){
+function shatExportXlsx(){
+  let bytes;
+  try{
+    bytes=xlBuildBytes();
+  }catch(e){
+    toast('Не получилось собрать файл: '+(e&&e.message?e.message:'ошибка'));
+    return;
+  }
+  const nm=xlFileName();
   const blob=new Blob([bytes],
     {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const url=URL.createObjectURL(blob);
@@ -10549,52 +10465,7 @@ function xlDownload(bytes,nm){
     URL.revokeObjectURL(url);
     if(a.parentNode) a.parentNode.removeChild(a);
   },2000);
-}
-
-/* pickNew — выбрать другую папку (Shift+клик или долгое нажатие) */
-async function shatExportXlsx(pickNew){
-  let bytes;
-  try{
-    bytes=xlBuildBytes();
-  }catch(e){
-    toast('Не получилось собрать файл: '+(e&&e.message?e.message:'ошибка'));
-    return;
-  }
-  const nm=xlFileName();
-
-  /* путь 1: браузер умеет выбор каталога (Chrome, Edge на компьютере) */
-  if(window.showDirectoryPicker){
-    try{
-      let base=null;
-      if(!pickNew){
-        base=await xlDirGet();
-        if(base){
-          const perm=await xlDirPerm(base);
-          if(perm!=='granted') base=null;
-        }
-      }
-      if(!base){
-        base=await window.showDirectoryPicker({
-          id:'board-xlsx', mode:'readwrite', startIn:'documents'
-        });
-        await xlDirSet(base);
-      }
-      const dir=base;
-      const fh=await dir.getFileHandle(nm,{create:true});
-      const w=await fh.createWritable();
-      await w.write(bytes);
-      await w.close();
-      toast('Сохранено: '+dir.name+'\\'+nm);
-      return;
-    }catch(e){
-      if(e && e.name==='AbortError'){ toast('Сохранение отменено'); return; }
-      /* не получилось — молча падаем в обычное скачивание */
-    }
-  }
-
-  /* путь 2: обычное скачивание в папку загрузок браузера */
-  xlDownload(bytes,nm);
-  toast('Выгружено: '+nm);
+  toast('Выгружено в «Загрузки»: '+nm);
 }
 
 function drawCal(it,lw){
@@ -11369,6 +11240,7 @@ function zoneBtnAt(w){
 }
 function zoneBtnPress(hit){
   if(!hit) return false;
+  if(hit.z && hit.z.btnAct==='xlsx'){ shatExportXlsx(); return true; }
   archToggle();
   return true;
 }
