@@ -494,6 +494,14 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
   white-space:nowrap}
 #clbtn:hover{color:var(--tx);border-color:var(--acc)}
 #clbtn:active{transform:scale(.96)}
+#xlbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
+  padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.03em;color:var(--tx2);cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);transition:.13s;user-select:none;
+  white-space:nowrap}
+#xlbtn:hover{color:#16181C;background:var(--acc);border-color:var(--acc)}
+#xlbtn:active{transform:scale(.96)}
+@media (pointer:coarse){ #xlbtn,#clbtn{padding:10px 12px} }
 #thbtn{background:var(--btnA);border:1px solid var(--line2);border-radius:11px;
   padding:8px 11px;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.03em;color:var(--tx2);cursor:pointer;
@@ -4951,6 +4959,7 @@ canvas{display:block;position:fixed;top:0;left:0;cursor:default;
 
 <!-- правый верхний угол: свернуть всё, тема, версия -->
 <div id="topright">
+<div id="xlbtn" title="Выгрузить шахматки и ведомость в Excel">⤓ Excel</div>
 <div id="clbtn" title="Свернуть все карточки и обновить страницу">⊟ свернуть</div>
 <div id="thwrap">
   <div id="thbtn" title="Тема фона">🎨 тема</div>
@@ -7081,6 +7090,16 @@ colLoad();
 
 function pathOf(p,n){ return p? p+'/'+n : n; }
 
+/* кнопка выгрузки в Excel — рядом со «свернуть» */
+(function xlInit(){
+  const b=document.getElementById('xlbtn');
+  if(!b) return;
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    shatExportXlsx();
+  });
+})();
+
 /* ================= НАПОМИНАНИЯ: СОСТОЯНИЕ =================
    Хранятся отдельно от раскладки, ключ — путь карточки.
    Поэтому переживают пересборку доски из TREE. */
@@ -7184,7 +7203,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:37';
+const BOARD_VER='2026-12-11 16:51';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8375,6 +8394,20 @@ function labTotals(it){
   let maxTotal=0;
   perMonth.forEach(v=>{ if(v>maxTotal) maxTotal=v; });
   return {perMonth:perMonth, rows:rows, peakAll:peakAll, maxTotal:maxTotal};
+}
+
+/* суммарная численность по месяцам, без привязки к карточке —
+   нужна выгрузке и сводке */
+function labMonthly(){
+  const per=new Array(12).fill(0);
+  LAB_DEF.rows.forEach(rw=>{
+    const id=rw[1];
+    for(let m=0;m<12;m++){
+      const q=labVal(id,m);
+      if(q.v!=null) per[m]+=q.v;
+    }
+  });
+  return per;
 }
 
 /* карточки зоны «Задачи» — по одной в столбик, под календарём.
@@ -9901,6 +9934,526 @@ function labEdit(hit){
     if(!isFinite(n)||n<1||n>12){ toast('Нужен номер месяца 1…12'); return; }
     labSetRow(id,isStart?{m0:n}:{m1:n}); redraw();
   });
+}
+
+/* ============ ВЫГРУЗКА ШАХМАТОК В EXCEL ============
+   Настоящий .xlsx, без единой внешней библиотеки: файл собирается
+   в браузере и скачивается. .xlsx — это ZIP с XML внутри, поэтому
+   ниже лежит маленький упаковщик ZIP (метод store, без сжатия)
+   и сборка четырёх листов.
+
+   Формулы пишутся НАСТОЯЩИЕ: в Excel итоги и отклонения живые,
+   их можно править, и они пересчитаются. Рядом с формулой кладётся
+   уже посчитанное значение, чтобы число было видно сразу, до пересчёта. */
+
+/* --- служебное: XML, адреса колонок, числа --- */
+function xEsc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function xCol(i){
+  let s='', n=i+1;
+  while(n>0){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); }
+  return s;
+}
+function xNum(v){
+  if(v==null||!isFinite(v)) return '';
+  return String(Math.round(v*1000)/1000);
+}
+const xS=(v,s)=>({v:String(v==null?'':v), s:(s==null?0:s), str:true});
+const xN=(v,s)=>({v:(v==null?'':v), s:(s==null?0:s), str:false});
+const xF=(f,v,s)=>({f:f, v:v, s:(s==null?0:s), str:false});
+
+function xCellXml(ref,c){
+  if(c==null) return '';
+  const st=c.s?' s="'+c.s+'"':'';
+  if(c.f){
+    let x='<c r="'+ref+'"'+st+'><f>'+xEsc(c.f)+'</f>';
+    if(c.v!=null && c.v!=='') x+='<v>'+c.v+'</v>';
+    return x+'</c>';
+  }
+  if(c.str){
+    return '<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+
+           xEsc(c.v)+'</t></is></c>';
+  }
+  if(c.v===''||c.v==null) return '<c r="'+ref+'"'+st+'/>';
+  return '<c r="'+ref+'"'+st+'><v>'+c.v+'</v></c>';
+}
+
+function xSheetXml(spec){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  x+='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  x+='<sheetViews><sheetView workbookViewId="0">';
+  if(spec.freeze){
+    x+='<pane ySplit="'+spec.freeze+'" topLeftCell="A'+(spec.freeze+1)+
+       '" activePane="bottomLeft" state="frozen"/>';
+  }
+  x+='</sheetView></sheetViews>';
+  x+='<sheetFormatPr defaultRowHeight="15"/>';
+  if(spec.cols){
+    x+='<cols>';
+    spec.cols.forEach((w,i)=>{
+      x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';
+    });
+    x+='</cols>';
+  }
+  x+='<sheetData>';
+  spec.rows.forEach((row,ri)=>{
+    const r=ri+1;
+    const ht=row.h?' ht="'+row.h+'" customHeight="1"':'';
+    x+='<row r="'+r+'"'+ht+'>';
+    (row.cells||[]).forEach((c,ci)=>{
+      if(c==null) return;
+      x+=xCellXml(xCol(ci)+r,c);
+    });
+    x+='</row>';
+  });
+  x+='</sheetData>';
+  if(spec.merges && spec.merges.length){
+    x+='<mergeCells count="'+spec.merges.length+'">';
+    spec.merges.forEach(m=>{ x+='<mergeCell ref="'+m+'"/>'; });
+    x+='</mergeCells>';
+  }
+  x+='</worksheet>';
+  return x;
+}
+
+/* --- упаковка ZIP без сжатия --- */
+let XCRC=null;
+function xCrc32(buf){
+  if(!XCRC){
+    XCRC=new Int32Array(256);
+    for(let n=0;n<256;n++){
+      let c=n;
+      for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+      XCRC[n]=c;
+    }
+  }
+  let c=-1;
+  for(let i=0;i<buf.length;i++) c=XCRC[(c^buf[i])&0xFF]^(c>>>8);
+  return (c^-1)>>>0;
+}
+function xZip(files){
+  const enc=new TextEncoder();
+  const now=new Date();
+  const dt=(((now.getFullYear()-1980)&0x7F)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  const tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  const parts=[], central=[];
+  let off=0;
+  files.forEach(f=>{
+    const name=enc.encode(f.name);
+    const data=(typeof f.data==='string')?enc.encode(f.data):f.data;
+    const crc=xCrc32(data);
+
+    const lh=new Uint8Array(30+name.length);
+    const dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);
+    dv.setUint16(4,20,true);
+    dv.setUint16(6,0,true);
+    dv.setUint16(8,0,true);
+    dv.setUint16(10,tm,true);
+    dv.setUint16(12,dt,true);
+    dv.setUint32(14,crc,true);
+    dv.setUint32(18,data.length,true);
+    dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true);
+    dv.setUint16(28,0,true);
+    lh.set(name,30);
+    parts.push(lh,data);
+
+    const ch=new Uint8Array(46+name.length);
+    const d2=new DataView(ch.buffer);
+    d2.setUint32(0,0x02014b50,true);
+    d2.setUint16(4,20,true);
+    d2.setUint16(6,20,true);
+    d2.setUint16(8,0,true);
+    d2.setUint16(10,0,true);
+    d2.setUint16(12,tm,true);
+    d2.setUint16(14,dt,true);
+    d2.setUint32(16,crc,true);
+    d2.setUint32(20,data.length,true);
+    d2.setUint32(24,data.length,true);
+    d2.setUint16(28,name.length,true);
+    d2.setUint16(30,0,true);
+    d2.setUint16(32,0,true);
+    d2.setUint16(34,0,true);
+    d2.setUint16(36,0,true);
+    d2.setUint32(38,0,true);
+    d2.setUint32(42,off,true);
+    ch.set(name,46);
+    central.push(ch);
+    off+=lh.length+data.length;
+  });
+  let cdSize=0;
+  central.forEach(c=>{ cdSize+=c.length; });
+  const eocd=new Uint8Array(22);
+  const d3=new DataView(eocd.buffer);
+  d3.setUint32(0,0x06054b50,true);
+  d3.setUint16(8,files.length,true);
+  d3.setUint16(10,files.length,true);
+  d3.setUint32(12,cdSize,true);
+  d3.setUint32(16,off,true);
+  const all=parts.concat(central); all.push(eocd);
+  let total=0; all.forEach(p=>{ total+=p.length; });
+  const out=new Uint8Array(total);
+  let p=0;
+  all.forEach(a=>{ out.set(a,p); p+=a.length; });
+  return out;
+}
+
+const X_STYLES=
+'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+'<numFmts count="3">'+
+'<numFmt numFmtId="164" formatCode="0.0"/>'+
+'<numFmt numFmtId="165" formatCode="[Green]+0.0;[Red]-0.0;0.0"/>'+
+'<numFmt numFmtId="166" formatCode="[Green]+0%;[Red]-0%;0%"/>'+
+'</numFmts>'+
+'<fonts count="4">'+
+'<font><sz val="11"/><name val="Calibri"/></font>'+
+'<font><b/><sz val="11"/><name val="Calibri"/></font>'+
+'<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
+'<font><b/><sz val="14"/><color rgb="FF1F3864"/><name val="Calibri"/></font>'+
+'</fonts>'+
+'<fills count="4">'+
+'<fill><patternFill patternType="none"/></fill>'+
+'<fill><patternFill patternType="gray125"/></fill>'+
+'<fill><patternFill patternType="solid"><fgColor rgb="FF44546A"/><bgColor indexed="64"/></patternFill></fill>'+
+'<fill><patternFill patternType="solid"><fgColor rgb="FFEDF1F7"/><bgColor indexed="64"/></patternFill></fill>'+
+'</fills>'+
+'<borders count="2">'+
+'<border><left/><right/><top/><bottom/><diagonal/></border>'+
+'<border><left style="thin"><color rgb="FFBFBFBF"/></left>'+
+'<right style="thin"><color rgb="FFBFBFBF"/></right>'+
+'<top style="thin"><color rgb="FFBFBFBF"/></top>'+
+'<bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>'+
+'</borders>'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+'<cellXfs count="8">'+
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+'<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+'<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+'<xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'+
+'</cellXfs>'+
+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+'</styleSheet>';
+
+function xlNow(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
+}
+
+/* --- лист шахматки: месяцы парами план/факт + итоги --- */
+function xlShatSheet(def,title,subtitle){
+  const nc=12, nrow=def.rows.length, LAST=25+3;
+  const rows=[], merges=[];
+  const cols=[36];
+  for(let m=0;m<nc;m++) cols.push(6.5,6.5);
+  cols.push(9,9,9,8);
+
+  rows.push({h:26, cells:[xS(title,3)]});
+  merges.push('A1:'+xCol(LAST)+'1');
+  rows.push({h:16, cells:[xS(subtitle+' · отчёт на '+xlNow(),0)]});
+
+  const h3=[], h4=[];
+  for(let i=0;i<=LAST;i++){ h3[i]=null; h4[i]=null; }
+  h3[0]=xS(def.head,2); h4[0]=xS('',2);
+  merges.push('A3:A4');
+  for(let m=0;m<nc;m++){
+    h3[1+2*m]=xS(SHAT_MONTHS[m],2);
+    merges.push(xCol(1+2*m)+'3:'+xCol(2+2*m)+'3');
+    h4[1+2*m]=xS('план',2);
+    h4[2+2*m]=xS('факт',2);
+  }
+  h3[25]=xS('План, п.п.',2); h3[26]=xS('Факт, п.п.',2);
+  h3[27]=xS('Откл., п.п.',2); h3[28]=xS('Откл., %',2);
+  [25,26,27,28].forEach(i=>{ merges.push(xCol(i)+'3:'+xCol(i)+'4'); });
+  rows.push({cells:h3});
+  rows.push({cells:h4});
+
+  const planCols=[], factCols=[];
+  for(let m=0;m<nc;m++){ planCols.push(1+2*m); factCols.push(2+2*m); }
+
+  const totPlan=new Array(nc).fill(0), totFact=new Array(nc).fill(0);
+  let allPlan=0, allFact=0;
+
+  def.rows.forEach((rw,r)=>{
+    const row=5+r;
+    const cells=[];
+    for(let i=0;i<=LAST;i++) cells[i]=null;
+    cells[0]=xS(rw[0],7);
+
+    let rp=0, rf=0;
+    for(let m=0;m<nc;m++){
+      const p=shatCell(def.id,r,m,'p'), f=shatCell(def.id,r,m,'f');
+      if(p!=null){ cells[1+2*m]=xN(xNum(p),3); rp+=p; totPlan[m]+=p; }
+      else cells[1+2*m]=xN('',3);
+      if(f!=null){ cells[2+2*m]=xN(xNum(f),3); rf+=f; totFact[m]+=f; }
+      else cells[2+2*m]=xN('',3);
+    }
+    const dev=rf-rp, pct=rp>0?dev/rp*100:null;
+    cells[25]=xF('SUM('+planCols.map(i=>xCol(i)+row).join(',')+')',xNum(rp),3);
+    cells[26]=xF('SUM('+factCols.map(i=>xCol(i)+row).join(',')+')',xNum(rf),3);
+    cells[27]=xF('AA'+row+'-Z'+row,xNum(dev),4);
+    cells[28]=rp>0
+      ? xF('IF(Z'+row+'>0,AB'+row+'/Z'+row+',"")',xNum(dev/rp),5)
+      : xN('',5);
+    allPlan+=rp; allFact+=rf;
+    rows.push({cells:cells});
+  });
+
+  /* итоговая строка */
+  const tr=5+nrow, tc=[];
+  for(let i=0;i<=LAST;i++) tc[i]=null;
+  tc[0]=xS('Итого',6);
+  for(let m=0;m<nc;m++){
+    const rng=xCol(1+2*m)+'5:'+xCol(1+2*m)+(4+nrow);
+    const rng2=xCol(2+2*m)+'5:'+xCol(2+2*m)+(4+nrow);
+    tc[1+2*m]=totPlan[m]?xF('SUM('+rng+')',xNum(totPlan[m]),6):xN('',6);
+    tc[2+2*m]=totFact[m]?xF('SUM('+rng2+')',xNum(totFact[m]),6):xN('',6);
+  }
+  tc[25]=xF('SUM(Z5:Z'+(4+nrow)+')',xNum(allPlan),6);
+  tc[26]=xF('SUM(AA5:AA'+(4+nrow)+')',xNum(allFact),6);
+  tc[27]=xF('AA'+tr+'-Z'+tr,xNum(allFact-allPlan),6);
+  tc[28]=allPlan>0
+    ? xF('IF(Z'+tr+'>0,AB'+tr+'/Z'+tr+',"")',xNum((allFact-allPlan)/allPlan),6)
+    : xN('',6);
+  rows.push({cells:tc});
+
+  return {cols:cols, rows:rows, merges:merges, freeze:4};
+}
+
+/* --- лист рабочей силы --- */
+function xlLabSheet(){
+  const nc=12, nrow=LAB_DEF.rows.length, LAST=18;
+  const rows=[], merges=[];
+  const cols=[36,9,5,5,7];
+  for(let m=0;m<nc;m++) cols.push(6.5);
+  cols.push(7,9);
+
+  rows.push({h:26, cells:[xS('ВЕДОМОСТЬ РАСПРЕДЕЛЕНИЯ РАБОЧЕЙ СИЛЫ',3)]});
+  merges.push('A1:'+xCol(LAST)+'1');
+  rows.push({h:16, cells:[xS('Численность по месяцам считается из трудозатрат: '+
+    'чел·дн ÷ (месяцев × 21 рабочий день) · отчёт на '+xlNow(),0)]});
+
+  const h=[];
+  for(let i=0;i<=LAST;i++) h[i]=null;
+  h[0]=xS('Специальность',2);
+  h[1]=xS('Чел·дн',2);
+  h[2]=xS('С',2);
+  h[3]=xS('По',2);
+  h[4]=xS('Макс',2);
+  for(let m=0;m<nc;m++) h[5+m]=xS(SHAT_MONTHS[m],2);
+  h[17]=xS('Пик',2);
+  h[18]=xS('Чел·мес',2);
+  rows.push({cells:h});
+
+  const per=new Array(nc).fill(0);
+  let totalWork=0;
+
+  LAB_DEF.rows.forEach((rw,r)=>{
+    const id=rw[1], p=labRowP(id), row=4+r;
+    const cells=[];
+    for(let i=0;i<=LAST;i++) cells[i]=null;
+    cells[0]=xS(rw[0],7);
+    cells[1]=p.w?xN(xNum(p.w),3):xN('',3);
+    cells[2]=p.m0?xN(p.m0,3):xN('',3);
+    cells[3]=p.m1?xN(p.m1,3):xN('',3);
+    cells[4]=p.max?xN(p.max,3):xN('',3);
+
+    for(let m=0;m<nc;m++){
+      const q=labVal(id,m);
+      if(q.v!=null){ cells[5+m]=xN(xNum(q.v),3); per[m]+=q.v; }
+      else cells[5+m]=xN('',3);
+    }
+    cells[17]=xF('MAX(F'+row+':Q'+row+')',
+                 xNum(Math.max.apply(null,Array.from({length:nc},(_,m)=>{
+                   const q=labVal(id,m); return q.v==null?0:q.v;
+                 }))),3);
+    cells[18]=xF('SUM(F'+row+':Q'+row+')',
+                 xNum(Array.from({length:nc},(_,m)=>{
+                   const q=labVal(id,m); return q.v==null?0:q.v;
+                 }).reduce((a,b)=>a+b,0)),3);
+    if(p.w) totalWork+=p.w;
+    rows.push({cells:cells});
+  });
+
+  const tr=4+nrow, tc=[];
+  for(let i=0;i<=LAST;i++) tc[i]=null;
+  tc[0]=xS('Всего, чел',6);
+  tc[1]=totalWork?xF('SUM(B4:B'+(3+nrow)+')',xNum(totalWork),6):xN('',6);
+  for(let m=0;m<nc;m++){
+    tc[5+m]=per[m]?xF('SUM('+xCol(5+m)+'4:'+xCol(5+m)+(3+nrow)+')',xNum(per[m]),6):xN('',6);
+  }
+  tc[18]=xF('SUM(S4:S'+(3+nrow)+')',
+            xNum(per.reduce((a,b)=>a+b,0)),6);
+  rows.push({cells:tc});
+
+  /* лимит по объекту — отдельной строкой под итогом */
+  const lr=tr+2, lc=[];
+  for(let i=0;i<=LAST;i++) lc[i]=null;
+  lc[0]=xS('Лимит по объекту (бытовки, пропуска)',1);
+  lc[1]=LABV.limit?xN(LABV.limit,3):xN('',3);
+  rows.push({cells:lc});
+
+  return {cols:cols, rows:rows, merges:merges, freeze:3};
+}
+
+/* --- лист сводки --- */
+function xlSummarySheet(){
+  const rows=[];
+  const per=labMonthly();
+  let peakAll=0;
+  per.forEach(v=>{ if(v>peakAll) peakAll=v; });
+  let monthsOver=0;
+  if(LABV.limit>0) per.forEach(v=>{ if(v>LABV.limit) monthsOver++; });
+
+  const work=SHAT_DEF[0], mat=SHAT_DEF[1];
+  let planCells=0, factCells=0, sumP=0, sumF=0, behind=0, ahead=0;
+  work.rows.forEach((rw,r)=>{
+    let rp=0, rf=0, hp=false, hf=false;
+    for(let m=0;m<12;m++){
+      const p=shatCell('work',r,m,'p'), f=shatCell('work',r,m,'f');
+      if(p!=null){ planCells++; rp+=p; hp=true; }
+      if(f!=null){ factCells++; rf+=f; hf=true; }
+    }
+    sumP+=rp; sumF+=rf;
+    if(hp&&hf){ if(rf<rp-1e-9) behind++; else if(rf>rp+1e-9) ahead++; }
+  });
+  let matPlan=0, matFact=0;
+  mat.rows.forEach((rw,r)=>{
+    for(let m=0;m<12;m++){
+      const p=shatCell('mat',r,m,'p'), f=shatCell('mat',r,m,'f');
+      if(p!=null){ planCells++; matPlan+=p; }
+      if(f!=null){ factCells++; matFact+=f; }
+    }
+  });
+  let totalWork=0, specDone=0;
+  LAB_DEF.rows.forEach(rw=>{
+    const p=labRowP(rw[1]);
+    if(p.w){ totalWork+=p.w; specDone++; }
+  });
+
+  rows.push({h:26, cells:[xS('СВОДКА ПО ОТЧЁТУ',3)]});
+  rows.push({h:16, cells:[xS('Доска ICE Tower · фасады СПК и НВФ · '+xlNow(),0)]});
+  rows.push({cells:[xS('Показатель',2), xS('Значение',2), xS('Пояснение',2)]});
+  rows[2].cells.push(null);
+
+  const line=(name,val,note,st)=>{
+    rows.push({cells:[
+      xS(name,7),
+      (typeof val==='number')?xN(xNum(val),st==null?3:st):xS(val,7),
+      xS(note,7)
+    ]});
+  };
+  line('Заполнено клеток плана', planCells, 'по двум шахматкам');
+  line('Заполнено клеток факта', factCells, 'по двум шахматкам');
+  line('План по видам работ, п.п.', Math.round(sumP*10)/10, 'сумма плановых процентов по строкам');
+  line('Факт по видам работ, п.п.', Math.round(sumF*10)/10, 'сумма фактических процентов');
+  line('Отклонение по работам, п.п.', Math.round((sumF-sumP)*10)/10,
+       sumF<sumP?'отставание':'опережение', 4);
+  line('Отклонение по работам, %', sumP>0?Math.round((sumF-sumP)/sumP*1000)/1000:0,
+       'доля от плана', 5);
+  line('Видов работ с отставанием', behind, 'факт ниже плана');
+  line('Видов работ с опережением', ahead, 'факт не ниже плана');
+  line('Материалы: план, ед.', Math.round(matPlan*10)/10, 'сумма по всем строкам, единицы разные');
+  line('Материалы: факт, ед.', Math.round(matFact*10)/10, 'сумма по всем строкам, единицы разные');
+  line('Специальностей задано', specDone, 'из '+LAB_DEF.rows.length);
+  line('Трудозатраты всего, чел·дн', totalWork, 'сумма назначений');
+  line('Пиковая численность, чел', Math.round(peakAll*10)/10, 'максимум по месяцам');
+  line('Лимит по объекту, чел', LABV.limit||0, 'бытовки и пропуска');
+  line('Месяцев с перегрузкой', monthsOver,
+       LABV.limit?'месяцев выше лимита':'лимит не задан');
+
+  return {cols:[42,16,52], rows:rows, merges:['A1:C1','A2:C2'], freeze:0};
+}
+
+function xlBuildBytes(){
+  if(!SHAT_READY) shatLoad();
+  if(!LAB_READY) labLoad();
+
+  const sheets=[
+    {name:'Выполнение работ', spec:xlShatSheet(SHAT_DEF[0],
+      'ШАХМАТКА · ВЫПОЛНЕНИЕ РАБОТ','план и факт за месяц, % от объёма по ГПР')},
+    {name:'Материалы', spec:xlShatSheet(SHAT_DEF[1],
+      'ШАХМАТКА · МАТЕРИАЛЫ','план закупки и факт поступления за месяц')},
+    {name:'Рабочая сила', spec:xlLabSheet()},
+    {name:'Сводка', spec:xlSummarySheet()}
+  ];
+
+  const files=[];
+  let ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+  sheets.forEach((s,i)=>{
+    ct+='<Override PartName="/xl/worksheets/sheet'+(i+1)+
+        '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+  });
+  ct+='</Types>';
+  files.push({name:'[Content_Types].xml', data:ct});
+
+  files.push({name:'_rels/.rels', data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+    '</Relationships>'});
+
+  let wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>';
+  sheets.forEach((s,i)=>{
+    wb+='<sheet name="'+xEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';
+  });
+  wb+='</sheets><calcPr calcId="171027" fullCalcOnLoad="1"/></workbook>';
+  files.push({name:'xl/workbook.xml', data:wb});
+
+  let rel='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  sheets.forEach((s,i)=>{
+    rel+='<Relationship Id="rId'+(i+1)+
+      '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';
+  });
+  rel+='<Relationship Id="rId'+(sheets.length+1)+
+    '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+  rel+='</Relationships>';
+  files.push({name:'xl/_rels/workbook.xml.rels', data:rel});
+  files.push({name:'xl/styles.xml', data:X_STYLES});
+
+  sheets.forEach((s,i)=>{
+    files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml', data:xSheetXml(s.spec)});
+  });
+
+  return xZip(files);
+}
+
+function shatExportXlsx(){
+  try{
+    const bytes=xlBuildBytes();
+    const d=new Date(), p=n=>String(n).padStart(2,'0');
+    const nm='Шахматки ICE Tower '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.xlsx';
+    const blob=new Blob([bytes],
+      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=nm;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+      if(a.parentNode) a.parentNode.removeChild(a);
+    },2000);
+    toast('Выгружено: '+nm);
+  }catch(e){
+    toast('Не получилось выгрузить: '+(e&&e.message?e.message:'ошибка'));
+  }
 }
 
 function drawCal(it,lw){
