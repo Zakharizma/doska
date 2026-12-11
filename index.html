@@ -7175,7 +7175,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 15:18';
+const BOARD_VER='2026-12-11 15:38';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8076,6 +8076,95 @@ function buildCalItem(targetW){
   };
 }
 
+/* ================= ШАХМАТКИ =================
+   Две таблицы: выполнение работ и поступление материалов.
+   Строки взяты из проекта: виды работ — по системам и типам КР4,
+   материалы — по спецификации КР4 и расчёту НФС.
+   Столбцы — месяцы по графику производства работ.
+   Значение вводится кликом по клетке и живёт в localStorage.
+   Сумма по строке и по месяцу считается сама. */
+const SHAT_KEY='board.shat.v1';
+let SHATV={}, SHAT_READY=false;
+function shatLoad(){
+  try{ SHATV=JSON.parse(localStorage.getItem(SHAT_KEY)||'{}')||{}; }
+  catch(e){ SHATV={}; }
+  SHAT_READY=true;
+}
+function shatSave(){
+  try{ localStorage.setItem(SHAT_KEY, JSON.stringify(SHATV)); }catch(e){}
+}
+const shatCell=(id,r,c)=>SHATV[id+'|'+r+'|'+c];
+function shatSet(id,r,c,v){
+  const k=id+'|'+r+'|'+c;
+  if(v==null || v==='') delete SHATV[k]; else SHATV[k]=v;
+  shatSave();
+}
+
+const SHAT_MONTHS=['М1','М2','М3','М4','М5','М6','М7','М8','М9','М10','М11','М12'];
+
+const SHAT_DEF=[
+  {id:'work', title:'ШАХМАТКА · ВЫПОЛНЕНИЕ РАБОТ',
+   sub:'факт за месяц, % от объёма по ГПР',
+   head:'Вид работ', sum:'Итого, %',
+   rows:[
+     ['Кронштейны и анкеровка','%'],
+     ['Утепление и ветрозащита','%'],
+     ['Подсистема НВФ','%'],
+     ['Облицовка кассетами HILTI','%'],
+     ['Стойки СПК','%'],
+     ['Ригели СПК','%'],
+     ['Остекление СПК · тип 1','%'],
+     ['Остекление СПК · тип 2','%'],
+     ['Стемалит, непрозрачное','%'],
+     ['Противопожарные рассечки','%'],
+     ['Ограждение кровли','%'],
+     ['Козырьки входные','%'],
+     ['Зенитный фонарь ФОК','%'],
+     ['Герметизация швов','%'],
+     ['Испытания: пролив, воздух','%'],
+     ['Приёмка, АОСР','%']
+   ]},
+  {id:'mat', title:'ШАХМАТКА · МАТЕРИАЛЫ',
+   sub:'поступление за месяц',
+   head:'Материал', sum:'Итого',
+   rows:[
+     ['Профиль ALUTECH ALT F50','м'],
+     ['Профиль ALUTECH ALT F60','м'],
+     ['Профиль ALUTECH ALT W72','м'],
+     ['Стеклопакет 88.4 LartaPro SE Silver 60','м²'],
+     ['Стеклопакет 66.4 LartaPro HD Platinum 67','м²'],
+     ['Стекло 12 LartaPro HP Silver 35/26','м²'],
+     ['Стемалит RAL 7037','м²'],
+     ['Кассеты HILTI «VFH Composite»','м²'],
+     ['Утеплитель минераловатный','м³'],
+     ['Ветрозащитная мембрана','м²'],
+     ['Анкер MUNGO M10 + MNA-Z','шт'],
+     ['Заклёпка 4,8 мм A/A2','шт'],
+     ['Кронштейн MF2.0 270L','шт'],
+     ['Герметик','л'],
+     ['Триплекс 10.10.2 · козырьки','м²']
+   ]}
+];
+
+/* геометрия таблицы: одна на обе, чтобы колонки стояли друг под другом */
+const SHAT_G={pad:22, nameW:246, cellW:54, cellH:28, headH:34, titleH:54, sumW:74};
+
+function buildShatItem(def){
+  if(!SHAT_READY) shatLoad();
+  const g=SHAT_G, nc=SHAT_MONTHS.length, nr=def.rows.length;
+  const foot=(def.id==='mat')?1:0;
+  const w=g.pad*2 + g.nameW + nc*g.cellW + g.sumW;
+  const h=g.titleH + g.headH + (nr+foot)*g.cellH + g.pad;
+  return {
+    id:uid(), type:'shat', x:0, y:0, w:w, h:h,
+    path:'Шахматка/'+def.id, lvl:0, zone:'shat', def:def,
+    nrows:nr, ncols:nc, foot:foot,
+    cellX0:g.pad+g.nameW, rowY0:g.titleH+g.headH,
+    cellW:g.cellW, cellH:g.cellH, nameW:g.nameW, sumW:g.sumW,
+    pad:g.pad, headH:g.headH, titleH:g.titleH
+  };
+}
+
 /* карточки зоны «Задачи» — по одной в столбик, под календарём.
    В обычном виде архивные задачи скрыты, в режиме архива — наоборот. */
 function dayTasksNode(){
@@ -8180,6 +8269,23 @@ function buildTree(){
   }
 
   /* горизонтальная зона (схема) */
+  /* шахматки: две таблицы друг под другом, ширина у обеих одинаковая */
+  function placeZoneShat(z){
+    if(!SHAT_READY) shatLoad();
+    const startIdx=out.length;
+    let y=0;
+    SHAT_DEF.forEach(def=>{
+      const it=buildShatItem(def);
+      it.x=0; it.y=y; it.zone=z;
+      out.push(it);
+      y+=it.h+40;
+    });
+    const seg=out.slice(startIdx);
+    const bb=boxOf(seg);
+    seg.forEach(i=>{ i.x-=bb.minX; i.y-=bb.minY; });
+    return {seg:seg,box:boxOf(seg)};
+  }
+
   function placeZoneH(z){
     const list=zoneList(z);
     if(!list.length) return null;
@@ -8386,6 +8492,7 @@ function buildTree(){
      Так обе рамки встают друг под другом с одинаковыми краями. */
   /* Фасады считаем ПЕРВЫМИ: их ширина задаёт, насколько отодвинуть
      календарь вправо. Так зона встаёт слева от календаря. */
+  const shatZ    = placeZoneShat('shat');
   const iceZ     = placeZoneH('ICE');
   const фасадZ   = placeZoneH('ФАСАДЫ');
 
@@ -8437,18 +8544,23 @@ function buildTree(){
     const b=boxOf(z.seg);
     z.seg.forEach(i=>{ i.x += left - b.minX; i.y -= b.minY; });
   };
+  const shatW = (shatZ&&shatZ.seg.length) ? boxOf(shatZ.seg).w : 0;
   const iceW = (iceZ&&iceZ.seg.length) ? boxOf(iceZ.seg).w : 0;
   const фасадW = (фасадZ&&фасадZ.seg.length) ? boxOf(фасадZ.seg).w : 0;
-  const iceLeft = 0;
-  const фасадLeft = iceW ? iceW + ZONEGAP : 0;
+  /* шахматки — самый левый край, дальше ICE Tower, правее ФАСАДЫ */
+  const shatLeft = 0;
+  const iceLeft = shatW ? shatW + ZONEGAP : 0;
+  const фасадLeft = iceLeft + (iceW ? iceW + ZONEGAP : 0);
 
-  /* всё, что не в этих двух зонах, отодвигаем вправо на их общую ширину */
-  const leftTotal = (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
+  /* всё, что не в этих трёх зонах, отодвигаем вправо на их общую ширину */
+  const leftTotal = (shatW?shatW+ZONEGAP:0) + (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
   out.forEach(i=>{
+    if(shatZ && shatZ.seg.indexOf(i)>=0) return;
     if(iceZ && iceZ.seg.indexOf(i)>=0) return;
     if(фасадZ && фасадZ.seg.indexOf(i)>=0) return;
     i.x += leftTotal;
   });
+  placeZoneLeft(shatZ, shatLeft);
   placeZoneLeft(iceZ, iceLeft);
   placeZoneLeft(фасадZ, фасадLeft);
 
@@ -8469,6 +8581,7 @@ function buildTree(){
   };
   addZone([calIt], 'КАЛЕНДАРЬ', '#E8B675');
   addZone(dayZ&&dayZ.seg, 'ЗАДАЧИ · '+dayTitle(SELDAY), '#E8B675');
+  addZone(shatZ&&shatZ.seg, 'ШАХМАТКИ', '#E8B675');
   addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ', '#E8B675');
   addZone(iceZ&&iceZ.seg, 'ICE TOWER', '#E8B675');
   addZone(mainZ&&mainZ.seg, 'life', '#E8B675');
@@ -8943,6 +9056,156 @@ function drawZone(z,lw){
 }
 
 /* ================= КАЛЕНДАРЬ: РИСОВАНИЕ ================= */
+/* шахматка: строки — работы или материалы, столбцы — месяцы.
+   Пустая клетка = прочерк; заполненная — число, цвет по величине. */
+function drawShat(it,lw){
+  const X=it.x, Y=it.y, def=it.def;
+  const ff='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  ctx.save();
+
+  roundRect(ctx,X,Y,it.w,it.h,14);
+  ctx.fillStyle='rgba(68,73,81,.62)'; ctx.fill();
+  ctx.strokeStyle='rgba(232,182,117,.34)'; ctx.lineWidth=lw; ctx.stroke();
+
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  ctx.font='700 16px '+ff; ctx.fillStyle='#f2e6d8';
+  ctx.fillText(def.title, X+it.pad, Y+26);
+  ctx.font='600 11px '+ff; ctx.fillStyle='rgba(232,182,117,.70)';
+  ctx.textAlign='right';
+  ctx.fillText(def.sub, X+it.w-it.pad, Y+26);
+  ctx.textAlign='left';
+
+  /* шапка: названия месяцев и колонка «Итого» */
+  const hy=Y+it.titleH;
+  ctx.font='700 10.5px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
+  ctx.fillText(def.head, X+it.pad, hy+it.headH/2);
+  ctx.textAlign='center';
+  for(let c=0;c<it.ncols;c++){
+    ctx.fillText(SHAT_MONTHS[c], X+it.cellX0+c*it.cellW+it.cellW/2, hy+it.headH/2);
+  }
+  ctx.fillText(def.sum, X+it.cellX0+it.ncols*it.cellW+it.sumW/2, hy+it.headH/2);
+  ctx.textAlign='left';
+  ctx.strokeStyle='rgba(232,182,117,.26)'; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(X+it.pad, hy+it.headH);
+  ctx.lineTo(X+it.w-it.pad, hy+it.headH); ctx.stroke();
+
+  const colSum=new Array(it.ncols).fill(0);
+
+  def.rows.forEach((rw,r)=>{
+    const ry=Y+it.rowY0+r*it.cellH;
+    if(r%2){
+      roundRect(ctx,X+it.pad,ry,it.w-it.pad*2,it.cellH,6);
+      ctx.fillStyle='rgba(255,255,255,.022)'; ctx.fill();
+    }
+
+    /* название строки: длинное подрезаем по ширине колонки */
+    ctx.font='600 11.5px '+ff;
+    let nm=rw[0];
+    const maxW=it.nameW-42;
+    if(ctx.measureText(nm).width>maxW){
+      while(nm.length>3 && ctx.measureText(nm+'…').width>maxW) nm=nm.slice(0,-1);
+      nm+='…';
+    }
+    ctx.fillStyle='#dfe7f0';
+    ctx.fillText(nm, X+it.pad+4, ry+it.cellH/2);
+    ctx.font='600 9.5px '+ff; ctx.fillStyle='rgba(160,166,176,.80)';
+    ctx.textAlign='right';
+    ctx.fillText(rw[1], X+it.pad+it.nameW-10, ry+it.cellH/2);
+    ctx.textAlign='left';
+
+    /* клетки по месяцам */
+    let rowSum=0, filled=0;
+    for(let c=0;c<it.ncols;c++){
+      const v=shatCell(def.id,r,c);
+      const cx=X+it.cellX0+c*it.cellW;
+      roundRect(ctx,cx+1,ry+1,it.cellW-2,it.cellH-2,5);
+      if(v!=null){
+        if(def.id==='work'){
+          const p=Math.max(0,Math.min(1,(v||0)/100));
+          ctx.fillStyle='rgba('+Math.round(224-90*p)+','+
+                        Math.round(138+60*p)+','+Math.round(60+80*p)+',.30)';
+        }else ctx.fillStyle='rgba(107,165,240,.20)';
+      }else ctx.fillStyle='rgba(18,26,38,.40)';
+      ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=lw; ctx.stroke();
+
+      if(v!=null){
+        ctx.font='700 11.5px '+ff; ctx.fillStyle='#eef4fb';
+        ctx.textAlign='right';
+        const t=String(Math.round(v*10)/10).replace('.',',');
+        ctx.fillText(t, cx+it.cellW-6, ry+it.cellH/2+0.5);
+        ctx.textAlign='left';
+        rowSum+=v; filled++; colSum[c]+=v;
+      }
+    }
+
+    /* итог по строке */
+    const sx=X+it.cellX0+it.ncols*it.cellW;
+    ctx.font='700 11.5px '+ff;
+    ctx.fillStyle=filled ? (def.id==='work' && rowSum>=100 ? '#7ed99b' : '#f0c79a')
+                         : 'rgba(160,166,176,.40)';
+    ctx.textAlign='right';
+    ctx.fillText(filled ? String(Math.round(rowSum*10)/10).replace('.',',') : '—',
+                 sx+it.sumW-10, ry+it.cellH/2+0.5);
+    ctx.textAlign='left';
+  });
+
+  /* итог по месяцам — только у материалов, у процентов он не имеет смысла */
+  if(it.foot){
+    const ry=Y+it.rowY0+it.nrows*it.cellH;
+    ctx.font='700 11px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
+    ctx.fillText('Итого за месяц', X+it.pad+4, ry+it.cellH/2);
+    for(let c=0;c<it.ncols;c++){
+      if(!colSum[c]) continue;
+      ctx.font='700 11px '+ff; ctx.fillStyle='#f0c79a';
+      ctx.textAlign='right';
+      ctx.fillText(String(Math.round(colSum[c]*10)/10).replace('.',','),
+                   X+it.cellX0+c*it.cellW+it.cellW-6, ry+it.cellH/2+0.5);
+      ctx.textAlign='left';
+    }
+  }
+
+  /* подсказка */
+  ctx.font='600 10px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
+  ctx.fillText('клик по клетке — ввести значение', X+it.pad, Y+it.h-11);
+
+  ctx.restore();
+}
+
+/* попадание в клетку шахматки */
+function shatHit(w){
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(it.type!=='shat') continue;
+    if(w.x<it.x||w.x>it.x+it.w||w.y<it.y||w.y>it.y+it.h) continue;
+    const c=Math.floor((w.x-it.x-it.cellX0)/it.cellW);
+    const r=Math.floor((w.y-it.y-it.rowY0)/it.cellH);
+    if(c<0||c>=it.ncols||r<0||r>=it.nrows) return null;
+    return {it:it, r:r, c:c};
+  }
+  return null;
+}
+
+/* ввод значения в клетку */
+function shatEdit(hit){
+  const def=hit.it.def, rw=def.rows[hit.r];
+  const cur=shatCell(def.id,hit.r,hit.c);
+  askText({
+    title:rw[0]+' · '+SHAT_MONTHS[hit.c],
+    hint:'Число, единица — '+rw[1]+'. Пустое поле стирает значение.',
+    value:(cur==null?'':String(cur)),
+    ok:'Записать'
+  }).then(v=>{
+    if(v===null) return;
+    const s=String(v).trim().replace(',','.');
+    if(s===''){ shatSet(def.id,hit.r,hit.c,null); redraw(); return; }
+    const n=parseFloat(s);
+    if(!isFinite(n)){ toast('Это не число'); return; }
+    shatSet(def.id,hit.r,hit.c,n);
+    redraw();
+  });
+}
+
 function drawCal(it,lw){
   const acc='#E8B675';
   const X=it.x, Y=it.y;
@@ -9115,6 +9378,7 @@ function drawCal(it,lw){
 
 function drawItem(it,lw){
   if(it.type==='cal'){ drawCal(it,lw); return; }
+  if(it.type==='shat'){ drawShat(it,lw); return; }
   const pal=PAL[it.color]||PAL.yellow;
 
   if(it.type==='card'){
@@ -9577,6 +9841,7 @@ function hitItem(wx,wy){
   for(let i=items.length-1;i>=0;i--){
     const it=items[i];
     if(it.type==='cal') continue;      /* у календаря своя обработка клика */
+    if(it.type==='shat') continue;     /* у шахматки тоже — по клеткам */
     if(it.type==='draw'){
       const r=(it.wd||3)+6/view.z;
       for(let k=0;k<it.pts.length;k++){
@@ -9749,6 +10014,12 @@ cv.addEventListener('pointerdown',ev=>{
   if(tool==='select'){
     const cr=calHit(w);
     if(cr && cr.kind!=='none'){ calAction(cr); return; }
+  }
+
+  /* клик по клетке шахматки — ввод значения */
+  if(tool==='select'){
+    const sh=shatHit(w);
+    if(sh){ shatEdit(sh); return; }
   }
 
   /* клик по кнопке свернуть/развернуть */
