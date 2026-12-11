@@ -7090,13 +7090,42 @@ colLoad();
 
 function pathOf(p,n){ return p? p+'/'+n : n; }
 
-/* кнопка выгрузки в Excel — рядом со «свернуть» */
+/* кнопка выгрузки в Excel — рядом со «свернуть».
+   Обычный клик: пишем в запомненную папку «Выгрузки доски».
+   Shift+клик или долгое нажатие (телефон): выбрать другую папку. */
 (function xlInit(){
   const b=document.getElementById('xlbtn');
   if(!b) return;
+
+  const go=pickNew=>{
+    b.classList.add('busy');
+    Promise.resolve(shatExportXlsx(pickNew)).finally(()=>b.classList.remove('busy'));
+  };
+
   b.addEventListener('click',e=>{
     e.stopPropagation();
-    shatExportXlsx();
+    go(e.shiftKey||e.altKey);
+  });
+
+  /* долгое нажатие — только на сенсорном экране */
+  let hold=null, held=false;
+  b.addEventListener('touchstart',()=>{
+    held=false;
+    hold=setTimeout(()=>{ held=true; go(true); },650);
+  },{passive:true});
+  const stop=()=>{ if(hold){ clearTimeout(hold); hold=null; } };
+  b.addEventListener('touchend',e=>{
+    stop();
+    if(held){ held=false; e.preventDefault(); }
+  });
+  b.addEventListener('touchcancel',stop);
+
+  /* в подсказке видно, куда пишем */
+  xlDirGet().then(h=>{
+    b.title=h
+      ? 'Выгрузить в Excel → папка «'+h.name+'\\'+XLDIR_NAME+'»\n'+
+        'Shift+клик — выбрать другую папку'
+      : 'Выгрузить в Excel. Первый раз спросит папку — потом пишет молча.';
   });
 })();
 
@@ -7203,7 +7232,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:51';
+const BOARD_VER='2026-12-11 16:58';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -10434,26 +10463,143 @@ function xlBuildBytes(){
   return xZip(files);
 }
 
-function shatExportXlsx(){
+/* --- папка выгрузки -------------------------------------------------
+   Браузер не даёт писать в произвольную папку, но даёт ВЫБРАТЬ её один
+   раз и запомнить. Выбранный каталог держим в IndexedDB: в localStorage
+   дескриптор каталога не сохранить, он не сериализуется.
+
+   Внутри выбранного каталога заводим СВОЮ подпапку «Выгрузки доски»,
+   чтобы файлы не мешались с обычными загрузками. Если пользователь
+   выбрал сразу её — второй раз не создаётся, getDirectoryHandle
+   возвращает существующую. */
+const XLDIR_NAME='Выгрузки доски';
+const XLDIR_DB='board.xldir.v1', XLDIR_STORE='dirs', XLDIR_KEY='xlsx';
+
+function xlDb(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error('нет IndexedDB'));
+    const r=indexedDB.open(XLDIR_DB,1);
+    r.onupgradeneeded=()=>{
+      if(!r.result.objectStoreNames.contains(XLDIR_STORE))
+        r.result.createObjectStore(XLDIR_STORE);
+    };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error||new Error('IndexedDB'));
+  });
+}
+function xlDirGet(){
+  return xlDb().then(db=>new Promise(res=>{
+    const tx=db.transaction(XLDIR_STORE,'readonly');
+    const q=tx.objectStore(XLDIR_STORE).get(XLDIR_KEY);
+    q.onsuccess=()=>res(q.result||null);
+    q.onerror=()=>res(null);
+  })).catch(()=>null);
+}
+function xlDirSet(h){
+  return xlDb().then(db=>new Promise(res=>{
+    const tx=db.transaction(XLDIR_STORE,'readwrite');
+    tx.objectStore(XLDIR_STORE).put(h,XLDIR_KEY);
+    tx.oncomplete=()=>res(true);
+    tx.onerror=()=>res(false);
+  })).catch(()=>false);
+}
+function xlDirForget(){
+  return xlDb().then(db=>new Promise(res=>{
+    const tx=db.transaction(XLDIR_STORE,'readwrite');
+    tx.objectStore(XLDIR_STORE).delete(XLDIR_KEY);
+    tx.oncomplete=()=>res(true);
+    tx.onerror=()=>res(false);
+  })).catch(()=>false);
+}
+
+/* разрешение на запись в сохранённый каталог.
+   granted — можно писать молча; prompt — браузер спросит;
+   denied — нужен новый выбор каталога. */
+async function xlDirPerm(h){
   try{
-    const bytes=xlBuildBytes();
-    const d=new Date(), p=n=>String(n).padStart(2,'0');
-    const nm='Шахматки ICE Tower '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.xlsx';
-    const blob=new Blob([bytes],
-      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url; a.download=nm;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(()=>{
-      URL.revokeObjectURL(url);
-      if(a.parentNode) a.parentNode.removeChild(a);
-    },2000);
-    toast('Выгружено: '+nm);
+    if(!h.queryPermission) return 'granted';
+    let st=await h.queryPermission({mode:'readwrite'});
+    if(st==='granted') return 'granted';
+    if(h.requestPermission) st=await h.requestPermission({mode:'readwrite'});
+    return st||'prompt';
+  }catch(e){ return 'denied'; }
+}
+
+/* подпапка «Выгрузки доски» внутри выбранного каталога */
+async function xlSubdir(base){
+  try{
+    return await base.getDirectoryHandle(XLDIR_NAME,{create:true});
   }catch(e){
-    toast('Не получилось выгрузить: '+(e&&e.message?e.message:'ошибка'));
+    return base;          /* не вышло создать — пишем в сам каталог */
   }
+}
+
+function xlFileName(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return 'Шахматки ICE Tower '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.xlsx';
+}
+
+/* обычное скачивание — запасной путь для Firefox, Safari и телефонов,
+   где выбора каталога нет вовсе */
+function xlDownload(bytes,nm){
+  const blob=new Blob([bytes],
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=nm;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{
+    URL.revokeObjectURL(url);
+    if(a.parentNode) a.parentNode.removeChild(a);
+  },2000);
+}
+
+/* pickNew — выбрать другую папку (Shift+клик или долгое нажатие) */
+async function shatExportXlsx(pickNew){
+  let bytes;
+  try{
+    bytes=xlBuildBytes();
+  }catch(e){
+    toast('Не получилось собрать файл: '+(e&&e.message?e.message:'ошибка'));
+    return;
+  }
+  const nm=xlFileName();
+
+  /* путь 1: браузер умеет выбор каталога (Chrome, Edge на компьютере) */
+  if(window.showDirectoryPicker){
+    try{
+      let base=null;
+      if(!pickNew){
+        base=await xlDirGet();
+        if(base){
+          const perm=await xlDirPerm(base);
+          if(perm!=='granted') base=null;
+        }
+      }
+      if(!base){
+        base=await window.showDirectoryPicker({
+          id:'board-xlsx', mode:'readwrite', startIn:'documents'
+        });
+        await xlDirSet(base);
+      }
+      const dir=await xlSubdir(base);
+      const fh=await dir.getFileHandle(nm,{create:true});
+      const w=await fh.createWritable();
+      await w.write(bytes);
+      await w.close();
+      const where=(dir.name===base.name?base.name:base.name+'\\'+dir.name);
+      toast('Сохранено: '+where+'\\'+nm);
+      return;
+    }catch(e){
+      if(e && e.name==='AbortError'){ toast('Сохранение отменено'); return; }
+      /* не получилось — молча падаем в обычное скачивание */
+    }
+  }
+
+  /* путь 2: обычное скачивание в папку загрузок браузера */
+  xlDownload(bytes,nm);
+  toast('Выгружено: '+nm);
 }
 
 function drawCal(it,lw){
