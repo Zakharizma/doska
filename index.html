@@ -7120,13 +7120,19 @@ function pathOf(p,n){ return p? p+'/'+n : n; }
   });
   b.addEventListener('touchcancel',stop);
 
-  /* в подсказке видно, куда пишем */
-  xlDirGet().then(h=>{
-    b.title=h
-      ? 'Выгрузить в Excel → папка «'+h.name+'\\'+XLDIR_NAME+'»\n'+
-        'Shift+клик — выбрать другую папку'
-      : 'Выгрузить в Excel. Первый раз спросит папку — потом пишет молча.';
-  });
+  /* подсказку обновляем ПОСЛЕ загрузки скрипта: константы папки
+     объявлены ниже по файлу, а этот блок выполняется раньше них —
+     обратиться к ним сейчас значит поймать ReferenceError. */
+  setTimeout(function(){
+    try{
+      xlDirGet().then(h=>{
+        b.title=h
+          ? 'Выгрузить в Excel → папка «'+h.name+'»\n'+
+            'Shift+клик — выбрать другую папку'
+          : 'Выгрузить в Excel. Первый раз выбери папку — потом пишет молча.';
+      });
+    }catch(e){}
+  },0);
 })();
 
 /* ================= НАПОМИНАНИЯ: СОСТОЯНИЕ =================
@@ -7232,7 +7238,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:58';
+const BOARD_VER='2026-12-11 17:09';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -10464,15 +10470,12 @@ function xlBuildBytes(){
 }
 
 /* --- папка выгрузки -------------------------------------------------
-   Браузер не даёт писать в произвольную папку, но даёт ВЫБРАТЬ её один
-   раз и запомнить. Выбранный каталог держим в IndexedDB: в localStorage
-   дескриптор каталога не сохранить, он не сериализуется.
+   Браузер не даёт странице писать в произвольную папку на диске — это
+   защита Chrome, обойти её из кода нельзя. Но можно ВЫБРАТЬ папку один
+   раз и запомнить выбор: дальше файлы ложатся туда молча, без вопросов.
 
-   Внутри выбранного каталога заводим СВОЮ подпапку «Выгрузки доски»,
-   чтобы файлы не мешались с обычными загрузками. Если пользователь
-   выбрал сразу её — второй раз не создаётся, getDirectoryHandle
-   возвращает существующую. */
-const XLDIR_NAME='Выгрузки доски';
+   Выбранный каталог держим в IndexedDB — в localStorage дескриптор
+   каталога не сохранить, он не сериализуется. */
 const XLDIR_DB='board.xldir.v1', XLDIR_STORE='dirs', XLDIR_KEY='xlsx';
 
 function xlDb(){
@@ -10525,14 +10528,7 @@ async function xlDirPerm(h){
   }catch(e){ return 'denied'; }
 }
 
-/* подпапка «Выгрузки доски» внутри выбранного каталога */
-async function xlSubdir(base){
-  try{
-    return await base.getDirectoryHandle(XLDIR_NAME,{create:true});
-  }catch(e){
-    return base;          /* не вышло создать — пишем в сам каталог */
-  }
-}
+/* подпапка больше не нужна — пишем прямо в выбранный каталог */
 
 function xlFileName(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
@@ -10583,13 +10579,12 @@ async function shatExportXlsx(pickNew){
         });
         await xlDirSet(base);
       }
-      const dir=await xlSubdir(base);
+      const dir=base;
       const fh=await dir.getFileHandle(nm,{create:true});
       const w=await fh.createWritable();
       await w.write(bytes);
       await w.close();
-      const where=(dir.name===base.name?base.name:base.name+'\\'+dir.name);
-      toast('Сохранено: '+where+'\\'+nm);
+      toast('Сохранено: '+dir.name+'\\'+nm);
       return;
     }catch(e){
       if(e && e.name==='AbortError'){ toast('Сохранение отменено'); return; }
