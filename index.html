@@ -7184,7 +7184,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 16:16';
+const BOARD_VER='2026-12-11 16:34';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8222,6 +8222,161 @@ function buildShatItem(def){
   };
 }
 
+/* ============ ВЕДОМОСТЬ РАСПРЕДЕЛЕНИЯ РАБОЧЕЙ СИЛЫ ============
+   Сделано по образцу Microsoft Project, взяты четыре вещи:
+     1) Resource Sheet — ресурсный лист: специальность, доступно человек;
+     2) Assignment — назначение: трудозатраты (чел·дн) и период «с…по…»;
+     3) Resource Usage — загрузка ресурса по периодам: сколько человек
+        нужно в каждом месяце; раскладывается из трудозатрат поровну
+        (в Project это «плоский профиль», flat contour);
+     4) Overallocation — перегрузка: месяц выше доступного числа людей
+        подсвечивается красным, как в Project.
+   Плюс гистограмма загрузки внизу — как Resource Graph.
+
+   Почему раскладка считается, а не вбивается: ГПР на доске нет,
+   но трудозатраты и период — это то, что реально известно из сметы
+   и из графика. Дальше арифметика: чел·дн / (месяцы × 21 раб. день).
+   Любую клетку можно переписать руками — ручное значение важнее
+   расчётного и хранится отдельно. */
+const LAB_KEY='board.lab.v1';
+const LAB_WD=21;                  /* рабочих дней в месяце */
+let LABV={cell:{}, row:{}, limit:0}, LAB_READY=false;
+
+function labLoad(){
+  try{ LABV=JSON.parse(localStorage.getItem(LAB_KEY)||'{}')||{}; }
+  catch(e){ LABV={}; }
+  if(!LABV.cell||typeof LABV.cell!=='object') LABV.cell={};
+  if(!LABV.row||typeof LABV.row!=='object') LABV.row={};
+  if(typeof LABV.limit!=='number') LABV.limit=0;
+  LAB_READY=true;
+}
+function labSave(){
+  try{ localStorage.setItem(LAB_KEY, JSON.stringify(LABV)); }catch(e){}
+}
+const labRowP=id=>LABV.row[id]||{};
+function labSetRow(id,p){
+  LABV.row[id]=Object.assign({},LABV.row[id]||{},p);
+  labSave();
+  try{ if(typeof syncTouch==='function') syncTouch(); }catch(e){}
+}
+/* ручное значение клетки: null — не задано */
+const labManual=(id,m)=>{
+  const e=LABV.cell[id+'|'+m];
+  if(!e) return null;
+  return (typeof e==='number')?e:((e.v==null)?null:e.v);
+};
+function labSetCell(id,m,v){
+  const empty=(v==null||v==='');
+  LABV.cell[id+'|'+m]={v:empty?null:v, u:Date.now()};
+  labSave();
+  try{ if(typeof syncTouch==='function') syncTouch(); }catch(e){}
+}
+/* расчёт из трудозатрат: ровно, как плоский профиль в Project.
+   m — индекс клетки (0…11), m0/m1 — номера месяцев в назначении (1…12). */
+function labCalc(id,m){
+  const r=labRowP(id);
+  const work=+r.w||0, m0=r.m0, m1=r.m1;
+  if(!work||m0==null||m1==null||m1<m0) return null;
+  const mo=m+1;                     /* номер месяца для сравнения с периодом */
+  if(mo<m0||mo>m1) return null;
+  return work/((m1-m0+1)*LAB_WD);
+}
+function labVal(id,m){
+  const man=labManual(id,m);
+  if(man!=null) return {v:man, manual:true};
+  const c=labCalc(id,m);
+  return {v:c, manual:false};
+}
+function labMerge(incoming){
+  if(!incoming||typeof incoming!=='object') return 0;
+  if(!LAB_READY) labLoad();
+  let n=0;
+  ['cell','row'].forEach(grp=>{
+    const src=incoming[grp]||{};
+    const dst=LABV[grp];
+    Object.keys(src).forEach(k=>{
+      const b=src[k];
+      if(!b) return;
+      const bu=(typeof b==='number')?0:(b.u||0);
+      const a=dst[k];
+      const au=!a?0:(typeof a==='number'?0:(a.u||0));
+      if(!a || bu>au){ dst[k]=b; n++; }
+    });
+  });
+  if(typeof incoming.limit==='number' && incoming.limit!==LABV.limit){
+    LABV.limit=incoming.limit; n++;
+  }
+  if(n) labSave();
+  return n;
+}
+
+const LAB_DEF={
+  id:'lab',
+  title:'ВЕДОМОСТЬ РАСПРЕДЕЛЕНИЯ РАБОЧЕЙ СИЛЫ',
+  sub:'человек в месяц · считается из трудозатрат',
+  head:'Специальность',
+  rows:[
+    ['Монтажники НВФ (кассеты)','mnt-nvf'],
+    ['Монтажники СПК','mnt-spk'],
+    ['Сварщики','weld'],
+    ['Стропальщики','sling'],
+    ['Машинисты подъёмников','lift'],
+    ['Такелажники','rig'],
+    ['Изолировщики, герметизация','seal'],
+    ['Промышленные альпинисты','alp'],
+    ['Геодезисты','geod'],
+    ['Подсобные рабочие','aux'],
+    ['Водители','drive'],
+    ['Охрана, пропускной режим','guard'],
+    ['Мастера и прорабы','fore'],
+    ['ИТР: ПТО, ОТ, качество','itr']
+  ]
+};
+
+const LAB_G={pad:22, nameW:230, cellW:46, cellH:30, headH:38, titleH:54,
+             wW:58, sW:38, eW:38, maxW:46, peakW:46, footH:30, histH:132};
+
+function buildLabItem(){
+  if(!LAB_READY) labLoad();
+  const g=LAB_G, nc=SHAT_MONTHS.length, nr=LAB_DEF.rows.length;
+  const x0=g.pad+g.nameW+nc*g.cellW;
+  const w=g.pad*2+g.nameW+nc*g.cellW+g.wW+g.sW+g.eW+g.maxW+g.peakW;
+  const h=g.titleH+g.headH+nr*g.cellH+g.footH+g.histH+g.pad;
+  return {
+    id:uid(), type:'lab', x:0, y:0, w:w, h:h,
+    path:'Ведомость/рабочая сила', lvl:0, zone:'shat', def:LAB_DEF,
+    nrows:nr, ncols:nc,
+    cellX0:g.pad+g.nameW, rowY0:g.titleH+g.headH,
+    cellW:g.cellW, cellH:g.cellH, nameW:g.nameW,
+    wX0:x0, sX0:x0+g.wW, eX0:x0+g.wW+g.sW,
+    maxX0:x0+g.wW+g.sW+g.eW, peakX0:x0+g.wW+g.sW+g.eW+g.maxW,
+    wW:g.wW, sW:g.sW, eW:g.eW, maxW:g.maxW, peakW:g.peakW,
+    footY0:g.titleH+g.headH+nr*g.cellH,
+    histY0:g.titleH+g.headH+nr*g.cellH+g.footH,
+    pad:g.pad, headH:g.headH, titleH:g.titleH, histH:g.histH
+  };
+}
+
+/* итоги: по месяцам — общая численность; по строке — пик и чел·мес */
+function labTotals(it){
+  const perMonth=new Array(it.ncols).fill(0);
+  const rows=[];
+  let peakAll=0;
+  LAB_DEF.rows.forEach((rw,ri)=>{
+    const id=rw[1];
+    let peak=0, sum=0, any=false;
+    for(let m=0;m<it.ncols;m++){
+      const q=labVal(id,m);
+      if(q.v!=null){ sum+=q.v; any=true; perMonth[m]+=q.v; if(q.v>peak) peak=q.v; }
+    }
+    if(peak>peakAll) peakAll=peak;
+    rows.push({peak:peak, sum:sum, any:any});
+  });
+  let maxTotal=0;
+  perMonth.forEach(v=>{ if(v>maxTotal) maxTotal=v; });
+  return {perMonth:perMonth, rows:rows, peakAll:peakAll, maxTotal:maxTotal};
+}
+
 /* карточки зоны «Задачи» — по одной в столбик, под календарём.
    В обычном виде архивные задачи скрыты, в режиме архива — наоборот. */
 function dayTasksNode(){
@@ -8337,6 +8492,10 @@ function buildTree(){
       out.push(it);
       y+=it.h+40;
     });
+    /* ведомость рабочей силы — третьей таблицей в том же столбце */
+    const lb=buildLabItem();
+    lb.x=0; lb.y=y; lb.zone=z;
+    out.push(lb);
     const seg=out.slice(startIdx);
     const bb=boxOf(seg);
     seg.forEach(i=>{ i.x-=bb.minX; i.y-=bb.minY; });
@@ -8591,35 +8750,42 @@ function buildTree(){
     });
   }
 
-  /* ── левая полоса: ICE Tower, правее неё ФАСАДЫ ──────────────
-     Обе зоны ставим АБСОЛЮТНО, а не «сдвигом остальных»: сдвиг
-     сдвигает и уже поставленную зону, из-за этого рамки наезжали.
-     Ширину берём СВЕЖИМ boxOf — поле box у зоны посчитано до
-     сдвигов и к этому моменту устарело. */
-  const placeZoneLeft=(z,left)=>{
+  /* ── левая полоса: сверху ICE Tower и правее ФАСАДЫ, под ними шахматки ──
+     Зоны ставим АБСОЛЮТНО, а не «сдвигом остальных»: сдвиг сдвигает и уже
+     поставленную зону, из-за этого рамки наезжали. Ширину берём СВЕЖИМ
+     boxOf — поле box у зоны посчитано до сдвигов и к этому моменту устарело. */
+  const placeZoneLeft=(z,left,top)=>{
     if(!z||!z.seg.length) return;
     const b=boxOf(z.seg);
-    z.seg.forEach(i=>{ i.x += left - b.minX; i.y -= b.minY; });
+    z.seg.forEach(i=>{ i.x += left - b.minX; i.y += (top||0) - b.minY; });
   };
   const shatW = (shatZ&&shatZ.seg.length) ? boxOf(shatZ.seg).w : 0;
   const iceW = (iceZ&&iceZ.seg.length) ? boxOf(iceZ.seg).w : 0;
   const фасадW = (фасадZ&&фасадZ.seg.length) ? boxOf(фасадZ.seg).w : 0;
-  /* шахматки — самый левый край, дальше ICE Tower, правее ФАСАДЫ */
-  const shatLeft = 0;
-  const iceLeft = shatW ? shatW + ZONEGAP : 0;
-  const фасадLeft = iceLeft + (iceW ? iceW + ZONEGAP : 0);
+  const iceH = (iceZ&&iceZ.seg.length) ? boxOf(iceZ.seg).h : 0;
+  const фасадH = (фасадZ&&фасадZ.seg.length) ? boxOf(фасадZ.seg).h : 0;
 
-  /* всё, что не в этих трёх зонах, отодвигаем вправо на их общую ширину */
-  const leftTotal = (shatW?shatW+ZONEGAP:0) + (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
+  /* верхний ряд: ICE Tower слева, ФАСАДЫ правее него */
+  const iceLeft = 0;
+  const фасадLeft = iceW ? iceW + ZONEGAP : 0;
+  const topW = (iceW?iceW+ZONEGAP:0) + (фасадW?фасадW+ZONEGAP:0);
+  const topH = Math.max(iceH, фасадH);
+
+  /* шахматки — во всю ширину под верхним рядом */
+  const shatLeft = 0;
+  const shatTop = topH ? topH + ZONEGAP : 0;
+
+  /* всё, что не в этих трёх зонах, отодвигаем вправо на ширину полосы */
+  const leftTotal = Math.max(topW, shatW ? shatW+ZONEGAP : 0);
   out.forEach(i=>{
     if(shatZ && shatZ.seg.indexOf(i)>=0) return;
     if(iceZ && iceZ.seg.indexOf(i)>=0) return;
     if(фасадZ && фасадZ.seg.indexOf(i)>=0) return;
     i.x += leftTotal;
   });
-  placeZoneLeft(shatZ, shatLeft);
-  placeZoneLeft(iceZ, iceLeft);
-  placeZoneLeft(фасадZ, фасадLeft);
+  placeZoneLeft(iceZ, iceLeft, 0);
+  placeZoneLeft(фасадZ, фасадLeft, 0);
+  placeZoneLeft(shatZ, shatLeft, shatTop);
 
   /* всё содержимое центрируем по X, верх подтягиваем к нулю */
   const allX=out.map(i=>i.x), allX2=out.map(i=>i.x+i.w), allY=out.map(i=>i.y);
@@ -8638,7 +8804,7 @@ function buildTree(){
   };
   addZone([calIt], 'КАЛЕНДАРЬ', '#E8B675');
   addZone(dayZ&&dayZ.seg, 'ЗАДАЧИ · '+dayTitle(SELDAY), '#E8B675');
-  addZone(shatZ&&shatZ.seg, 'ШАХМАТКИ', '#E8B675');
+  addZone(shatZ&&shatZ.seg, 'ШАХМАТКИ · РЕСУРСЫ', '#E8B675');
   addZone(фасадZ&&фасадZ.seg, 'ФАСАДЫ', '#E8B675');
   addZone(iceZ&&iceZ.seg, 'ICE TOWER', '#E8B675');
   addZone(mainZ&&mainZ.seg, 'life', '#E8B675');
@@ -9374,6 +9540,365 @@ function shatEdit(hit){
   });
 }
 
+/* ============ РИСОВАНИЕ ВЕДОМОСТИ РАБОЧЕЙ СИЛЫ ============ */
+function drawLab(it,lw){
+  const X=it.x, Y=it.y;
+  const ff='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  const acc='#8FC9C0';
+  const lf=v=>{
+    if(v==null) return '—';
+    const r=Math.round(v*10)/10;
+    return String(r).replace('.',',');
+  };
+  ctx.save();
+
+  roundRect(ctx,X,Y,it.w,it.h,14);
+  ctx.fillStyle='rgba(68,73,81,.62)'; ctx.fill();
+  ctx.strokeStyle='rgba(143,201,192,.38)'; ctx.lineWidth=lw; ctx.stroke();
+
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  ctx.font='700 16px '+ff; ctx.fillStyle='#eaf4f1';
+  ctx.fillText(LAB_DEF.title, X+it.pad, Y+26);
+  ctx.font='600 11px '+ff; ctx.fillStyle='rgba(143,201,192,.75)';
+  ctx.textAlign='right';
+  ctx.fillText(LAB_DEF.sub, X+it.w-it.pad-108, Y+26);
+
+  /* кнопка лимита — справа под заголовком */
+  const bx=X+it.w-it.pad-96, by=Y+10;
+  roundRect(ctx,bx,by,96,24,7);
+  ctx.fillStyle=LABV.limit?'rgba(240,199,154,.20)':'rgba(255,255,255,.06)';
+  ctx.fill();
+  ctx.strokeStyle=LABV.limit?'rgba(240,199,154,.55)':'rgba(255,255,255,.14)';
+  ctx.lineWidth=lw; ctx.stroke();
+  ctx.font='700 10px '+ff;
+  ctx.fillStyle=LABV.limit?'#f0c79a':'rgba(200,206,214,.80)';
+  ctx.textAlign='center';
+  ctx.fillText(LABV.limit?('лимит '+LABV.limit):'задать лимит', bx+48, by+12);
+  ctx.textAlign='left';
+
+  /* шапка */
+  const hy=Y+it.titleH;
+  ctx.font='700 10.5px '+ff; ctx.fillStyle='rgba(143,201,192,.95)';
+  ctx.fillText(LAB_DEF.head, X+it.pad, hy+it.headH/2);
+  ctx.textAlign='center';
+  for(let m=0;m<it.ncols;m++){
+    ctx.fillText(SHAT_MONTHS[m], X+it.cellX0+m*it.cellW+it.cellW/2, hy+it.headH/2);
+  }
+  ctx.font='700 9.5px '+ff;
+  const hdrs=[['Чел·дн',it.wX0,it.wW],['С',it.sX0,it.sW],['По',it.eX0,it.eW],
+              ['Макс',it.maxX0,it.maxW],['Пик',it.peakX0,it.peakW]];
+  hdrs.forEach(h=>{ ctx.fillText(h[0], X+h[1]+h[2]/2, hy+it.headH/2); });
+  ctx.textAlign='left';
+  ctx.strokeStyle='rgba(143,201,192,.28)'; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(X+it.pad, hy+it.headH);
+  ctx.lineTo(X+it.w-it.pad, hy+it.headH); ctx.stroke();
+
+  const T=labTotals(it);
+  const limit=+LABV.limit||0;
+
+  LAB_DEF.rows.forEach((rw,r)=>{
+    const id=rw[1], p=labRowP(id);
+    const ry=Y+it.rowY0+r*it.cellH;
+    if(r%2){
+      roundRect(ctx,X+it.pad,ry,it.w-it.pad*2,it.cellH,6);
+      ctx.fillStyle='rgba(255,255,255,.022)'; ctx.fill();
+    }
+    /* название специальности */
+    ctx.font='600 11.5px '+ff;
+    let nm=rw[0];
+    const maxW=it.nameW-14;
+    if(ctx.measureText(nm).width>maxW){
+      while(nm.length>3 && ctx.measureText(nm+'…').width>maxW) nm=nm.slice(0,-1);
+      nm+='…';
+    }
+    ctx.fillStyle='#dfe7f0';
+    ctx.fillText(nm, X+it.pad+4, ry+it.cellH/2);
+
+    /* клетки месяцев */
+    const cap=+p.max||0;
+    for(let m=0;m<it.ncols;m++){
+      const q=labVal(id,m);
+      const cx=X+it.cellX0+m*it.cellW;
+      roundRect(ctx,cx+1,ry+1,it.cellW-2,it.cellH-2,5);
+      if(q.v==null) ctx.fillStyle='rgba(18,26,38,.40)';
+      else if(cap>0 && q.v>cap) ctx.fillStyle='rgba(240,120,110,.20)';
+      else if(q.manual) ctx.fillStyle='rgba(143,201,192,.24)';
+      else ctx.fillStyle='rgba(143,201,192,.11)';
+      ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=lw; ctx.stroke();
+
+      if(q.v!=null){
+        const over=(cap>0 && q.v>cap);
+        ctx.font=(q.manual?'700 11.5px ':'600 11.5px ')+ff;
+        ctx.fillStyle=over?'#f09088':(q.manual?'#eaf4f1':'rgba(180,225,218,.92)');
+        ctx.textAlign='center';
+        ctx.fillText(lf(q.v), cx+it.cellW/2, ry+it.cellH/2+0.5);
+        ctx.textAlign='left';
+      }
+    }
+
+    /* правый блок: трудозатраты, период, доступно, пик */
+    const rr=T.rows[r];
+    ctx.textAlign='center';
+    ctx.font='600 11px '+ff;
+    ctx.fillStyle=p.w?'rgba(143,201,192,.95)':'rgba(160,166,176,.40)';
+    ctx.fillText(p.w?lf(p.w):'—', X+it.wX0+it.wW/2, ry+it.cellH/2+0.5);
+    ctx.fillStyle=p.m0?'#dfe7f0':'rgba(160,166,176,.40)';
+    ctx.fillText(p.m0?('М'+p.m0):'—', X+it.sX0+it.sW/2, ry+it.cellH/2+0.5);
+    ctx.fillText(p.m1?('М'+p.m1):'—', X+it.eX0+it.eW/2, ry+it.cellH/2+0.5);
+    ctx.fillStyle=cap?'#dfe7f0':'rgba(160,166,176,.40)';
+    ctx.fillText(cap?String(cap):'—', X+it.maxX0+it.maxW/2, ry+it.cellH/2+0.5);
+    const pk=Math.round(rr.peak*10)/10;
+    ctx.font='700 11px '+ff;
+    ctx.fillStyle=rr.any?(cap>0&&pk>cap?'#f09088':'#f0c79a'):'rgba(160,166,176,.40)';
+    ctx.fillText(rr.any?lf(pk):'—', X+it.peakX0+it.peakW/2, ry+it.cellH/2+0.5);
+    ctx.textAlign='left';
+  });
+
+  /* итоговая строка: общая численность по месяцам */
+  const fy=Y+it.footY0;
+  roundRect(ctx,X+it.pad,fy,it.w-it.pad*2,it.footH,6);
+  ctx.fillStyle='rgba(143,201,192,.13)'; ctx.fill();
+  ctx.font='700 11px '+ff; ctx.fillStyle='rgba(143,201,192,.98)';
+  ctx.fillText('Всего, чел', X+it.pad+4, fy+it.footH/2);
+  ctx.textAlign='center';
+  for(let m=0;m<it.ncols;m++){
+    const v=T.perMonth[m];
+    if(!v) continue;
+    const over=(limit>0 && v>limit);
+    ctx.font='700 12px '+ff;
+    ctx.fillStyle=over?'#f09088':'#eaf4f1';
+    ctx.fillText(lf(v), X+it.cellX0+m*it.cellW+it.cellW/2, fy+it.footH/2+0.5);
+  }
+  /* справа — суммарные трудозатраты */
+  let sumW=0;
+  LAB_DEF.rows.forEach(rw=>{ sumW+=(+labRowP(rw[1]).w||0); });
+  ctx.font='700 11px '+ff; ctx.fillStyle='rgba(143,201,192,.95)';
+  ctx.fillText(sumW?lf(sumW):'—', X+it.wX0+it.wW/2, fy+it.footH/2+0.5);
+  ctx.fillText(limit?String(limit):'—', X+it.maxX0+it.maxW/2, fy+it.footH/2+0.5);
+  ctx.textAlign='left';
+
+  /* ── гистограмма загрузки, как Resource Graph в Project ── */
+  const gx0=X+it.cellX0, gw=it.ncols*it.cellW;
+  const gy0=Y+it.histY0+14, gh=it.histH-46;
+  const top=Math.max(T.maxTotal, limit, 1);
+
+  /* сетка и подписи шкалы */
+  ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=lw;
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0+gh); ctx.lineTo(gx0+gw, gy0+gh);
+  ctx.stroke();
+  ctx.font='600 9px '+ff; ctx.fillStyle='rgba(160,166,176,.65)';
+  ctx.textAlign='right';
+  ctx.fillText(String(Math.round(top)), gx0-6, gy0+5);
+  ctx.fillText('0', gx0-6, gy0+gh);
+  ctx.textAlign='left';
+  ctx.font='700 9.5px '+ff; ctx.fillStyle='rgba(143,201,192,.90)';
+  ctx.fillText('ЗАГРУЗКА, ЧЕЛ', gx0, Y+it.histY0+4);
+
+  /* столбики по месяцам */
+  const bw=it.cellW-10;
+  for(let m=0;m<it.ncols;m++){
+    const v=T.perMonth[m];
+    if(!v) continue;
+    const hgt=Math.max(2,(v/top)*gh);
+    const bx=gx0+m*it.cellW+(it.cellW-bw)/2;
+    const by=gy0+gh-hgt;
+    const over=(limit>0 && v>limit);
+    roundRect(ctx,bx,by,bw,hgt,3);
+    ctx.fillStyle=over?'rgba(240,120,110,.72)':'rgba(143,201,192,.62)';
+    ctx.fill();
+    if(v>0){
+      ctx.font='700 8.5px '+ff;
+      ctx.fillStyle=over?'#f0a49c':'rgba(220,245,240,.90)';
+      ctx.textAlign='center';
+      ctx.fillText(lf(v), bx+bw/2, by-6);
+      ctx.textAlign='left';
+    }
+  }
+
+  /* линия лимита по бытовкам / пропускам */
+  if(limit>0){
+    const ly=gy0+gh-Math.min(1,limit/top)*gh;
+    ctx.save();
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle='rgba(240,199,154,.80)'; ctx.lineWidth=lw;
+    ctx.beginPath(); ctx.moveTo(gx0,ly); ctx.lineTo(gx0+gw,ly); ctx.stroke();
+    ctx.restore();
+    ctx.font='700 9px '+ff; ctx.fillStyle='rgba(240,199,154,.90)';
+    ctx.textAlign='right';
+    ctx.fillText('лимит '+limit, gx0+gw-4, ly-6);
+    ctx.textAlign='left';
+  }
+
+  /* подсказка */
+  ctx.font='600 10px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
+  ctx.fillText('клетка — ручная правка · Чел·дн, С, По, Макс — назначение; '+
+               'перегрузка красным', X+it.pad, Y+it.h-11);
+
+  ctx.restore();
+}
+
+/* попадание в ведомость: клетка месяца или колонка назначения */
+function labHit(w){
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(it.type!=='lab') continue;
+    if(w.x<it.x||w.x>it.x+it.w||w.y<it.y||w.y>it.y+it.h) continue;
+    /* кнопка лимита в правом верхнем углу карточки */
+    const bx=it.x+it.w-it.pad-96, by=it.y+10;
+    if(w.x>=bx && w.x<=bx+96 && w.y>=by && w.y<=by+24) return {it:it, kind:'limit'};
+    const r=Math.floor((w.y-it.y-it.rowY0)/it.cellH);
+    if(r<0||r>=it.nrows) return null;
+    const lx=w.x-it.x;
+    if(lx>=it.cellX0 && lx<it.cellX0+it.ncols*it.cellW){
+      const c=Math.floor((lx-it.cellX0)/it.cellW);
+      if(c<0||c>=it.ncols) return null;
+      return {it:it, r:r, c:c, kind:'cell'};
+    }
+    const cols=[['w',it.wX0,it.wW],['s',it.sX0,it.sW],['e',it.eX0,it.eW],
+                ['max',it.maxX0,it.maxW]];
+    for(let k=0;k<cols.length;k++){
+      if(lx>=cols[k][1] && lx<cols[k][1]+cols[k][2]){
+        return {it:it, r:r, kind:cols[k][0]};
+      }
+    }
+    return null;
+  }
+  return null;
+}
+
+/* попадание пальцем по ведомости: клетки мелкие, целимся в ближайшую */
+function labHitTouch(cx,cy){
+  const z=view.z;
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(it.type!=='lab') continue;
+    const sx0=(it.x-view.x)*z+W/2, sy0=(it.y-view.y)*z+H/2;
+    if(cx<sx0-10||cx>sx0+it.w*z+10||cy<sy0-10||cy>sy0+it.h*z+10) continue;
+    /* кнопка лимита */
+    const bxs=sx0+(it.w-it.pad-96)*z, bys=sy0+10*z;
+    if(cx>=bxs-6 && cx<=bxs+96*z+6 && cy>=bys-8 && cy<=bys+24*z+8){
+      return {it:it, kind:'limit'};
+    }
+    const ch=it.cellH*z;
+    const gy=sy0+it.rowY0*z;
+    const r=Math.round((cy-(gy+ch/2))/ch);
+    if(r<0||r>=it.nrows) return null;
+    const lx=(cx-sx0)/z;
+    const cw=it.cellW*z;
+    const gx=sx0+it.cellX0*z;
+    if(lx>=it.cellX0-cw/2 && lx<it.cellX0+it.ncols*it.cellW){
+      const c=Math.round((cx-(gx+cw/2))/cw);
+      if(c<0||c>=it.ncols) return null;
+      return {it:it, r:r, c:c, kind:'cell'};
+    }
+    const cols=[['w',it.wX0,it.wW],['s',it.sX0,it.sW],['e',it.eX0,it.eW],
+                ['max',it.maxX0,it.maxW]];
+    for(let k=0;k<cols.length;k++){
+      const x0=sx0+cols[k][1]*z, x1=x0+cols[k][2]*z;
+      if(cx>=x0-4 && cx<=x1+4) return {it:it, r:r, kind:cols[k][0]};
+    }
+    return null;
+  }
+  return null;
+}
+
+/* ввод: клетка — человек за месяц, колонки — назначение ресурса */
+function labEdit(hit){
+  if(hit.kind==='limit'){
+    askText({
+      title:'Вместимость по бытовкам и пропускам',
+      hint:'Сколько человек всего может быть на объекте одновременно. '+
+           'Месяцы выше этого числа подсвечиваются красным.',
+      value:(LABV.limit?String(LABV.limit):''),
+      ok:'Записать'
+    }).then(v=>{
+      if(v===null) return;
+      const s=String(v).trim().replace(',','.');
+      if(s===''){ LABV.limit=0; labSave(); redraw(); return; }
+      const n=parseFloat(s);
+      if(!isFinite(n)||n<0){ toast('Это не число'); return; }
+      LABV.limit=n; labSave();
+      try{ if(typeof syncTouch==='function') syncTouch(); }catch(e){}
+      redraw();
+    });
+    return;
+  }
+  const rw=LAB_DEF.rows[hit.r];
+  const id=rw[1], p=labRowP(id);
+
+  if(hit.kind==='cell'){
+    const q=labVal(id,hit.c);
+    askText({
+      title:rw[0]+' · '+SHAT_MONTHS[hit.c],
+      hint:'Человек в этом месяце. Пустое поле возвращает расчёт из трудозатрат.',
+      value:(q.v==null?'':String(Math.round(q.v*10)/10)),
+      ok:'Записать'
+    }).then(v=>{
+      if(v===null) return;
+      const s=String(v).trim().replace(',','.');
+      if(s===''){ labSetCell(id,hit.c,null); redraw(); return; }
+      const n=parseFloat(s);
+      if(!isFinite(n)||n<0){ toast('Это не число'); return; }
+      labSetCell(id,hit.c,n); redraw();
+    });
+    return;
+  }
+
+  if(hit.kind==='w'){
+    askText({
+      title:rw[0]+' · трудозатраты',
+      hint:'Всего чел·дн на весь период. Раскладывается поровну по месяцам периода '+
+           '(21 рабочий день в месяце). Пустое поле убирает расчёт.',
+      value:(p.w?String(p.w):''),
+      ok:'Записать'
+    }).then(v=>{
+      if(v===null) return;
+      const s=String(v).trim().replace(',','.');
+      if(s===''){ labSetRow(id,{w:null}); redraw(); return; }
+      const n=parseFloat(s);
+      if(!isFinite(n)||n<0){ toast('Это не число'); return; }
+      labSetRow(id,{w:n}); redraw();
+    });
+    return;
+  }
+
+  if(hit.kind==='max'){
+    askText({
+      title:rw[0]+' · доступно человек',
+      hint:'Сколько человек этой специальности есть в наличии. Месяц выше — '+
+           'подсветится красным как перегрузка (в Project это overallocation).',
+      value:(p.max?String(p.max):''),
+      ok:'Записать'
+    }).then(v=>{
+      if(v===null) return;
+      const s=String(v).trim().replace(',','.');
+      if(s===''){ labSetRow(id,{max:null}); redraw(); return; }
+      const n=parseFloat(s);
+      if(!isFinite(n)||n<0){ toast('Это не число'); return; }
+      labSetRow(id,{max:n}); redraw();
+    });
+    return;
+  }
+
+  const isStart=(hit.kind==='s');
+  askText({
+    title:rw[0]+' · '+(isStart?'начало периода':'конец периода'),
+    hint:'Номер месяца от 1 до 12. Задай начало и конец — трудозатраты '+
+         'разложатся по этому отрезку.',
+    value:String((isStart?p.m0:p.m1)||''),
+    ok:'Записать'
+  }).then(v=>{
+    if(v===null) return;
+    const s=String(v).trim().replace(',','.');
+    if(s===''){ labSetRow(id,isStart?{m0:null}:{m1:null}); redraw(); return; }
+    const n=parseInt(s,10);
+    if(!isFinite(n)||n<1||n>12){ toast('Нужен номер месяца 1…12'); return; }
+    labSetRow(id,isStart?{m0:n}:{m1:n}); redraw();
+  });
+}
+
 function drawCal(it,lw){
   const acc='#E8B675';
   const X=it.x, Y=it.y;
@@ -9547,6 +10072,7 @@ function drawCal(it,lw){
 function drawItem(it,lw){
   if(it.type==='cal'){ drawCal(it,lw); return; }
   if(it.type==='shat'){ drawShat(it,lw); return; }
+  if(it.type==='lab'){ drawLab(it,lw); return; }
   const pal=PAL[it.color]||PAL.yellow;
 
   if(it.type==='card'){
@@ -10010,6 +10536,7 @@ function hitItem(wx,wy){
     const it=items[i];
     if(it.type==='cal') continue;      /* у календаря своя обработка клика */
     if(it.type==='shat') continue;     /* у шахматки тоже — по клеткам */
+    if(it.type==='lab') continue;      /* ведомость рабочей силы — по клеткам */
     if(it.type==='draw'){
       const r=(it.wd||3)+6/view.z;
       for(let k=0;k<it.pts.length;k++){
@@ -10188,6 +10715,8 @@ cv.addEventListener('pointerdown',ev=>{
   if(tool==='select'){
     const sh=shatHit(w);
     if(sh){ shatEdit(sh); return; }
+    const lb=labHit(w);
+    if(lb){ labEdit(lb); return; }
   }
 
   /* клик по кнопке свернуть/развернуть */
@@ -10535,6 +11064,9 @@ cv.addEventListener('touchend',ev=>{
       if(sh.small) shatAskKind(sh,T.x0,T.y0); else shatEdit(sh);
       return;
     }
+    /* ведомость рабочей силы — так же по экрану */
+    const lb=labHitTouch(T.x0,T.y0);
+    if(lb){ T.mode=null; labEdit(lb); return; }
     /* галочка чек-листа */
     const ck=chkAt(w);
     if(ck){
@@ -12348,6 +12880,10 @@ async function syncPull(quiet){
     const rsh=doc.shat||{};
     const sch=shatMerge(rsh);
     if(sch) changed+=sch;
+    /* ведомость рабочей силы */
+    const rlb=doc.lab||{};
+    const lch=labMerge(rlb);
+    if(lch) changed+=lch;
     if(changed){
       remLevels(); remSave();
       try{ relayout(null); }catch(e){}
@@ -12370,7 +12906,7 @@ async function syncPush(){
   try{
     syncStatus('сохраняю…');
     await syncEnsureBranch();
-    const doc={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, v:1, at:Date.now()};
+    const doc={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, lab:LABV, v:1, at:Date.now()};
     const body={message:'напоминания '+new Date().toISOString().slice(0,16),
                 content:b64enc(JSON.stringify(doc)), branch:SYNC.branch||'main'};
     if(SYNC.sha) body.sha=SYNC.sha;
@@ -12380,7 +12916,7 @@ async function syncPush(){
       syncBusy=false;
       await syncPull(true);
       syncBusy=true;
-      const doc2={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, v:1, at:Date.now()};
+      const doc2={rem:REM, del:DEL, done:DONE, rtx:RTX, rtxu:RTXU, shat:SHATV, lab:LABV, v:1, at:Date.now()};
       const b2={message:'напоминания '+new Date().toISOString().slice(0,16),
                 content:b64enc(JSON.stringify(doc2)), branch:SYNC.branch||'main'};
       if(SYNC.sha) b2.sha=SYNC.sha;
