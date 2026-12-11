@@ -7175,7 +7175,7 @@ const RTXU_KEY='board.rtxu.v1';
 /* Версия сборки. Видна в панели «Напоминания» мелким шрифтом.
    Нужна ровно для одного: отличить старую страницу из кеша GitHub Pages
    от настоящей ошибки. Если версия старая — правки и не должны сохраняться. */
-const BOARD_VER='2026-12-11 15:38';
+const BOARD_VER='2026-12-11 15:45';
 /* сколько карточек с сохранённым текстом — видно рядом с версией */
 function showVer(){
   const v=document.getElementById('verState');
@@ -8093,10 +8093,18 @@ function shatLoad(){
 function shatSave(){
   try{ localStorage.setItem(SHAT_KEY, JSON.stringify(SHATV)); }catch(e){}
 }
-const shatCell=(id,r,c)=>SHATV[id+'|'+r+'|'+c];
-function shatSet(id,r,c,v){
-  const k=id+'|'+r+'|'+c;
-  if(v==null || v==='') delete SHATV[k]; else SHATV[k]=v;
+/* значение клетки: k — 'p' план или 'f' факт.
+   Ключ старого формата (без вида) читаем как факт — данные не теряются. */
+const shatCell=(id,r,c,k)=>{
+  const v=SHATV[id+'|'+r+'|'+c+'|'+k];
+  if(v!=null) return v;
+  if(k==='f'){ const old=SHATV[id+'|'+r+'|'+c]; return old!=null?old:null; }
+  return null;
+};
+function shatSet(id,r,c,k,v){
+  const key=id+'|'+r+'|'+c+'|'+k;
+  if(v==null || v==='') delete SHATV[key]; else SHATV[key]=v;
+  if(k==='f') delete SHATV[id+'|'+r+'|'+c];
   shatSave();
 }
 
@@ -8104,8 +8112,8 @@ const SHAT_MONTHS=['М1','М2','М3','М4','М5','М6','М7','М8','М9','М10',
 
 const SHAT_DEF=[
   {id:'work', title:'ШАХМАТКА · ВЫПОЛНЕНИЕ РАБОТ',
-   sub:'факт за месяц, % от объёма по ГПР',
-   head:'Вид работ', sum:'Итого, %',
+   sub:'план и факт за месяц, % от объёма по ГПР',
+   head:'Вид работ', foot:1, footLabel:'Итого, п.п.',
    rows:[
      ['Кронштейны и анкеровка','%'],
      ['Утепление и ветрозащита','%'],
@@ -8125,8 +8133,8 @@ const SHAT_DEF=[
      ['Приёмка, АОСР','%']
    ]},
   {id:'mat', title:'ШАХМАТКА · МАТЕРИАЛЫ',
-   sub:'поступление за месяц',
-   head:'Материал', sum:'Итого',
+   sub:'план закупки и факт поступления за месяц',
+   head:'Материал', foot:1, footLabel:'Итого за месяц',
    rows:[
      ['Профиль ALUTECH ALT F50','м'],
      ['Профиль ALUTECH ALT F60','м'],
@@ -8146,21 +8154,28 @@ const SHAT_DEF=[
    ]}
 ];
 
-/* геометрия таблицы: одна на обе, чтобы колонки стояли друг под другом */
-const SHAT_G={pad:22, nameW:246, cellW:54, cellH:28, headH:34, titleH:54, sumW:74};
+/* геометрия таблицы: одна на обе, чтобы колонки стояли друг под другом.
+   Клетка месяца разделена по горизонтали: сверху план, снизу факт.
+   Справа три колонки — план, факт и отклонение. */
+const SHAT_G={pad:22, nameW:246, cellW:56, cellH:34, headH:38, titleH:54,
+              planW:64, factW:64, devW:70};
 
 function buildShatItem(def){
   if(!SHAT_READY) shatLoad();
   const g=SHAT_G, nc=SHAT_MONTHS.length, nr=def.rows.length;
-  const foot=(def.id==='mat')?1:0;
-  const w=g.pad*2 + g.nameW + nc*g.cellW + g.sumW;
+  const foot=def.foot?1:0;
+  const w=g.pad*2 + g.nameW + nc*g.cellW + g.planW + g.factW + g.devW;
   const h=g.titleH + g.headH + (nr+foot)*g.cellH + g.pad;
   return {
     id:uid(), type:'shat', x:0, y:0, w:w, h:h,
     path:'Шахматка/'+def.id, lvl:0, zone:'shat', def:def,
     nrows:nr, ncols:nc, foot:foot,
     cellX0:g.pad+g.nameW, rowY0:g.titleH+g.headH,
-    cellW:g.cellW, cellH:g.cellH, nameW:g.nameW, sumW:g.sumW,
+    cellW:g.cellW, cellH:g.cellH, nameW:g.nameW,
+    planX0:g.pad+g.nameW+nc*g.cellW,
+    factX0:g.pad+g.nameW+nc*g.cellW+g.planW,
+    devX0:g.pad+g.nameW+nc*g.cellW+g.planW+g.factW,
+    planW:g.planW, factW:g.factW, devW:g.devW,
     pad:g.pad, headH:g.headH, titleH:g.titleH
   };
 }
@@ -9061,6 +9076,16 @@ function drawZone(z,lw){
 function drawShat(it,lw){
   const X=it.x, Y=it.y, def=it.def;
   const ff='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  const fmt=v=>{
+    if(v==null) return '—';
+    const r=Math.round(v*10)/10;
+    return String(r).replace('.',',');
+  };
+  const sgn=v=>{
+    const r=Math.round(v*10)/10;
+    if(Math.abs(r)<0.05) return '0';
+    return (r>0?'+':'')+String(r).replace('.',',');
+  };
   ctx.save();
 
   roundRect(ctx,X,Y,it.w,it.h,14);
@@ -9075,7 +9100,7 @@ function drawShat(it,lw){
   ctx.fillText(def.sub, X+it.w-it.pad, Y+26);
   ctx.textAlign='left';
 
-  /* шапка: названия месяцев и колонка «Итого» */
+  /* шапка: месяцы, затем план / факт / отклонение */
   const hy=Y+it.titleH;
   ctx.font='700 10.5px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
   ctx.fillText(def.head, X+it.pad, hy+it.headH/2);
@@ -9083,13 +9108,20 @@ function drawShat(it,lw){
   for(let c=0;c<it.ncols;c++){
     ctx.fillText(SHAT_MONTHS[c], X+it.cellX0+c*it.cellW+it.cellW/2, hy+it.headH/2);
   }
-  ctx.fillText(def.sum, X+it.cellX0+it.ncols*it.cellW+it.sumW/2, hy+it.headH/2);
+  ctx.fillStyle='rgba(150,190,240,.95)';
+  ctx.fillText('План', X+it.planX0+it.planW/2, hy+it.headH/2);
+  ctx.fillStyle='rgba(240,199,154,.95)';
+  ctx.fillText('Факт', X+it.factX0+it.factW/2, hy+it.headH/2);
+  ctx.fillStyle='rgba(232,182,117,.95)';
+  ctx.fillText('Откл.', X+it.devX0+it.devW/2, hy+it.headH/2);
   ctx.textAlign='left';
   ctx.strokeStyle='rgba(232,182,117,.26)'; ctx.lineWidth=lw;
   ctx.beginPath(); ctx.moveTo(X+it.pad, hy+it.headH);
   ctx.lineTo(X+it.w-it.pad, hy+it.headH); ctx.stroke();
 
-  const colSum=new Array(it.ncols).fill(0);
+  /* суммы по месяцам — для итоговой строки */
+  const cP=new Array(it.ncols).fill(0), cF=new Array(it.ncols).fill(0);
+  let tP=0, tF=0;
 
   def.rows.forEach((rw,r)=>{
     const ry=Y+it.rowY0+r*it.cellH;
@@ -9113,66 +9145,115 @@ function drawShat(it,lw){
     ctx.fillText(rw[1], X+it.pad+it.nameW-10, ry+it.cellH/2);
     ctx.textAlign='left';
 
-    /* клетки по месяцам */
-    let rowSum=0, filled=0;
+    let rowP=0, rowF=0, hasP=false, hasF=false;
+
     for(let c=0;c<it.ncols;c++){
-      const v=shatCell(def.id,r,c);
+      const p=shatCell(def.id,r,c,'p'), f=shatCell(def.id,r,c,'f');
       const cx=X+it.cellX0+c*it.cellW;
+
       roundRect(ctx,cx+1,ry+1,it.cellW-2,it.cellH-2,5);
-      if(v!=null){
-        if(def.id==='work'){
-          const p=Math.max(0,Math.min(1,(v||0)/100));
-          ctx.fillStyle='rgba('+Math.round(224-90*p)+','+
-                        Math.round(138+60*p)+','+Math.round(60+80*p)+',.30)';
-        }else ctx.fillStyle='rgba(107,165,240,.20)';
-      }else ctx.fillStyle='rgba(18,26,38,.40)';
+      ctx.fillStyle=(p!=null||f!=null) ? 'rgba(30,42,58,.55)' : 'rgba(18,26,38,.40)';
       ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=lw; ctx.stroke();
 
-      if(v!=null){
-        ctx.font='700 11.5px '+ff; ctx.fillStyle='#eef4fb';
-        ctx.textAlign='right';
-        const t=String(Math.round(v*10)/10).replace('.',',');
-        ctx.fillText(t, cx+it.cellW-6, ry+it.cellH/2+0.5);
-        ctx.textAlign='left';
-        rowSum+=v; filled++; colSum[c]+=v;
+      /* разделитель план/факт внутри клетки */
+      ctx.strokeStyle='rgba(255,255,255,.10)';
+      ctx.beginPath();
+      ctx.moveTo(cx+5, ry+it.cellH/2); ctx.lineTo(cx+it.cellW-5, ry+it.cellH/2);
+      ctx.stroke();
+
+      ctx.textAlign='right';
+      if(p!=null){
+        ctx.font='600 10.5px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
+        ctx.fillText(fmt(p), cx+it.cellW-5, ry+it.cellH/4+0.5);
+        rowP+=p; hasP=true; cP[c]+=p;
       }
+      if(f!=null){
+        const ok=(p==null)||(f>=p-1e-9);
+        ctx.font='700 10.5px '+ff;
+        ctx.fillStyle=ok?'#8fe0a8':'#f09088';
+        ctx.fillText(fmt(f), cx+it.cellW-5, ry+it.cellH*3/4+0.5);
+        rowF+=f; hasF=true; cF[c]+=f;
+      }
+      ctx.textAlign='left';
     }
 
-    /* итог по строке */
-    const sx=X+it.cellX0+it.ncols*it.cellW;
-    ctx.font='700 11.5px '+ff;
-    ctx.fillStyle=filled ? (def.id==='work' && rowSum>=100 ? '#7ed99b' : '#f0c79a')
-                         : 'rgba(160,166,176,.40)';
+    /* план / факт / отклонение по строке */
+    const dev=rowF-rowP;
+    const dpct=rowP>0 ? dev/rowP*100 : null;
+    if(hasP) tP+=rowP;
+    if(hasF) tF+=rowF;
+
     ctx.textAlign='right';
-    ctx.fillText(filled ? String(Math.round(rowSum*10)/10).replace('.',',') : '—',
-                 sx+it.sumW-10, ry+it.cellH/2+0.5);
+    ctx.font='600 11px '+ff;
+    ctx.fillStyle=hasP?'rgba(150,190,240,.95)':'rgba(160,166,176,.40)';
+    ctx.fillText(hasP?fmt(rowP):'—', X+it.planX0+it.planW-8, ry+it.cellH/2+0.5);
+    ctx.fillStyle=hasF?'#f0c79a':'rgba(160,166,176,.40)';
+    ctx.fillText(hasF?fmt(rowF):'—', X+it.factX0+it.factW-8, ry+it.cellH/2+0.5);
+
+    if(hasP&&hasF){
+      const good=dev>=-1e-9;
+      ctx.font='700 11px '+ff;
+      ctx.fillStyle=good?'#8fe0a8':'#f09088';
+      ctx.fillText(sgn(dev), X+it.devX0+it.devW-8, ry+it.cellH/2-7);
+      ctx.font='600 9.5px '+ff;
+      ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
+      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW-8, ry+it.cellH/2+8);
+    }else if(hasP||hasF){
+      ctx.font='700 11px '+ff; ctx.fillStyle='rgba(160,166,176,.45)';
+      ctx.fillText('—', X+it.devX0+it.devW-8, ry+it.cellH/2+0.5);
+    }
     ctx.textAlign='left';
   });
 
-  /* итог по месяцам — только у материалов, у процентов он не имеет смысла */
+  /* итоговая строка: суммы по каждому месяцу и общее отклонение */
   if(it.foot){
     const ry=Y+it.rowY0+it.nrows*it.cellH;
-    ctx.font='700 11px '+ff; ctx.fillStyle='rgba(232,182,117,.90)';
-    ctx.fillText('Итого за месяц', X+it.pad+4, ry+it.cellH/2);
+    roundRect(ctx,X+it.pad,ry,it.w-it.pad*2,it.cellH,6);
+    ctx.fillStyle='rgba(232,182,117,.10)'; ctx.fill();
+    ctx.font='700 11px '+ff; ctx.fillStyle='rgba(232,182,117,.95)';
+    ctx.fillText(def.footLabel||'Итого', X+it.pad+4, ry+it.cellH/2);
+
+    ctx.textAlign='right';
     for(let c=0;c<it.ncols;c++){
-      if(!colSum[c]) continue;
-      ctx.font='700 11px '+ff; ctx.fillStyle='#f0c79a';
-      ctx.textAlign='right';
-      ctx.fillText(String(Math.round(colSum[c]*10)/10).replace('.',','),
-                   X+it.cellX0+c*it.cellW+it.cellW-6, ry+it.cellH/2+0.5);
-      ctx.textAlign='left';
+      const cx=X+it.cellX0+c*it.cellW;
+      if(cP[c]){
+        ctx.font='600 10px '+ff; ctx.fillStyle='rgba(150,190,240,.90)';
+        ctx.fillText(fmt(cP[c]), cx+it.cellW-5, ry+it.cellH/4+0.5);
+      }
+      if(cF[c]){
+        const ok=cP[c]? cF[c]>=cP[c]-1e-9 : true;
+        ctx.font='700 10px '+ff;
+        ctx.fillStyle=ok?'#8fe0a8':'#f09088';
+        ctx.fillText(fmt(cF[c]), cx+it.cellW-5, ry+it.cellH*3/4+0.5);
+      }
     }
+    const dev=tF-tP, dpct=tP>0?dev/tP*100:null;
+    ctx.font='600 11px '+ff; ctx.fillStyle='rgba(150,190,240,.95)';
+    ctx.fillText(tP?fmt(tP):'—', X+it.planX0+it.planW-8, ry+it.cellH/2+0.5);
+    ctx.fillStyle='#f0c79a';
+    ctx.fillText(tF?fmt(tF):'—', X+it.factX0+it.factW-8, ry+it.cellH/2+0.5);
+    if(tP&&tF){
+      const good=dev>=-1e-9;
+      ctx.font='700 11px '+ff;
+      ctx.fillStyle=good?'#8fe0a8':'#f09088';
+      ctx.fillText(sgn(dev), X+it.devX0+it.devW-8, ry+it.cellH/2-7);
+      ctx.font='600 9.5px '+ff;
+      ctx.fillStyle=good?'rgba(143,224,168,.85)':'rgba(240,144,136,.85)';
+      ctx.fillText((dpct>=0?'+':'')+Math.round(dpct)+'%', X+it.devX0+it.devW-8, ry+it.cellH/2+8);
+    }
+    ctx.textAlign='left';
   }
 
   /* подсказка */
   ctx.font='600 10px '+ff; ctx.fillStyle='rgba(160,166,176,.62)';
-  ctx.fillText('клик по клетке — ввести значение', X+it.pad, Y+it.h-11);
+  ctx.fillText('клик по верхней половине клетки — план, по нижней — факт; пустое поле стирает',
+               X+it.pad, Y+it.h-11);
 
   ctx.restore();
 }
 
-/* попадание в клетку шахматки */
+/* попадание в клетку шахматки: половина клетки задаёт план или факт */
 function shatHit(w){
   for(let i=items.length-1;i>=0;i--){
     const it=items[i];
@@ -9181,7 +9262,9 @@ function shatHit(w){
     const c=Math.floor((w.x-it.x-it.cellX0)/it.cellW);
     const r=Math.floor((w.y-it.y-it.rowY0)/it.cellH);
     if(c<0||c>=it.ncols||r<0||r>=it.nrows) return null;
-    return {it:it, r:r, c:c};
+    const dy=w.y-(it.y+it.rowY0+r*it.cellH);
+    const kind=(dy<it.cellH/2)?'p':'f';
+    return {it:it, r:r, c:c, kind:kind};
   }
   return null;
 }
@@ -9189,19 +9272,19 @@ function shatHit(w){
 /* ввод значения в клетку */
 function shatEdit(hit){
   const def=hit.it.def, rw=def.rows[hit.r];
-  const cur=shatCell(def.id,hit.r,hit.c);
+  const cur=shatCell(def.id,hit.r,hit.c,hit.kind);
   askText({
-    title:rw[0]+' · '+SHAT_MONTHS[hit.c],
+    title:rw[0]+' · '+SHAT_MONTHS[hit.c]+' · '+(hit.kind==='p'?'план':'факт'),
     hint:'Число, единица — '+rw[1]+'. Пустое поле стирает значение.',
     value:(cur==null?'':String(cur)),
     ok:'Записать'
   }).then(v=>{
     if(v===null) return;
     const s=String(v).trim().replace(',','.');
-    if(s===''){ shatSet(def.id,hit.r,hit.c,null); redraw(); return; }
+    if(s===''){ shatSet(def.id,hit.r,hit.c,hit.kind,null); redraw(); return; }
     const n=parseFloat(s);
     if(!isFinite(n)){ toast('Это не число'); return; }
-    shatSet(def.id,hit.r,hit.c,n);
+    shatSet(def.id,hit.r,hit.c,hit.kind,n);
     redraw();
   });
 }
